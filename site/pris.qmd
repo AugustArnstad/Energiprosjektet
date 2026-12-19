@@ -1,12 +1,126 @@
 ---
 title: "Pris og regimer"
-subtitle: "Hva forklarer spotprisen, og er vi i et normalt eller stresset regime?"
-toc: false
+subtitle: "Day-ahead-prisen i NO2 og landene området er koblet til."
+execute:
+  echo: false
 ---
 
+```{python}
+import datetime as dt
+
+import _events as ev
+import _filling as filling
+import _prices as p
+
+daily = p.load_daily()
+last = p.last_date(daily)
+week_start = last - dt.timedelta(days=6)
+no2_week = p.mean_price(daily, "NO2", week_start, last)
+de_week = p.mean_price(daily, "DE", week_start, last)
+```
+
+**Kort fortalt:** Strømprisen for hver time (nå hvert kvarter) neste døgn settes i
+*day-ahead*-markedet dagen før, rundt klokka 13. Prisen er ulik i ulike prisområder når
+kablene mellom dem er fulle. Her viser vi NO2 (Sørvest-Norge) og nabolandene NO2 har
+kabler til, fordi det er dette området vi har åpent lisensierte priser for.
+
+Siste dag med priser er `{python} p.day_name(last)`: snitt
+**`{python} p.price(p.day_price(daily, "NO2", last))`** i NO2 og
+`{python} p.price(p.day_price(daily, "DE", last))` i Tyskland. De siste sju dagene var
+snittet `{python} p.price(no2_week)` i NO2 og `{python} p.price(de_week)` i Tyskland.
+
+## Siste 30 dager
+
+Dagssnitt per område. Klikk på et land i forklaringen for å vise eller skjule det.
+
+```{python}
+p.recent_chart(daily, days=30).show(config=p.charts.PLOTLY_CONFIG)
+```
+
+## Gjennom døgnet
+
+```{python}
+hourly = p.load_hourly(last - dt.timedelta(days=29))
+```
+
+Snittpris for hver time på døgnet de siste 30 dagene (norsk tid).
+
+```{python}
+p.profile_chart(hourly).show(config=p.charts.PLOTLY_CONFIG)
+```
+
+## I år mot tidligere år
+
+Snittet de siste 7 dagene. Det grå båndet viser spennet i tidligere år, og den
+stiplede linjen viser medianen. Velg område i menyen.
+
+```{python}
+p.season_chart(daily).show(config=p.charts.PLOTLY_CONFIG)
+```
+
+## Siden 2015
+
+Månedssnitt. Markørene (▾) er [hendelser](hendelser.qmd).
+
+```{python}
+events = ev.load()
+ev.add_markers(p.monthly_chart(daily), events).show(config=p.charts.PLOTLY_CONFIG)
+```
+
+### Prisforskjellen mellom NO2 og Tyskland
+
+Positive verdier betyr at NO2 var dyrere enn Tyskland i snitt den måneden.
+
+```{python}
+ev.add_markers(p.spread_chart(daily), events).show(config=p.charts.PLOTLY_CONFIG)
+```
+
+## Pris og fyllingsgrad
+
+```{python}
+reservoir = filling.load()
+weekly = p.weekly_with_filling(daily, reservoir)
+r_before = p.correlation(weekly, 2015, 2020)
+r_after = p.correlation(weekly, 2021, 9999)
+```
+
+Hver prikk er én uke. Vannrett: hvor mye mer eller mindre vann det var i magasinene i
+NO2 enn normalt for uka. Loddrett: hvor mye dyrere eller billigere NO2 var enn
+Tyskland. Forskjellen mot Tyskland er en enkel måte å se bort fra det som påvirker
+prisen begge steder, som gassprisen.
+
+```{python}
+p.filling_scatter(weekly).show(config=p.charts.PLOTLY_CONFIG)
+```
+
+Korrelasjonen mellom de to er `{python} filling.number(r_before, 2)` i 2015–2020 og
+`{python} filling.number(r_after, 2)` fra 2021. Det er en beskrivelse av dataene, ikke
+en forklaring: begge kan påvirkes av det samme, for eksempel været.
+
 ::: {.callout-note}
-## Kommer
-Denne siden venter på prisdata fra ENTSO-E. Her kommer priser for NO1–NO5 og
-nabolandene, sannsynligheten for et stresset prisregime over tid, og hva som bidrar til
-prisen i modellen.
+## Regimemodellen kommer
+Modellen for normale og stressede prisregimer trenger også import og eksport, som kommer
+fra ENTSO-E. Da kommer sannsynligheten for et stresset regime over tid, og hvor mye
+fyllingsgraden bidrar i modellen. Se [modellbeskrivelsen på
+GitHub](https://github.com/AugustArnstad/Energiprosjektet/tree/main/models/price_regimes).
 :::
+
+## Om tallene
+
+- **Kilde:** [Energy-Charts](https://www.energy-charts.info/) (Fraunhofer ISE), med data
+  fra Bundesnetzagentur | [SMARD.de](https://www.smard.de/) under lisensen
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Prisene oppdateres daglig
+  etter at morgendagens priser er klare.
+- **Hvorfor bare NO2?** Energy-Charts har også priser for NO1, NO3, NO4 og NO5, men de er
+  bare til privat bruk og kan ikke publiseres. De kommer fra ENTSO-E.
+- **Storbritannia** (North Sea Link fra NO2) er ikke med, fordi vi ikke har en åpen kilde
+  for britiske day-ahead-priser ennå.
+- **Tyskland** var ett prisområde sammen med Østerrike til 30. september 2018. Før det
+  viser vi prisen for det felles området.
+- **Oppløsning:** Prisene er per time fram til 30. september 2025 og per kvarter etter det.
+  Vi viser timesnitt og dagssnitt. Dagssnittet er et enkelt snitt av alle timene, ikke
+  vektet med hvor mye strøm som ble omsatt.
+- **Enhet:** euro per megawattime. 100 EUR/MWh er 10 euro-cent per kWh, før nettleie,
+  avgifter og eventuell strømstøtte eller Norgespris.
+- Koden som henter og sjekker dataene, ligger åpent på
+  [GitHub](https://github.com/AugustArnstad/Energiprosjektet/blob/main/ingest/energycharts.py).
