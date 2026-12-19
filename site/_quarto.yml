@@ -28,7 +28,7 @@ website:
         href: https://github.com/AugustArnstad/Energiprosjektet
         aria-label: Kildekode på GitHub
   page-footer:
-    center: "Åpen kildekode. Data fra NVE og SSB. Værdata fra [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0)."
+    center: "Åpen kildekode. Data fra NVE og SSB. Priser fra Bundesnetzagentur | [SMARD.de](https://www.smard.de/) via [Energy-Charts](https://www.energy-charts.info/) (CC BY 4.0). Værdata fra [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0)."
 
 format:
   html:

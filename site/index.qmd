@@ -8,14 +8,29 @@ execute:
 
 ```{python}
 import _filling as filling
+import _prices as p
 import _weather as w
 
 reservoir = filling.load()
 weather = w.load()
 nat = filling.latest_row(reservoir, "NO")
+prices = p.load_daily()
+last_price_day = p.last_date(prices)
 ```
 
 ::: {.grid}
+
+::: {.g-col-12 .g-col-md-6}
+### [Strømpris](pris.qmd), NO2 og Tyskland
+
+Snitt `{python} p.day_name(last_price_day)`:
+**`{python} p.price(p.day_price(prices, "NO2", last_price_day))`** i NO2,
+`{python} p.price(p.day_price(prices, "DE", last_price_day))` i Tyskland.
+
+```{python}
+p.recent_chart(prices, days=30, compact=True).show(config=filling.PLOTLY_CONFIG)
+```
+:::
 
 ::: {.g-col-12 .g-col-md-6}
 ### [Fyllingsgrad](fyllingsgrad.qmd), hele landet
@@ -54,5 +69,5 @@ w.season_chart(
 
 :::
 
-Pris per område og import og eksport kommer når prisdataene er på plass. Se
-[planen](om.qmd#planen-videre).
+Priser for NO1, NO3, NO4 og NO5 og import og eksport kommer når dataene fra ENTSO-E er
+på plass. Se [planen](om.qmd#planen-videre).

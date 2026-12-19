@@ -6,9 +6,13 @@ execute:
 ---
 
 ```{python}
+import _filling as filling
+import _prices as p
 import _weather as w
 
 weather = w.load()
+prices = p.load_daily()
+r_wind = p.wind_correlation(prices, weather)
 ```
 
 ## Vind i Nord-Tyskland og Nordsjøen
@@ -28,9 +32,22 @@ w.season_chart(
 Linjene viser snittet de siste 7 dagene. Det grå båndet viser spennet i samme 7-dagerssnitt
 for samme tid på året i normalperioden 1991–2020, og den stiplede linjen viser medianen.
 
+## Vind og tysk strømpris
+
+Hver prikk er én dag det siste året: vindstyrken i Nord-Tyskland mot snittprisen i
+Tyskland samme dag. Korrelasjonen er `{python} filling.number(r_wind, 2)`. Det er en
+beskrivelse av dataene, ikke en modell: prisen påvirkes også av blant annet
+forbruk, solkraft og gasspris.
+
+```{python}
+p.wind_scatter(prices, weather).show(config=w.charts.PLOTLY_CONFIG)
+```
+
+Prisene for Tyskland, Nederland, DK1 og SE4 ligger også på [prissiden](pris.qmd).
+
 ::: {.callout-note}
 ## Kommer
-Tyske strømpriser og faktisk vindproduksjon (fra ENTSO-E), og gass- og CO₂-pris.
+Faktisk vindproduksjon (fra ENTSO-E), og gass- og CO₂-pris.
 :::
 
 ## Om tallene
@@ -43,3 +60,6 @@ Tyske strømpriser og faktisk vindproduksjon (fra ENTSO-E), og gass- og CO₂-pr
   Mecklenburg-Vorpommern og nordlige Brandenburg. Dette er vindforhold, ikke
   vindkraftproduksjon.
 - **Normalen** er 1991–2020, som er standard normalperiode for klima (WMO).
+- **Priser:** [Energy-Charts](https://www.energy-charts.info/), data fra
+  Bundesnetzagentur | [SMARD.de](https://www.smard.de/) (CC BY 4.0). Se
+  [prissiden](pris.qmd#om-tallene).
