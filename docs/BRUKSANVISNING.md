@@ -112,12 +112,15 @@ Du kan alltid be om en agent ved navn i vanlig tekst:
 ### Kjøre modellene
 | Gjøre | Kommando |
 |---|---|
-| Baseline-regresjon (v0) | `uv run python -m models.price_regimes.fit --model v0 --source synthetic` |
-| Markov-switching (v1) | `uv run python -m models.price_regimes.fit --model v1 --source synthetic` |
+| Baseline-regresjon (v0) | `uv run python -m models.price_regimes.fit --model v0 --source real` |
+| Markov-switching (v1) | `uv run python -m models.price_regimes.fit --model v1 --source real` |
+| Markov-switching med AR(1)-feil (v2), K regimer | `uv run python -m models.price_regimes.fit --model v2 --regimes 3 --source real` (ca. 5 min) |
+| Sammenligne modellene utenfor tilpasningsperioden | `uv run python -m models.price_regimes.evaluate --source real` (ca. 8 min, standard: tilpasser på data til og med 2023 og tester på 2024–) |
+| Annen testperiode | legg til `--train-until 2024-12-31` |
 | Testene for modellene | `uv run pytest tests/test_price_regimes.py` |
-| Diagnostikk (R-hat, ESS, divergenser) | Skrives ut etter hver kjøring og lagres i `results/price_regimes/<modell>/meta.json` |
+| Diagnostikk (R-hat, ESS, divergenser, hvilke kjeder som ble beholdt) | Skrives ut etter hver kjøring og lagres i `results/price_regimes/<modell>/meta.json` |
 
-Foreløpig kjører modellene bare på simulerte data med kjente parametere (`--source synthetic`).
+Bytt `--source real` med `--source synthetic` for å kjøre på simulerte data med kjente parametere. Resultatene og de åpne modellvalgene står i `models/price_regimes/README.md`.
 
 **Gode spørsmål til agenten om modellene**, som du kan be om uten at den endrer modellkoden:
 - «Kjør Markov-switching-modellen på data til og med 2024 og vis posterior predictive checks for 2025. Ikke endre modellen.»
