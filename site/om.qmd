@@ -26,6 +26,8 @@ og ikke enkelttall.
   mellom land, forbruk og produksjon
 - [NVE](https://www.nve.no/): fyllingsgrad i vannmagasinene
 - [SSB](https://www.ssb.no/elektrisitet): årlig strømforbruk
+- [Open-Meteo](https://open-meteo.com/) (CC BY 4.0): vind og temperatur, basert på ERA5 fra
+  Copernicus/ECMWF
 - Statnett, regjeringen og Stortinget: vedtak og hendelser
 
 ## Planen videre

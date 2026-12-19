@@ -5,8 +5,7 @@ twenty years. Open API, no key: https://biapi.nve.no/magasinstatistikk/swagger/i
 
 Storage:
 - ``data/raw/nve/*.parquet``: append-only log of rows exactly as the API returned them,
-  plus ``fetched_at`` (UTC). A row is only appended if it is new or its values changed,
-  so earlier rows are never modified and revisions by NVE stay visible.
+  plus ``fetched_at`` (UTC); see ``ingest.storage``.
 - ``data/processed/nve_reservoir.parquet``: latest value per area and week, with
   English column names, readable area codes and the weekly min/median/max joined in.
 
@@ -20,6 +19,8 @@ from pathlib import Path
 
 import httpx
 import polars as pl
+
+from ingest.storage import append_raw, latest
 
 BASE_URL = "https://biapi.nve.no/magasinstatistikk/api/Magasinstatistikk"
 
@@ -52,32 +53,6 @@ def fetch_stats() -> pl.DataFrame:
     return pl.DataFrame(_get("HentOffentligDataMinMaxMedian"))
 
 
-def append_raw(new: pl.DataFrame, path: Path, key: list[str], fetched_at: dt.datetime) -> int:
-    """Append rows of ``new`` that are not already stored with identical values.
-
-    Returns the number of rows appended. Existing rows are never changed.
-    """
-    new = new.with_columns(pl.lit(fetched_at).dt.replace_time_zone("UTC").alias("fetched_at"))
-    if path.exists():
-        old = pl.read_parquet(path)
-        value_cols = [c for c in new.columns if c != "fetched_at"]
-        # Compare against the most recent stored version of each key.
-        latest = old.sort("fetched_at").unique(subset=key, keep="last").select(value_cols)
-        to_add = new.join(latest, on=value_cols, how="anti", nulls_equal=True)
-        combined = pl.concat([old, to_add], how="vertical_relaxed")
-    else:
-        to_add = new
-        combined = new
-    if to_add.height:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        combined.write_parquet(path)
-    return to_add.height
-
-
-def _latest(raw: pl.DataFrame, key: list[str]) -> pl.DataFrame:
-    return raw.sort("fetched_at").unique(subset=key, keep="last").drop("fetched_at")
-
-
 def _area_code(omr_type: pl.Expr, omr_nr: pl.Expr) -> pl.Expr:
     """EL 2 -> NO2, NO 0 -> NO, VASS 1 -> VASS1."""
     return (
@@ -91,7 +66,7 @@ def _area_code(omr_type: pl.Expr, omr_nr: pl.Expr) -> pl.Expr:
 
 def process(filling_raw: pl.DataFrame, stats_raw: pl.DataFrame) -> pl.DataFrame:
     """Clean raw tables into one tidy table: one row per area and week."""
-    filling = _latest(filling_raw, FILLING_KEY).select(
+    filling = latest(filling_raw, FILLING_KEY).select(
         area=_area_code(pl.col("omrType"), pl.col("omrnr")),
         area_type=pl.col("omrType"),
         # Last day (Sunday) of the ISO week the value refers to. Kept as a plain date:
@@ -103,7 +78,7 @@ def process(filling_raw: pl.DataFrame, stats_raw: pl.DataFrame) -> pl.DataFrame:
         filling_twh=pl.col("fylling_TWh"),
         capacity_twh=pl.col("kapasitet_TWh"),
     )
-    stats = _latest(stats_raw, STATS_KEY).select(
+    stats = latest(stats_raw, STATS_KEY).select(
         area=_area_code(pl.col("omrType"), pl.col("omrnr")),
         iso_week=pl.col("iso_uke"),
         min_ratio_20y=pl.col("minFyllingsgrad"),
