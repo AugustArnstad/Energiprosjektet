@@ -20,3 +20,6 @@ __pycache__/
 site/_site/
 site/.quarto/
 /.quarto/
+
+# Model results on synthetic data (regenerate with models.price_regimes.fit)
+results/**/*_synthetic/
