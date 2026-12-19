@@ -103,7 +103,7 @@ def test_append_raw_keeps_revisions(tmp_path, filling):
 
     raw = pl.read_parquet(path)
     assert raw.height == filling.height + 1
-    latest = nve._latest(raw, nve.FILLING_KEY).filter(
+    latest = nve.latest(raw, nve.FILLING_KEY).filter(
         (pl.col("omrType") == first["omrType"])
         & (pl.col("omrnr") == first["omrnr"])
         & (pl.col("dato_Id") == first["dato_Id"])
