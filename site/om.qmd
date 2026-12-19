@@ -25,12 +25,14 @@ og ikke enkelttall.
 - [ENTSO-E Transparency Platform](https://transparency.entsoe.eu/): spotpriser, flyt
   mellom land, forbruk og produksjon
 - [NVE](https://www.nve.no/): fyllingsgrad i vannmagasinene
+- [SSB](https://www.ssb.no/elektrisitet): årlig strømforbruk
 - Statnett, regjeringen og Stortinget: vedtak og hendelser
 
 ## Planen videre
 
-1. **Grunnmur:** nettside og automatiske tester *(pågår)*
-2. **Datapipeline:** daglig innhenting av priser, flyt og fyllingsgrad
+1. **Grunnmur:** nettside og automatiske tester *(ferdig)*
+2. **Datapipeline:** innhenting av priser, flyt og fyllingsgrad *(fyllingsgrad er på
+   plass)*
 3. **Første modell:** hva forklarer spotprisen, og er vi i et «normalt» eller «stresset»
    prisregime?
 4. **Agenter:** automatisk oppfølging av nye rapporter og vedtak, alltid godkjent av et
