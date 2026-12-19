@@ -11,6 +11,8 @@ website:
     left:
       - href: index.qmd
         text: Forside
+      - href: fyllingsgrad.qmd
+        text: Fyllingsgrad
       - href: om.qmd
         text: Om prosjektet
     right:
@@ -18,7 +20,7 @@ website:
         href: https://github.com/AugustArnstad/Energiprosjektet
         aria-label: Kildekode på GitHub
   page-footer:
-    center: "Åpen kildekode. Data fra ENTSO-E og NVE."
+    center: "Åpen kildekode. Data fra NVE og SSB."
 
 format:
   html:

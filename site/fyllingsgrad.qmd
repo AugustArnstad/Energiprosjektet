@@ -1,0 +1,90 @@
+---
+title: "Fyllingsgrad i vannmagasinene"
+description: "Hvor mye vann står i magasinene nå, sammenlignet med de siste 20 årene?"
+execute:
+  echo: false
+---
+
+```{python}
+import _filling as f
+
+df = f.load()
+now = f.latest(df)
+nat = now.filter(now["area"] == "NO").row(0, named=True)
+```
+
+**Kort fortalt:** Rundt 90 prosent av strømmen som ble produsert i Norge i 2025, kom fra
+vannkraft ([SSB](https://www.ssb.no/elektrisitet)). Vannet lagres i magasiner. De fylles
+opp når snøen smelter om våren og sommeren, og tappes om høsten og vinteren.
+*Fyllingsgraden* er hvor mye energi som står lagret i magasinene, i prosent av hvor mye
+det er plass til.
+
+I uke `{python} nat["iso_week"]` (til og med `{python} f.date(nat["week_end"])`) var
+fyllingsgraden for hele landet **`{python} f.percent(nat["filling_ratio"])`**. Normalt
+for denne uka er `{python} f.percent(nat["median_ratio_20y"])`.
+
+## Status per område
+
+```{python}
+#| output: asis
+print(f.status_table(df))
+```
+
+«Normalt» er medianen for samme uke de siste 20 årene, beregnet av NVE.
+
+## I år mot de siste 20 årene
+
+Det grå båndet viser spennet fra laveste til høyeste fyllingsgrad i hver uke de siste 20
+årene. Den stiplede linjen viser medianen. Velg område i menyen.
+
+```{python}
+f.season_chart(df).show(config=f.PLOTLY_CONFIG)
+```
+
+## Avvik fra normalen siden 1995
+
+Positive verdier betyr mer vann enn normalt for uka, og negative betyr mindre.
+
+```{python}
+f.deviation_chart(df).show(config=f.PLOTLY_CONFIG)
+```
+
+For hele landet har perioder med store underskudd (mer enn 20 prosentpoeng) historisk
+vart opptil halvannet år før fyllingsgraden var tilbake nær normalen. Grafen sier ikke
+noe om *hvorfor*: hvor fort et underskudd hentes inn, avhenger både av været (nedbør og
+snøsmelting) og av hvor mye kraftprodusentene velger å produsere.
+
+::: {.callout-tip}
+## Hva betyr 1 prosentpoeng?
+
+Det kommer an på området, fordi magasinene er av svært ulik størrelse.
+
+```{python}
+#| output: asis
+print(f.one_point_table(df))
+```
+
+For hele landet er 1 prosentpoeng omtrent `{python} f.number(f.national_point_twh(df), 2)`
+TWh. Det tilsvarer rundt `{python} f.number(f.point_in_days(df))` døgn av Norges
+gjennomsnittlige strømforbruk (`{python} f.number(f.CONSUMPTION_TWH)` TWh i
+`{python} f.CONSUMPTION_YEAR`), eller årsforbruket til rundt
+`{python} f.number(round(f.point_in_households(df), -3), 0)` husholdninger
+(`{python} f.number(f.HOUSEHOLD_KWH, 0)` kWh i snitt i `{python} f.HOUSEHOLD_YEAR`).
+:::
+
+## Om tallene
+
+- **Kilde:** [NVEs magasinstatistikk](https://biapi.nve.no/magasinstatistikk/swagger/index.html).
+  NVE publiserer nye tall hver onsdag, og siden oppdateres automatisk etterpå.
+  Forbrukstall er fra [SSB](https://www.ssb.no/elektrisitet).
+- **Ukentlige tall:** Hver verdi gjelder slutten av uka (søndag).
+- **«Normalt» bruker dagens 20-årsvindu:** NVE beregner median, laveste og høyeste
+  verdi over de siste 20 årene. For eldre år i grafen over sammenlignes det derfor med
+  en periode som også inneholder senere år. Avviket for for eksempel 1996 er altså ikke
+  det samme som det man ville sagt i 1996.
+- **Over 100 prosent:** Fyllingsgraden kan i enkelte uker være litt over 100 prosent,
+  trolig fordi magasinene kan fylles noe over registrert kapasitet.
+- **Prisområdene** følger dagens inndeling. Tall fra før dagens områder ble innført er
+  slik NVE har regnet dem om.
+- Koden som henter og sjekker dataene, ligger åpent på
+  [GitHub](https://github.com/AugustArnstad/Energiprosjektet/blob/main/ingest/nve.py).

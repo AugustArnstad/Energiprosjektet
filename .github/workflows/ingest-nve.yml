@@ -12,6 +12,7 @@ on:
 permissions:
   contents: write # commit new data
   issues: write # open an issue on failure
+  actions: write # start the site build after new data
 
 # Never let two data jobs push at the same time.
 concurrency:
@@ -42,6 +43,11 @@ jobs:
           git commit -m "Update NVE reservoir data"
           git pull --rebase
           git push
+          # A push made by a workflow does not trigger other workflows, so start the
+          # site build explicitly to publish the new numbers.
+          gh workflow run pages.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Open or update an issue on failure
         if: failure()
         env:
