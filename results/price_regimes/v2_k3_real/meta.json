@@ -1,0 +1,40 @@
+{
+  "model": "v2",
+  "n_regimes": 3,
+  "source": "real",
+  "first_date": "2015-01-01",
+  "last_date": "2026-12-13",
+  "n_days": 4365,
+  "feature_names": [
+    "filling_deviation",
+    "asinh_price_de",
+    "off_day",
+    "sin_1",
+    "cos_1",
+    "sin_2",
+    "cos_2"
+  ],
+  "sampler": {
+    "warmup": 1000,
+    "samples": 1000,
+    "chains": 4,
+    "seed": 0
+  },
+  "runtime_seconds": 258.1,
+  "diagnostics": {
+    "max_r_hat": 1.007106314322474,
+    "min_ess_bulk": 459.975109656972,
+    "divergences": 0,
+    "mean_potential_energy_per_chain": [
+      -3427.3,
+      -3227.5,
+      -3435.0,
+      -3434.6
+    ],
+    "kept_chains": [
+      2,
+      3
+    ],
+    "n_chains": 4
+  }
+}

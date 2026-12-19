@@ -1,8 +1,9 @@
 """Synthetic daily data with known parameters, for testing the models before real data exists.
 
 Covariates are simulated as seasonal patterns plus AR(1) noise, loosely mimicking NO2.
-The NO2 price is then simulated from the Markov-switching regression in ``model_v1``
-with the parameters in ``default_truth()``, so a correct inference should recover them.
+The NO2 price is then simulated from the Markov-switching regression with the parameters
+in ``default_truth()``, so a correct inference should recover them. With ``phi = 0`` (the
+default) this is ``model_v1``; with ``phi != 0`` the errors are AR(1) as in ``model_v2``.
 
 None of the numbers here are estimates of the real market; they are only meant to be
 in a plausible range.
@@ -23,21 +24,23 @@ from models.price_regimes.data import design_matrix
 class Truth:
     """Parameters used to simulate the price, on the same scale as the model."""
 
-    alpha: np.ndarray  # (K,) intercept per regime, log EUR/MWh
+    alpha: np.ndarray  # (K,) intercept per regime, asinh EUR/MWh
     beta: np.ndarray  # (K, P) coefficients per regime, on standardised covariates
     sigma: np.ndarray  # (K,) noise sd per regime, ascending (regime 0 = calm)
     transition: np.ndarray  # (K, K) row i = P(next regime | current regime i)
+    phi: np.ndarray | None = None  # (K,) AR(1) coefficient of the errors; None means 0
     regimes: np.ndarray | None = None  # (T,) simulated regime path, filled in by simulate()
 
 
 def default_truth() -> Truth:
-    # Feature order: filling_deviation, log_price_de, net_export_gwh, sin_1, cos_1, sin_2, cos_2
+    # Feature order: filling_deviation, asinh_price_de, net_export_gwh, off_day,
+    # sin_1, cos_1, sin_2, cos_2
     return Truth(
-        alpha=np.array([3.6, 4.4]),  # about 37 and 81 EUR/MWh
+        alpha=np.array([4.3, 5.1]),  # sinh: about 37 and 82 EUR/MWh
         beta=np.array(
             [
-                [-0.15, 0.30, 0.05, 0.10, 0.15, 0.00, 0.05],  # calm: weakly coupled to DE
-                [-0.40, 0.70, 0.15, 0.10, 0.25, 0.00, 0.05],  # stressed: strongly coupled
+                [-0.15, 0.30, 0.05, -0.10, 0.10, 0.15, 0.00, 0.05],  # calm: weakly coupled
+                [-0.40, 0.70, 0.15, -0.20, 0.10, 0.25, 0.00, 0.05],  # stressed: strongly
             ]
         ),
         sigma=np.array([0.15, 0.35]),
@@ -97,11 +100,16 @@ def simulate(
         }
     )
 
-    # Simulate log price from the Markov-switching regression.
+    # Simulate the (asinh) price from the Markov-switching regression.
     X, _, _, _ = design_matrix(df)
     regimes = _markov_chain(rng, n_days, truth.transition)
     mean = truth.alpha[regimes] + np.einsum("tp,tp->t", X, truth.beta[regimes])
-    log_price = mean + truth.sigma[regimes] * rng.normal(size=n_days)
+    phi = np.zeros(len(truth.alpha)) if truth.phi is None else truth.phi
+    sigma = truth.sigma[regimes]
+    error = np.empty(n_days)
+    error[0] = sigma[0] / np.sqrt(1 - phi[regimes[0]] ** 2) * rng.normal()
+    for t in range(1, n_days):
+        error[t] = phi[regimes[t]] * error[t - 1] + sigma[t] * rng.normal()
 
-    df = df.with_columns(price_no2=pl.Series(np.exp(log_price)))
+    df = df.with_columns(price_no2=pl.Series(np.sinh(mean + error)))
     return df, replace(truth, regimes=regimes)
