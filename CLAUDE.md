@@ -2,6 +2,7 @@
 
 Guidance for coding agents working in this repo. Full background and roadmap: `START.md`.
 Website structure and data roadmap (Norwegian): `docs/portal-plan.md`.
+How August uses agents, commands and models (Norwegian): `docs/BRUKSANVISNING.md`.
 
 ## Project in one paragraph
 
@@ -61,8 +62,12 @@ data/processed/    cleaned, common UTC time axis, common units
 models/            August's models (price_regimes/, wind_vs_nuclear/)
 results/           model output (JSON/Parquet) read by the site
 site/              Quarto project; shared chart helpers in site/_charts.py
-docs/              plans and design notes
-agents/            phase 4
+docs/              plans, design notes and the two principle documents (see below)
+library/           report library: sources.yaml, queue/, summaries/ (raw/ is gitignored)
+reports/kontekst/  background drafts from the kobler agent (status: utkast until approved)
+redaksjon/<date>/  editorial meetings: screenshots, pitches, beslutning.md
+.claude/agents/    subagents (library and editorial, see below)
+.claude/commands/  /oppdater-bibliotek, /bakgrunn, /redaksjonsmote
 tests/
 .github/workflows/
 ```
@@ -74,6 +79,26 @@ tests/
 - Each source has a test checking schema, no missing hours, and plausible values.
   ENTSO-E day-ahead has been 15-min resolution since Oct 2025: handle both 60 and 15 min.
 - API keys live in GitHub Secrets and a local `.env` that is **never** committed.
+- **Licences decide what may be published.** Energy-Charts prices are CC BY 4.0 only for
+  the zones SMARD covers (NO2, DE, NL, DK1, SE4, ...); NO1, NO3–NO5 from Energy-Charts are
+  private use only and wait for ENTSO-E. Nord Pool data (e.g. via the Luminus MCP) is for
+  checking and exploring, never for the site. `ingest/energycharts.py` refuses non-open data.
+
+## Library and editorial agents (August's design)
+
+The site should **answer questions** a normal person asks, not just show raw data.
+`docs/redaksjonelle-prinsipper.md` lists those questions and a page checklist;
+`docs/bibliotekprinsipper.md` sets the rules for sources, citation and how strongly text may
+link data to sources (strength A/B/C). August owns both: never edit them without being asked.
+
+- Library: `innsamler` finds new documents → `kildeleser` writes a cited summary →
+  `kobler` writes background drafts. Summaries use only the fixed themes.
+- Editorial: four `journalist-*` agents pitch, `redaktor` decides in
+  `redaksjon/<date>/beslutning.md`. Build a decision only after August approves it.
+- Text on the site that links data to sources follows the strength scale: no "skyldes",
+  "førte til" or "på grunn av" unless the source says so.
+- Agent outputs are drafts; nothing from the library or kobler is published without
+  August's approval in a PR.
 
 ## Rules for the coding agent
 

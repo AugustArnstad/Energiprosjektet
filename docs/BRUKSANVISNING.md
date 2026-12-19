@@ -100,23 +100,24 @@ Du kan alltid be om en agent ved navn i vanlig tekst:
 
 ## 5. Data og modeller
 
-> **Fyll inn:** be agenten erstatte plassholderne under med de faktiske kommandoene i repoet:
-> «Oppdater seksjon 5 i `docs/BRUKSANVISNING.md` med de faktiske kommandoene for å hente data, kjøre modellene og bygge siden.»
-
 ### Hente data
 | Gjøre | Lokalt | I skyen |
 |---|---|---|
-| Hente alt på nytt | `<kommando>` | GitHub → Actions → `<workflow>` → **Run workflow** |
-| Hente én kilde | `<kommando, f.eks. uv run python -m ingest.nve>` | |
-| Se om nattjobben feilet | | GitHub → Actions, eller issues merket `ingest-feil` |
+| Priser (Energy-Charts, daglig 13:30 UTC) | `uv run python -m ingest.energycharts` | GitHub → Actions → **Ingest prices** → **Run workflow** |
+| Fyllingsgrad (NVE, onsdag og torsdag) | `uv run python -m ingest.nve` | GitHub → Actions → **Ingest NVE** → **Run workflow** |
+| Vær og vind (Open-Meteo, mandag) | `uv run python -m ingest.openmeteo` | GitHub → Actions → **Ingest weather** → **Run workflow** |
+| Hente all pris-historikk på nytt | `uv run python -m ingest.energycharts --backfill` | |
+| Se om en jobb feilet | | GitHub → Actions, eller en issue som «Price ingest failed» |
 
 ### Kjøre modellene
 | Gjøre | Kommando |
 |---|---|
-| Baseline-regresjon | `<kommando>` |
-| Markov-switching (NumPyro) | `<kommando>` |
-| Rullerende validering mot referansemodeller | `<kommando>` |
-| Diagnostikk (R-hat, ESS, divergenser) | `<kommando>` |
+| Baseline-regresjon (v0) | `uv run python -m models.price_regimes.fit --model v0 --source synthetic` |
+| Markov-switching (v1) | `uv run python -m models.price_regimes.fit --model v1 --source synthetic` |
+| Testene for modellene | `uv run pytest tests/test_price_regimes.py` |
+| Diagnostikk (R-hat, ESS, divergenser) | Skrives ut etter hver kjøring og lagres i `results/price_regimes/<modell>/meta.json` |
+
+Foreløpig kjører modellene bare på simulerte data med kjente parametere (`--source synthetic`).
 
 **Gode spørsmål til agenten om modellene**, som du kan be om uten at den endrer modellkoden:
 - «Kjør Markov-switching-modellen på data til og med 2024 og vis posterior predictive checks for 2025. Ikke endre modellen.»
@@ -130,8 +131,8 @@ Du kan alltid be om en agent ved navn i vanlig tekst:
 ### Bygge og se siden
 | Gjøre | Kommando |
 |---|---|
-| Forhåndsvise lokalt | `quarto preview site/` |
-| Bygge | `quarto render site/` |
+| Forhåndsvise lokalt | `uv run --group site quarto preview site` |
+| Bygge | `uv run --group site quarto render site` |
 | Publisere | Skjer automatisk ved merge til `main` |
 
 ---
