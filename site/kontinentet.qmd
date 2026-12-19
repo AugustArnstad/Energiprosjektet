@@ -1,0 +1,11 @@
+---
+title: "Kontinentet"
+subtitle: "Hva skjer i landene Norge er koblet til?"
+toc: false
+---
+
+::: {.callout-note}
+## Kommer
+Her kommer vind i Nord-Tyskland og Nordsjøen, og senere tyske priser, vindproduksjon og
+gass- og CO₂-pris.
+:::

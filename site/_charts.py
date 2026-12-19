@@ -1,0 +1,122 @@
+"""Shared chart building blocks for the website, so every page reads the same way.
+
+Conventions (see docs/portal-plan.md): this year blue, last year orange, normal grey and
+dashed, the historical range a light grey band. One y-axis per chart.
+"""
+
+from __future__ import annotations
+
+import plotly.graph_objects as go
+
+# Colours from the shared chart palette: categorical slots 1 and 2, neutral greys.
+THIS_YEAR = "#257de0"
+LAST_YEAR = "#f47230"
+MEDIAN = "#666666"
+BAND = "rgba(120, 120, 120, 0.15)"
+GRID = "#e6e6e6"
+
+PLOTLY_CONFIG = {"displaylogo": False, "modeBarButtonsToRemove": ["select2d", "lasso2d"]}
+
+
+def style(
+    fig: go.Figure, *, yaxis: dict, xaxis: dict, compact: bool = False, legend: bool = True
+) -> go.Figure:
+    """Common layout. ``compact`` is for the small panels on the overview page."""
+    legend_layout = {"orientation": "h", "y": 1.02, "yanchor": "bottom", "x": 0, "xanchor": "left"}
+    if compact:
+        height, margin, font_size = 320, {"l": 45, "r": 10, "t": 70, "b": 35}, 12
+        # Narrow panel: two legend entries per row instead of one long column.
+        legend_layout |= {"entrywidthmode": "fraction", "entrywidth": 0.5, "font": {"size": 11}}
+    else:
+        height, margin, font_size = 460, {"l": 60, "r": 20, "t": 60, "b": 50}, 13
+    fig.update_layout(
+        template="simple_white",
+        separators=", ",  # decimal comma, space as thousands separator
+        hovermode="x unified",
+        height=height,
+        margin=margin,
+        showlegend=legend,
+        legend=legend_layout,
+        font={"family": "system-ui, -apple-system, Segoe UI, sans-serif", "size": font_size},
+        yaxis={"showgrid": True, "gridcolor": GRID, **yaxis},
+        xaxis={"showgrid": False, **xaxis},
+    )
+    return fig
+
+
+def option_menu(labels: list[str], n_traces_per_option: int, active: int = 0) -> list[dict]:
+    """Dropdown that shows the traces of one option (e.g. one price area) at a time.
+
+    Assumes traces were added option by option, ``n_traces_per_option`` each.
+    """
+    n_total = len(labels) * n_traces_per_option
+    buttons = [
+        {
+            "label": label,
+            "method": "update",
+            "args": [{"visible": [j // n_traces_per_option == i for j in range(n_total)]}],
+        }
+        for i, label in enumerate(labels)
+    ]
+    return [
+        {
+            "buttons": buttons,
+            "active": active,
+            "x": 1,
+            "xanchor": "right",
+            "y": 1.15,
+            "yanchor": "bottom",
+        }
+    ]
+
+
+def add_season_band(
+    fig: go.Figure,
+    x: list,
+    low: list,
+    median: list,
+    high: list,
+    *,
+    band_label: str,
+    hover_format: str,
+    visible: bool = True,
+) -> None:
+    """Grey band from ``low`` to ``high`` and a dashed median line. Adds 3 traces."""
+    fig.add_trace(
+        go.Scatter(
+            x=x, y=high, mode="lines", line={"width": 0},
+            hoverinfo="skip", showlegend=False, visible=visible,
+        )
+    )  # fmt: skip
+    fig.add_trace(
+        go.Scatter(
+            x=x, y=low, mode="lines", line={"width": 0}, fill="tonexty", fillcolor=BAND,
+            name=band_label, hoverinfo="skip", visible=visible,
+        )
+    )  # fmt: skip
+    fig.add_trace(
+        go.Scatter(
+            x=x, y=median, mode="lines", line={"color": MEDIAN, "width": 2, "dash": "dash"},
+            name="Normalt (median)", hovertemplate=hover_format, visible=visible,
+        )
+    )  # fmt: skip
+
+
+def add_year_line(
+    fig: go.Figure,
+    x: list,
+    y: list,
+    *,
+    year: int,
+    this_year: bool,
+    hover_format: str,
+    visible: bool = True,
+) -> None:
+    """One year's values as a line: blue for this year, orange for last year. Adds 1 trace."""
+    fig.add_trace(
+        go.Scatter(
+            x=x, y=y, mode="lines",
+            line={"color": THIS_YEAR if this_year else LAST_YEAR, "width": 2},
+            name=str(year), hovertemplate=hover_format, visible=visible,
+        )
+    )  # fmt: skip

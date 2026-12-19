@@ -1,0 +1,11 @@
+---
+title: "Hendelser"
+subtitle: "Vedtak og hendelser som kan ha betydning for kraftmarkedet."
+toc: false
+---
+
+::: {.callout-note}
+## Kommer
+Her kommer en logg over vedtak og hendelser, med kilde. De samme hendelsene vises som
+markører i grafene på de andre sidene.
+:::

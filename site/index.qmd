@@ -1,22 +1,32 @@
 ---
-title: "Det norske kraftmarkedet, forklart"
+title: "Situasjonen nå"
+subtitle: "Det norske kraftmarkedet i tall, med åpne data og transparente modeller."
 toc: false
+execute:
+  echo: false
 ---
 
-Denne siden skal gi et helhetlig og etterprøvbart bilde av kraftmarkedet i Norge:
+```{python}
+import _filling as filling
 
-- **Spotpris** i de fem prisområdene (NO1–NO5)
-- **[Fyllingsgrad](fyllingsgrad.qmd)** i vannmagasinene, sammenlignet med det normale
-- **Import og eksport** over kablene til nabolandene
-- **Prisen og vinden på kontinentet**
-- **Politiske vedtak** og andre hendelser som kan påvirke markedet
+reservoir = filling.load()
+nat = filling.latest_row(reservoir, "NO")
+```
 
-Bak hver graf ligger en statistisk modell som er beskrevet i sin helhet, med antakelser,
-usikkerhet og begrensninger. Hver side starter med en enkel forklaring og har full
-matematikk lenger ned.
+::: {.grid}
 
-::: {.callout-note}
-## Under bygging
-Siden er i en tidlig fase. Første dataside er [fyllingsgrad](fyllingsgrad.qmd). Priser,
-import/eksport og modeller kommer etter hvert. Se [Om prosjektet](om.qmd) for planen.
+::: {.g-col-12 .g-col-md-6}
+### [Fyllingsgrad](fyllingsgrad.qmd), hele landet
+
+**`{python} filling.percent(nat["filling_ratio"])`** i uke `{python} nat["iso_week"]`,
+`{python} filling.points(nat["deviation_from_median"])` fra normalen.
+
+```{python}
+filling.season_chart(reservoir, areas=["NO"], compact=True).show(config=filling.PLOTLY_CONFIG)
+```
 :::
+
+:::
+
+Flere paneler kommer etter hvert som datakildene kommer på plass: pris per område,
+import og eksport, og vind og temperatur. Se [planen](om.qmd#planen-videre).

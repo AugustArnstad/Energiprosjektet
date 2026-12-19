@@ -1,6 +1,7 @@
 # CLAUDE.md
 
 Guidance for coding agents working in this repo. Full background and roadmap: `START.md`.
+Website structure and data roadmap (Norwegian): `docs/portal-plan.md`.
 
 ## Project in one paragraph
 
@@ -59,7 +60,8 @@ data/raw/          untouched, never modified after saving (store fetch timestamp
 data/processed/    cleaned, common UTC time axis, common units
 models/            August's models (price_regimes/, wind_vs_nuclear/)
 results/           model output (JSON/Parquet) read by the site
-site/              Quarto project
+site/              Quarto project; shared chart helpers in site/_charts.py
+docs/              plans and design notes
 agents/            phase 4
 tests/
 .github/workflows/

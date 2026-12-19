@@ -12,6 +12,8 @@ from pathlib import Path
 import plotly.graph_objects as go
 import polars as pl
 
+import _charts as charts
+
 DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "processed" / "nve_reservoir.parquet"
 
 AREAS = {
@@ -30,13 +32,6 @@ CONSUMPTION_YEAR = 2025
 # SSB: average household electricity use 2024, excluding cabins, incl. home EV charging.
 HOUSEHOLD_KWH = 14_700
 HOUSEHOLD_YEAR = 2024
-
-# Colours from the shared chart palette: categorical slots 1 and 2, neutral greys.
-THIS_YEAR = "#257de0"
-LAST_YEAR = "#f47230"
-MEDIAN = "#666666"
-BAND = "rgba(120, 120, 120, 0.15)"
-GRID = "#e6e6e6"
 
 MONTHS = [
     "januar", "februar", "mars", "april", "mai", "juni",
@@ -79,6 +74,11 @@ def latest(df: pl.DataFrame) -> pl.DataFrame:
     last_week = df["week_end"].max()
     order = pl.DataFrame({"area": list(AREAS), "order": range(len(AREAS))})
     return df.filter(pl.col("week_end") == last_week).join(order, on="area").sort("order")
+
+
+def latest_row(df: pl.DataFrame, area: str) -> dict:
+    """The most recent week for one area, as a dict of column -> value."""
+    return latest(df).filter(pl.col("area") == area).row(0, named=True)
 
 
 def status_table(df: pl.DataFrame) -> str:
@@ -133,85 +133,59 @@ def point_in_households(df: pl.DataFrame) -> float:
 
 # --- Charts --------------------------------------------------------------------------
 
-
-def _layout(fig: go.Figure, yaxis: dict, xaxis: dict) -> go.Figure:
-    fig.update_layout(
-        template="simple_white",
-        separators=", ",  # decimal comma, space as thousands separator
-        hovermode="x unified",
-        height=460,
-        margin={"l": 60, "r": 20, "t": 60, "b": 50},
-        legend={"orientation": "h", "y": 1.02, "yanchor": "bottom", "x": 0, "xanchor": "left"},
-        font={"family": "system-ui, -apple-system, Segoe UI, sans-serif", "size": 13},
-        yaxis={"showgrid": True, "gridcolor": GRID, **yaxis},
-        xaxis={"showgrid": False, **xaxis},
-    )
-    return fig
+PLOTLY_CONFIG = charts.PLOTLY_CONFIG
 
 
-def _area_menu(n_traces_per_area: int) -> list[dict]:
-    """Dropdown that shows the traces of one area at a time."""
-    buttons = []
-    for i, name in enumerate(AREAS.values()):
-        visible = [j // n_traces_per_area == i for j in range(len(AREAS) * n_traces_per_area)]
-        buttons.append({"label": name, "method": "update", "args": [{"visible": visible}]})
-    return [
-        {
-            "buttons": buttons,
-            "active": list(AREAS).index(DEFAULT_AREA),
-            "x": 1,
-            "xanchor": "right",
-            "y": 1.15,
-            "yanchor": "bottom",
-        }
-    ]
+def season_chart(
+    df: pl.DataFrame, areas: list[str] | None = None, compact: bool = False
+) -> go.Figure:
+    """Filling this year and last year by ISO week, against the 20-year min/median/max.
 
-
-def season_chart(df: pl.DataFrame) -> go.Figure:
-    """Filling this year and last year by ISO week, against the 20-year min/median/max."""
+    With several areas, a dropdown picks which one is shown.
+    """
+    areas = areas or list(AREAS)
     this_year = latest(df)["iso_year"].max()
     fig = go.Figure()
-    for area in AREAS:
+    for area in areas:
         a = df.filter(pl.col("area") == area)
         stats = a.unique("iso_week").sort("iso_week")
-        visible = area == DEFAULT_AREA
-        weeks = stats["iso_week"].to_list()
-
-        fig.add_trace(
-            go.Scatter(
-                x=weeks, y=stats["max_ratio_20y"].to_list(), mode="lines",
-                line={"width": 0}, hoverinfo="skip", showlegend=False, visible=visible,
-            )
-        )  # fmt: skip
-        fig.add_trace(
-            go.Scatter(
-                x=weeks, y=stats["min_ratio_20y"].to_list(), mode="lines",
-                line={"width": 0}, fill="tonexty", fillcolor=BAND,
-                name="Laveste–høyeste, siste 20 år", hoverinfo="skip", visible=visible,
-            )
-        )  # fmt: skip
-        fig.add_trace(
-            go.Scatter(
-                x=weeks, y=stats["median_ratio_20y"].to_list(), mode="lines",
-                line={"color": MEDIAN, "width": 2, "dash": "dash"},
-                name="Normalt (median)", hovertemplate="%{y:.1%}", visible=visible,
-            )
-        )  # fmt: skip
-        for year, colour in ((this_year - 1, LAST_YEAR), (this_year, THIS_YEAR)):
+        visible = area == (DEFAULT_AREA if DEFAULT_AREA in areas else areas[0])
+        charts.add_season_band(
+            fig,
+            x=stats["iso_week"].to_list(),
+            low=stats["min_ratio_20y"].to_list(),
+            median=stats["median_ratio_20y"].to_list(),
+            high=stats["max_ratio_20y"].to_list(),
+            band_label="Spenn, 20 år" if compact else "Laveste–høyeste, siste 20 år",
+            hover_format="%{y:.1%}",
+            visible=visible,
+        )
+        for year in (this_year - 1, this_year):
             y = a.filter(pl.col("iso_year") == year).sort("iso_week")
-            fig.add_trace(
-                go.Scatter(
-                    x=y["iso_week"].to_list(), y=y["filling_ratio"].to_list(),
-                    mode="lines", line={"color": colour, "width": 2},
-                    name=str(year), hovertemplate="%{y:.1%}", visible=visible,
-                )
-            )  # fmt: skip
+            charts.add_year_line(
+                fig,
+                x=y["iso_week"].to_list(),
+                y=y["filling_ratio"].to_list(),
+                year=year,
+                this_year=year == this_year,
+                hover_format="%{y:.1%}",
+                visible=visible,
+            )
 
-    fig.update_layout(updatemenus=_area_menu(n_traces_per_area=5))
-    return _layout(
+    if len(areas) > 1:
+        labels = [AREAS[a] for a in areas]
+        fig.update_layout(
+            updatemenus=charts.option_menu(labels, 5, active=areas.index(DEFAULT_AREA))
+        )
+    return charts.style(
         fig,
-        yaxis={"title": "Fyllingsgrad", "tickformat": ".0%", "range": [0, 1.02]},
+        yaxis={
+            "title": None if compact else "Fyllingsgrad",
+            "tickformat": ".0%",
+            "range": [0, 1.02],
+        },
         xaxis={"title": "Uke", "range": [1, 53], "dtick": 4},
+        compact=compact,
     )
 
 
@@ -223,15 +197,18 @@ def deviation_chart(df: pl.DataFrame) -> go.Figure:
         fig.add_trace(
             go.Scatter(
                 x=a["week_end"].to_list(), y=(100 * a["deviation_from_median"]).to_list(),
-                mode="lines", line={"color": THIS_YEAR, "width": 1.5},
+                mode="lines", line={"color": charts.THIS_YEAR, "width": 1.5},
                 name="Avvik fra normalen", showlegend=False,
                 hovertemplate="%{y:+.1f} prosentpoeng<extra></extra>",
                 visible=area == DEFAULT_AREA,
             )
         )  # fmt: skip
-    fig.add_hline(y=0, line={"color": MEDIAN, "width": 1})
-    fig.update_layout(updatemenus=_area_menu(n_traces_per_area=1))
-    return _layout(
+    fig.add_hline(y=0, line={"color": charts.MEDIAN, "width": 1})
+    labels = list(AREAS.values())
+    fig.update_layout(
+        updatemenus=charts.option_menu(labels, 1, active=list(AREAS).index(DEFAULT_AREA))
+    )
+    return charts.style(
         fig,
         yaxis={"title": "Prosentpoeng fra normalen", "zeroline": False},
         xaxis={
@@ -249,6 +226,3 @@ def deviation_chart(df: pl.DataFrame) -> go.Figure:
             },
         },
     )
-
-
-PLOTLY_CONFIG = {"displaylogo": False, "modeBarButtonsToRemove": ["select2d", "lasso2d"]}

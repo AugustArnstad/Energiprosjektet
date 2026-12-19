@@ -1,0 +1,12 @@
+---
+title: "Pris og regimer"
+subtitle: "Hva forklarer spotprisen, og er vi i et normalt eller stresset regime?"
+toc: false
+---
+
+::: {.callout-note}
+## Kommer
+Denne siden venter på prisdata fra ENTSO-E. Her kommer priser for NO1–NO5 og
+nabolandene, sannsynligheten for et stresset prisregime over tid, og hva som bidrar til
+prisen i modellen.
+:::

@@ -30,6 +30,9 @@ og ikke enkelttall.
 
 ## Planen videre
 
+Den fullstendige planen for portalen ligger i
+[docs/portal-plan.md](https://github.com/AugustArnstad/Energiprosjektet/blob/main/docs/portal-plan.md).
+
 1. **Grunnmur:** nettside og automatiske tester *(ferdig)*
 2. **Datapipeline:** innhenting av priser, flyt og fyllingsgrad *(fyllingsgrad er på
    plass)*
