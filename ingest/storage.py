@@ -53,6 +53,30 @@ def append_raw_by_year(
     return appended
 
 
+def append_raw_by_month(
+    new: pl.DataFrame,
+    directory: Path,
+    key: list[str],
+    fetched_at: dt.datetime,
+    time_col: str = "time_utc",
+) -> int:
+    """Like ``append_raw_by_year``, but one file per month (``<directory>/YYYY-MM.parquet``).
+
+    For data updated daily at high resolution (e.g. 15-minute prices), where rewriting a
+    whole year on every run would make the git history grow quickly.
+    """
+    appended = 0
+    months = new.group_by(
+        pl.col(time_col).dt.year().alias("_y"),
+        pl.col(time_col).dt.month().alias("_m"),
+        maintain_order=True,
+    )
+    for (year, month), part in months:
+        path = directory / f"{year:04d}-{month:02d}.parquet"
+        appended += append_raw(part, path, key, fetched_at)
+    return appended
+
+
 def latest(raw: pl.DataFrame, key: list[str]) -> pl.DataFrame:
     """The most recently fetched version of each key, without the ``fetched_at`` column."""
     return (
@@ -63,7 +87,7 @@ def latest(raw: pl.DataFrame, key: list[str]) -> pl.DataFrame:
 
 
 def read_years(directory: Path) -> pl.DataFrame:
-    """Concatenate all yearly files written by ``append_raw_by_year``."""
+    """Concatenate all partition files (yearly or monthly) in ``directory``."""
     return pl.concat(
         [pl.read_parquet(p) for p in sorted(directory.glob("*.parquet"))], how="vertical_relaxed"
     )

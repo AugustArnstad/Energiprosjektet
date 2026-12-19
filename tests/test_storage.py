@@ -22,6 +22,17 @@ def test_append_raw_by_year_splits_files(tmp_path):
     assert storage.read_years(tmp_path).height == 3
 
 
+def test_append_raw_by_month_splits_files(tmp_path):
+    times = [dt.datetime(2026, 11, 30, 23, tzinfo=dt.UTC), dt.datetime(2026, 12, 1, tzinfo=dt.UTC)]
+    frame = pl.DataFrame({"bzn": "NO2", "time_utc": times, "price": [1.0, 2.0]})
+    assert storage.append_raw_by_month(frame, tmp_path, ["bzn", "time_utc"], T0) == 2
+    assert sorted(p.name for p in tmp_path.glob("*.parquet")) == [
+        "2026-11.parquet",
+        "2026-12.parquet",
+    ]
+    assert storage.append_raw_by_month(frame, tmp_path, ["bzn", "time_utc"], T1) == 0
+
+
 def test_append_raw_by_year_is_idempotent_and_keeps_revisions(tmp_path):
     key = ["point", "date"]
     storage.append_raw_by_year(_frame([1.0, 2.0, 3.0]), tmp_path, key, T0)
