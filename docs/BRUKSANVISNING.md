@@ -141,8 +141,8 @@ Foreløpig kjører modellene bare på simulerte data med kjente parametere (`--s
 
 | Server | Til hva | Legg til |
 |---|---|---|
-| Luminus | Utforske energidata (ENTSO-E, gass, Nord Pool, vær …) | `claude mcp add luminus -e ENTSOE_API_KEY=<token> -- npx -y luminus-mcp@<versjon>` |
-| Playwright | Skjermbilder til redaksjonsmøtet | `claude mcp add playwright -- npx @playwright/mcp@latest` |
+| Luminus | Utforske energidata (ENTSO-E, gass, Nord Pool, vær …). Installert: 0.7.0, uten nøkler | `claude mcp add luminus -e ENTSOE_API_KEY=<token> -- npx -y luminus-mcp@0.7.0` |
+| Playwright | Skjermbilder til redaksjonsmøtet. Installert: 0.0.87, bruker Chrome i en tom profil uten innlogginger | `claude mcp add playwright -s local -- npx -y @playwright/mcp@0.0.87 --headless --browser chrome --isolated --output-dir <prosjektmappen>` |
 | MET Norway | Vær (eksperimentell) | se webapi.met.no/mcp-docs |
 
 **Eksempler på utforsking:**
