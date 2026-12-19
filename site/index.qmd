@@ -8,8 +8,10 @@ execute:
 
 ```{python}
 import _filling as filling
+import _weather as w
 
 reservoir = filling.load()
+weather = w.load()
 nat = filling.latest_row(reservoir, "NO")
 ```
 
@@ -26,7 +28,31 @@ filling.season_chart(reservoir, areas=["NO"], compact=True).show(config=filling.
 ```
 :::
 
+::: {.g-col-12 .g-col-md-6}
+### [Vind på kontinentet](kontinentet.qmd)
+
+`{python} w.status_line(weather, "wind_de_north", "m/s")`.
+
+```{python}
+w.season_chart(
+    weather, ["wind_de_north"], y_title="m/s", unit="m/s", compact=True
+).show(config=filling.PLOTLY_CONFIG)
+```
 :::
 
-Flere paneler kommer etter hvert som datakildene kommer på plass: pris per område,
-import og eksport, og vind og temperatur. Se [planen](om.qmd#planen-videre).
+::: {.g-col-12 .g-col-md-6}
+### Temperatur i Norge
+
+`{python} w.status_line(weather, "temp_NO1", "°C", prefix="Oslo: ")`. Velg by i menyen.
+
+```{python}
+w.season_chart(
+    weather, w.TEMPERATURE_SERIES, y_title="°C", unit="°C", compact=True
+).show(config=filling.PLOTLY_CONFIG)
+```
+:::
+
+:::
+
+Pris per område og import og eksport kommer når prisdataene er på plass. Se
+[planen](om.qmd#planen-videre).

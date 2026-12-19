@@ -29,6 +29,7 @@ def style(
         legend_layout |= {"entrywidthmode": "fraction", "entrywidth": 0.5, "font": {"size": 11}}
     else:
         height, margin, font_size = 460, {"l": 60, "r": 20, "t": 60, "b": 50}, 13
+    margin |= fig.layout.margin.to_plotly_json()  # keep margins the caller already set
     fig.update_layout(
         template="simple_white",
         separators=", ",  # decimal comma, space as thousands separator
