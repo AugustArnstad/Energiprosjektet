@@ -1,0 +1,22 @@
+---
+title: "Det norske kraftmarkedet, forklart"
+toc: false
+---
+
+Denne siden skal gi et helhetlig og etterprøvbart bilde av kraftmarkedet i Norge:
+
+- **Spotpris** i de fem prisområdene (NO1–NO5)
+- **Fyllingsgrad** i vannmagasinene, sammenlignet med det normale
+- **Import og eksport** over kablene til nabolandene
+- **Prisen og vinden på kontinentet**
+- **Politiske vedtak** og andre hendelser som kan påvirke markedet
+
+Bak hver graf ligger en statistisk modell som er beskrevet i sin helhet, med antakelser,
+usikkerhet og begrensninger. Hver side starter med en enkel forklaring og har full
+matematikk lenger ned.
+
+::: {.callout-note}
+## Under bygging
+Siden er i en tidlig fase. Grafer og modeller kommer etter hvert som datainnhentingen er
+på plass. Se [Om prosjektet](om.qmd) for planen.
+:::

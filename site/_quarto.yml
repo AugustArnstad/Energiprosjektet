@@ -1,0 +1,27 @@
+project:
+  type: website
+  output-dir: _site
+
+lang: nb
+
+website:
+  title: "Energiprosjektet"
+  description: "Det norske kraftmarkedet, forklart med åpne statistiske modeller."
+  navbar:
+    left:
+      - href: index.qmd
+        text: Forside
+      - href: om.qmd
+        text: Om prosjektet
+    right:
+      - icon: github
+        href: https://github.com/AugustArnstad/Energiprosjektet
+        aria-label: Kildekode på GitHub
+  page-footer:
+    center: "Åpen kildekode. Data fra ENTSO-E og NVE."
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    html-math-method: katex
