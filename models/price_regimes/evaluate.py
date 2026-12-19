@@ -129,7 +129,7 @@ def main() -> None:
         "fits": fits,
         "scores": scores,
     }
-    (out_dir / "scores.json").write_text(json.dumps(meta, indent=2))
+    (out_dir / "scores.json").write_text(json.dumps(meta, indent=2) + "\n")
     with pl.Config(tbl_rows=-1, float_precision=3):
         print(
             pl.DataFrame(

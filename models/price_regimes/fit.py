@@ -219,7 +219,7 @@ def main() -> None:
         "runtime_seconds": round(runtime, 1),
         "diagnostics": diagnostics,
     }
-    (out_dir / "meta.json").write_text(json.dumps(meta, indent=2))
+    (out_dir / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
     print(f"Done in {runtime:.0f} s. Diagnostics: {diagnostics}")
     if len(keep) < args.chains:
         print(f"WARNING: kept chains {keep} of {args.chains}; the others were stuck.")
