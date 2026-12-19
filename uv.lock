@@ -200,6 +200,7 @@ dependencies = [
     { name = "jax" },
     { name = "numpyro" },
     { name = "polars" },
+    { name = "pyyaml" },
 ]
 
 [package.dev-dependencies]
@@ -222,6 +223,7 @@ requires-dist = [
     { name = "jax", specifier = ">=0.12.1" },
     { name = "numpyro", specifier = ">=0.22.0" },
     { name = "polars", specifier = ">=2.2.0" },
+    { name = "pyyaml", specifier = ">=6.0.5" },
 ]
 
 [package.metadata.requires-dev]

@@ -10,6 +10,7 @@ dependencies = [
     "jax>=0.12.1",
     "numpyro>=0.22.0",
     "polars>=2.2.0",
+    "pyyaml>=6.0.5",
 ]
 
 [dependency-groups]
@@ -41,4 +42,4 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 
 [tool.ruff.lint.isort]
 # Site helper modules are imported by their bare name from the Quarto pages.
-known-first-party = ["ingest", "models", "_charts", "_filling", "_weather"]
+known-first-party = ["ingest", "models", "_charts", "_events", "_filling", "_weather"]
