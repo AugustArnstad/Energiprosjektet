@@ -5,10 +5,21 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "data/processed/**"
+      - "pyproject.toml"
+      - "uv.lock"
       - ".github/workflows/pages.yml"
+  # Build (but do not publish) on pull requests, so a broken page is caught before merge.
+  pull_request:
+    paths:
+      - "site/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/pages.yml"
+  # Manual runs, and runs started by the data workflows after they commit new data.
+  # (Commits pushed by a workflow do not trigger other workflows on their own.)
   workflow_dispatch:
 
-# Required to deploy to GitHub Pages.
 permissions:
   contents: read
   pages: write
@@ -16,7 +27,7 @@ permissions:
 
 # Never run two deploys at once; let an in-progress deploy finish.
 concurrency:
-  group: pages
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
   cancel-in-progress: false
 
 jobs:
@@ -24,15 +35,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install Python dependencies for the site
+        run: uv sync --locked --group site
       - uses: quarto-dev/quarto-actions/setup@v2
       - name: Render site
-        run: quarto render site
+        # uv run puts the project's Python (with Jupyter and Plotly) first on PATH for Quarto.
+        run: uv run --group site quarto render site
       - uses: actions/configure-pages@v5
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           path: site/_site
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     environment:
