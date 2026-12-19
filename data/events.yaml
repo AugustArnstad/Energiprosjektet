@@ -1,0 +1,66 @@
+# Hendelseslogg: vedtak og hendelser som kan ha betydning for kraftmarkedet.
+#
+# Brukes som markører i grafene på nettsiden og av agenten `kobler` når den skriver
+# bakgrunn til endringer i dataene. Valideres av ingest/events.py (kjør `uv run pytest`).
+#
+# Felter:
+#   id           unik, kort slug (små bokstaver, tall og bindestrek)
+#   dato         ÅÅÅÅ-MM-DD, datoen hendelsen trådte i kraft (ikke når den ble meldt)
+#   tittel       kort, nøytral beskrivelse på bokmål
+#   beskrivelse  én til to setninger. Bare det kilden sier, ingen tolkning av virkning.
+#   prisområder  liste med berørte områder: "NO", NO1–NO5, eller nabolandenes koder (DE, GB, NL, DK1, SE3 ...)
+#                NB: skriv "NO" med anførselstegn. Uten dem leser YAML det som «false».
+#   kategori     kabel | politikk | marked | annet
+#   kilde        utgiver av kilden
+#   url          lenke til kilden
+#   merknad      (valgfri) usikkerhet eller forbehold
+#   bibliotek    (valgfri) id-er til sammendrag i library/summaries/
+
+- id: nordlink-provedrift
+  dato: 2020-12-09
+  tittel: NordLink til Tyskland åpner for handel
+  beskrivelse: >-
+    Kabelen mellom Norge og Tyskland startet prøvedrift og ble tilgjengelig i markedet
+    for første gang. Kapasiteten er 1 400 MW, men nettbegrensninger på land gjør at den
+    ikke kan utnyttes fullt hver time de første driftsårene.
+  prisområder: [NO2, DE]
+  kategori: kabel
+  kilde: Statnett
+  url: https://statnett.no/en/about-statnett/news-and-press-releases/news-archive-2020/first-trading-on-nordlink
+
+- id: nsl-provedrift
+  dato: 2021-10-01
+  tittel: North Sea Link til Storbritannia starter prøvedrift
+  beskrivelse: >-
+    Kabelen mellom Norge og Storbritannia startet prøvedrift med en maksimal kapasitet
+    på 700 MW, som skulle økes mot 1 400 MW i løpet av prøveperioden.
+  prisområder: [NO2, GB]
+  kategori: kabel
+  kilde: Statnett
+  url: https://www.statnett.no/en/about-statnett/news-and-press-releases/news-archive-2021/trial-operation-underway-for-north-sea-link/
+
+- id: norgespris-innfort
+  dato: 2025-10-01
+  tittel: Norgespris innført
+  beskrivelse: >-
+    Valgfri, statlig finansiert fastpris på strøm for husholdninger og fritidsboliger,
+    40 øre per kWh eksklusive merverdiavgift fra 1. oktober 2025 til 31. desember 2026.
+  prisområder: ["NO"]
+  kategori: politikk
+  kilde: Regjeringen
+  url: https://www.regjeringen.no/no/tema/energi/strom/sporsmal-og-svar-om-norgespris/id3089310/
+
+- id: nsl-eksport-1100mw
+  dato: 2026-12-13
+  tittel: Eksportkapasiteten på North Sea Link redusert til 1 100 MW
+  beskrivelse: >-
+    Statnett begrenset kapasiteten fra Norge til Storbritannia fra 1 400 til 1 100 MW,
+    for å samsvare med begrensninger på britisk side og gi balanse mellom import- og
+    eksportkapasiteten.
+  prisområder: [NO2, GB]
+  kategori: kabel
+  kilde: Reuters (via Zawya)
+  url: https://www.zawya.com/en/world/uk-and-europe/norway-grid-operator-curbs-capacity-on-power-cable-to-britain-ggbdg9dh
+  merknad: >-
+    Startdato rundt 13. desember 2026 ifølge flere medier. Statnetts egen melding er ikke
+    funnet ennå, og det er ikke bekreftet hvor lenge begrensningen varer.

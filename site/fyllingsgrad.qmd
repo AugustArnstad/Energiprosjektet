@@ -6,6 +6,7 @@ execute:
 ---
 
 ```{python}
+import _events as ev
 import _filling as f
 
 df = f.load()
@@ -43,9 +44,10 @@ f.season_chart(df).show(config=f.PLOTLY_CONFIG)
 ## Avvik fra normalen siden 1995
 
 Positive verdier betyr mer vann enn normalt for uka, og negative betyr mindre.
+Markørene (▾) er [hendelser](hendelser.qmd).
 
 ```{python}
-f.deviation_chart(df).show(config=f.PLOTLY_CONFIG)
+ev.add_markers(f.deviation_chart(df), ev.load()).show(config=f.PLOTLY_CONFIG)
 ```
 
 For hele landet har perioder med store underskudd (mer enn 20 prosentpoeng) historisk

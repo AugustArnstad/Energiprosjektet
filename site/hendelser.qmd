@@ -1,11 +1,31 @@
 ---
 title: "Hendelser"
 subtitle: "Vedtak og hendelser som kan ha betydning for kraftmarkedet."
-toc: false
+execute:
+  echo: false
 ---
 
-::: {.callout-note}
-## Kommer
-Her kommer en logg over vedtak og hendelser, med kilde. De samme hendelsene vises som
-markører i grafene på de andre sidene.
-:::
+```{python}
+import _events as ev
+
+events = ev.load()
+```
+
+De samme hendelsene vises som markører (▾) i tidsseriene på de andre sidene. Hold
+musepekeren over en markør for å se hva den gjelder.
+
+```{python}
+ev.timeline_chart(events).show(config=ev.charts.PLOTLY_CONFIG)
+```
+
+```{python}
+#| output: asis
+print(ev.event_list(events))
+```
+
+## Om loggen
+
+Hver hendelse har en kilde, og beskrivelsen gjengir bare det kilden sier. At en hendelse
+står her, betyr ikke at den har påvirket prisene. Det må i så fall vises med data.
+Loggen ligger i
+[data/events.yaml](https://github.com/AugustArnstad/Energiprosjektet/blob/main/data/events.yaml).
