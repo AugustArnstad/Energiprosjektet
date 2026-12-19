@@ -1,0 +1,57 @@
+name: Ingest NVE
+
+on:
+  schedule:
+    # NVE publishes reservoir statistics weekly, on Wednesdays at 13:00 Norwegian time.
+    # Cron is in UTC, and GitHub may start scheduled runs some minutes late.
+    - cron: "0 14 * * 3"
+    # Backup run on Thursday morning in case publication is delayed.
+    - cron: "0 6 * * 4"
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit new data
+  issues: write # open an issue on failure
+
+# Never let two data jobs push at the same time.
+concurrency:
+  group: ingest-data
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Fetch, validate and save NVE data
+        run: uv run python -m ingest.nve
+      - name: Commit new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No new data."
+            exit 0
+          fi
+          git commit -m "Update NVE reservoir data"
+          git pull --rebase
+          git push
+      - name: Open or update an issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="NVE ingest failed"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --title "$title" --body "The scheduled NVE ingest failed: $RUN_URL"
+          fi
