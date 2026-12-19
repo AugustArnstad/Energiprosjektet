@@ -23,3 +23,9 @@ site/.quarto/
 
 # Model results on synthetic data (regenerate with models.price_regimes.fit)
 results/**/*_synthetic/
+
+# Report library: PDFs stay local, only summaries are committed
+library/raw/
+
+# Claude Code: personal settings stay local, agents and commands are shared
+.claude/settings.local.json
