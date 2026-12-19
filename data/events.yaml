@@ -52,15 +52,17 @@
 
 - id: nsl-eksport-1100mw
   dato: 2026-12-13
-  tittel: Eksportkapasiteten på North Sea Link redusert til 1 100 MW
+  tittel: Eksportkapasiteten på North Sea Link begrenset til 1 100 MW
   beskrivelse: >-
-    Statnett begrenset kapasiteten fra Norge til Storbritannia fra 1 400 til 1 100 MW,
-    for å samsvare med begrensninger på britisk side og gi balanse mellom import- og
-    eksportkapasiteten.
+    Statnett begrenset maksimal eksportkapasitet fra Norge til Storbritannia til 1 100 MW
+    av en teknisk kapasitet på 1 400 MW, fra driftsdøgnet 13. desember. Statnett viser til
+    at lisensen krever symmetri mellom import- og eksportkapasitet, og til restriksjoner på
+    britisk side gjennom høsten.
   prisområder: [NO2, GB]
   kategori: kabel
-  kilde: Reuters (via Zawya)
-  url: https://www.zawya.com/en/world/uk-and-europe/norway-grid-operator-curbs-capacity-on-power-cable-to-britain-ggbdg9dh
+  kilde: Statnett
+  url: https://www.statnett.no/en/for-stakeholders-in-the-power-industry/news-for-the-power-industry/Reduces-export-capacity-on-the-interconnector-to-Great-Britain/
   merknad: >-
-    Startdato rundt 13. desember 2026 ifølge flere medier. Statnetts egen melding er ikke
-    funnet ennå, og det er ikke bekreftet hvor lenge begrensningen varer.
+    Meldt 11. desember 2026. Statnett skriver at størrelsen på reduksjonen vurderes
+    månedlig, så begrensningen er ikke angitt som permanent.
+  bibliotek: [statnett-2026-12-11-reduces-export-capacity-nsl]

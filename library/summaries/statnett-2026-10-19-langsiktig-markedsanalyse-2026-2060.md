@@ -7,7 +7,7 @@ url: https://www.statnett.no/globalassets/for-aktorer-i-kraftsystemet/planer-og-
 dokumenttype: rapport
 periode_dekket: 2026-01-01 til 2060-12-31
 prisområder: [NO1, NO2, NO3, NO4, NO5]
-temaer: [spotpris, eksport, kabler, nett, vind, havvind, kjernekraft, forbruk, vannkraft, gass, politikk]
+temaer: [spotpris, import-eksport, utenlandskabler, nett-kapasitet, vindkraft, havvind, kjernekraft, forbruk, vannkraft, gass, politikk, prognose]
 lest_av: kildeleser
 lest_dato: 2026-12-19
 ---
@@ -236,3 +236,4 @@ Statnett beskriver i Langsiktig markedsanalyse 2026–2060 utviklingen i det eur
 - **Publiseringsdato:** Datoen 19. oktober 2026 står på forordsiden (s. 2), og tittelsiden viser "Oktober 2026" (s. 1). PDF-metadata viser CreationDate 20. november 2026. Metadataene er ikke brukt, men kan tyde på at PDF-en er re-eksportert etter publisering.
 - **Periode_dekket:** Dokumentet oppgir "2026–2060" i tittelen (s. 1) og "fra i dag til 2060" (s. 6). Dag og måned for startdato er ikke oppgitt. 2026-01-01 er satt som en forenkling.
 - **Trykkfeil i kildeteksten:** "Isreal" (s. 19), "produksjons og forbruksfordelingen" (s. 62), "nettoutveklingen" (s. 9). Sitatene er gjengitt uendret.
+- Temaer rettet til den faste lista i `docs/bibliotekprinsipper.md` (2026-12-19). Opprinnelig: `[spotpris, eksport, kabler, nett, vind, havvind, kjernekraft, forbruk, vannkraft, gass, politikk]`.

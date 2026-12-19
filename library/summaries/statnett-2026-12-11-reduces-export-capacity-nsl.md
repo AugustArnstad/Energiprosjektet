@@ -7,7 +7,7 @@ url: https://www.statnett.no/en/for-stakeholders-in-the-power-industry/news-for-
 dokumenttype: pressemelding
 periode_dekket: 2026-12-13 til ikke angitt (kapasiteten skal vurderes månedlig)
 prisområder: []   # dokumentet nevner ingen prisområder (NO1–NO5); omtaler bare forbindelsen Norge–Storbritannia
-temaer: [eksport, kabler, nett, politikk]
+temaer: [import-eksport, utenlandskabler, nett-kapasitet, politikk]
 lest_av: kildeleser
 lest_dato: 2026-12-19
 ---
@@ -80,3 +80,4 @@ Statnett har besluttet å redusere maksimal eksportkapasitet på forbindelsen me
 - Seksjonen "Contact" finnes i HTML-en, men det var ingen kontaktinformasjon i den ekstraherte teksten. Den er derfor ikke gjengitt.
 - Ingen tall i dokumentet motsier hverandre. Det er bare to tallstørrelser (1 100 MW og 1 400 MW), og de er konsistente.
 - Dokumentet nevner ikke prisområder. Feltet `prisområder` er derfor tomt.
+- Temaer rettet til den faste lista i `docs/bibliotekprinsipper.md` (2026-12-19). Opprinnelig: `[eksport, kabler, nett, politikk]`.

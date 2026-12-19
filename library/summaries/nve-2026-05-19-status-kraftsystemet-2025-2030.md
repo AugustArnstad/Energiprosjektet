@@ -7,7 +7,7 @@ url: https://publikasjoner.nve.no/rapport/2026/rapport2026_17.pdf
 dokumenttype: rapport
 periode_dekket: 2025-01-01 til 2030-12-31
 prisområder: [NO1, NO2, NO3, NO4, NO5]
-temaer: [spotpris, kraftbalanse, effektbalanse, forbruk, datasentre, produksjon, vannkraft, solkraft, vind, havvind, nett, flytbasert kapasitetsberegning, fyllingsgrad, eksport, kabler, politikk, elektrifisering]
+temaer: [spotpris, kraftbalanse, forbruk, vannkraft, solkraft, vindkraft, havvind, nett-kapasitet, flytbasert, fyllingsgrad, import-eksport, utenlandskabler, politikk]
 lest_av: kildeleser
 lest_dato: 2026-12-19
 ---
@@ -276,3 +276,4 @@ Tall er hentet fra brødtekst, figurtekster og vedleggstabeller. Tall som bare f
 - **Tabeller:** Vedlegg 4 og 5 (s. 47-48) er lesbare i tekstlaget og er brukt direkte. Vedlegg 3 (referanseliste, s. 46) er ikke sammendratt.
 - **Ikke lest i detalj:** Figur 38 og 39-41 (flytbasert dekomponering) er bare lest via brødtekst. Tall fra selve figurene er ikke tatt med.
 - **Andre rapporter:** NVE henviser til egne rapporter (Rapport 15/2025, 20/2024 og andre). Disse er ikke lest og er ikke en del av dette sammendraget.
+- Temaer rettet til den faste lista i `docs/bibliotekprinsipper.md` (2026-12-19). Opprinnelig: `[spotpris, kraftbalanse, effektbalanse, forbruk, datasentre, produksjon, vannkraft, solkraft, vind, havvind, nett, flytbasert kapasitetsberegning, fyllingsgrad, eksport, kabler, politikk, elektrifisering]`. Forslag til nye temaer (ikke lagt til): `effektbalanse`, `datasentre`, `elektrifisering`.

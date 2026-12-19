@@ -7,7 +7,7 @@ url: https://www.nve.no/media/20495/kraftsituasjonen_2026q3.pdf
 dokumenttype: kvartalsrapport
 periode_dekket: 2026-06-29 til 2026-09-27
 prisområder: [NO1, NO2, NO3, NO4, NO5, SE1, SE2, SE3, SE4, DK1, DK2]
-temaer: [spotpris, fyllingsgrad, tilsig, nedbør, eksport, kabler, nett, vind, kjernekraft, forbruk, gass, strømkostnad, hetebølge, terminpris]
+temaer: [spotpris, fyllingsgrad, tilsig, import-eksport, utenlandskabler, nett-kapasitet, vindkraft, kjernekraft, forbruk, gass, kostnader]
 lest_av: kildeleser
 lest_dato: 2026-12-19
 ---
@@ -195,3 +195,4 @@ Utgiveren oppgir selv disse årsakene:
 - **Kvartalsprisen i Nord-Norge:** Tekst på s. 2 og tabell på s. 22 gir 23 øre/kWh, som stemmer.
 - **Kraftforbruk NO1–NO5:** Summerer til 28,5 TWh, i tråd med Norge-totalen.
 - **Hydrologisk balanse (s. 14)** og magasinstatistikk per område i grafiske form ble ikke lest verdi for verdi.
+- Temaer rettet til den faste lista i `docs/bibliotekprinsipper.md` (2026-12-19). Opprinnelig: `[spotpris, fyllingsgrad, tilsig, nedbør, eksport, kabler, nett, vind, kjernekraft, forbruk, gass, strømkostnad, hetebølge, terminpris]`. Forslag til nye temaer (ikke lagt til): `nedbør`, `hetebølge`, `terminpris`.
