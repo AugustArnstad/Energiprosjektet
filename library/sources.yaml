@@ -1,0 +1,69 @@
+- navn: NVE – Kvartalsrapport for kraftmarkedet (Kraftsituasjonen)
+  utgiver: NVE
+  url: https://www.nve.no/energi/analyser-og-statistikk/kvartalsrapport-for-kraftmarkedet/
+  type: rapport
+  prioritet: høy
+  sist_sjekket: 2026-12-19
+
+- navn: NVE – Rapporter og analyser (inkl. langsiktig kraftmarkedsanalyse)
+  utgiver: NVE
+  url: https://publikasjoner.nve.no/
+  type: rapport
+  prioritet: høy
+  sist_sjekket: 2026-09-20
+
+- navn: NVE – Magasinstatistikk
+  utgiver: NVE
+  url: https://www.nve.no/energi/analyser-og-statistikk/magasinstatistikk/
+  type: statistikk
+  prioritet: høy
+  sist_sjekket: 2026-09-20
+
+- navn: Statnett – Nyheter og pressemeldinger
+  utgiver: Statnett
+  url: https://www.statnett.no/om-statnett/nyheter-og-pressemeldinger/nyhetsarkiv-2026/new-page/
+  type: nyhet
+  prioritet: høy
+  sist_sjekket: 2026-12-19
+
+- navn: Statnett – Kortsiktig og langsiktig markedsanalyse
+  utgiver: Statnett
+  url: https://www.statnett.no/planer-for-stromnettet/kortsiktig-markedsanalyse/
+  type: rapport
+  prioritet: høy
+  sist_sjekket: 2026-12-19
+
+- navn: Energidepartementet / regjeringen.no – pressemeldinger
+  utgiver: Regjeringen (Energidepartementet)
+  url: https://www.regjeringen.no/no/aktuelt/id1150/
+  type: pressemelding
+  prioritet: høy
+  sist_sjekket: 2026-12-19
+
+- navn: Statkraft – Pressemeldinger (Low Emissions Scenario og markedsanalyser)
+  utgiver: Statkraft
+  url: https://www.statkraft.com/newsroom/press-releases/
+  type: pressemelding
+  prioritet: middels
+  sist_sjekket: 2026-09-20
+
+- navn: DNV – Energy Transition Outlook
+  utgiver: DNV
+  url: https://www.dnv.com/energy-transition-outlook/
+  type: rapport
+  prioritet: middels
+  sist_sjekket: 2026-09-20
+
+- navn: Kjernekraftutvalget (NOU 2026:4) og oppfølging
+  utgiver: Regjeringen (Kjernekraftutvalget)
+  url: https://nettsteder.regjeringen.no/kjernekraftutvalget/
+  type: utvalg
+  prioritet: middels
+  sist_sjekket: 2026-09-20
+
+- navn: ENTSO-E – Summer and Winter Outlooks
+  utgiver: ENTSO-E
+  url: https://www.entsoe.eu/outlooks/seasonal/
+  type: rapport
+  prioritet: lav
+  sist_sjekket: 2026-12-19
