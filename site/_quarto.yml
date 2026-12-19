@@ -10,9 +10,17 @@ website:
   navbar:
     left:
       - href: index.qmd
-        text: Forside
-      - href: fyllingsgrad.qmd
-        text: Fyllingsgrad
+        text: Situasjonen nå
+      - text: Vann
+        menu:
+          - href: fyllingsgrad.qmd
+            text: Fyllingsgrad
+      - href: pris.qmd
+        text: Pris og regimer
+      - href: kontinentet.qmd
+        text: Kontinentet
+      - href: hendelser.qmd
+        text: Hendelser
       - href: om.qmd
         text: Om prosjektet
     right:

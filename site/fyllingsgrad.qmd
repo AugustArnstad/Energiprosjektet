@@ -9,8 +9,7 @@ execute:
 import _filling as f
 
 df = f.load()
-now = f.latest(df)
-nat = now.filter(now["area"] == "NO").row(0, named=True)
+nat = f.latest_row(df, "NO")
 ```
 
 **Kort fortalt:** Rundt 90 prosent av strømmen som ble produsert i Norge i 2025, kom fra
