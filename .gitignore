@@ -1,1 +1,22 @@
+# OS / editor
 .DS_Store
+.vscode/
+.idea/
+
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Quarto build output
+site/_site/
+site/.quarto/
+/.quarto/
