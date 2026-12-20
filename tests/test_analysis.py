@@ -1,4 +1,4 @@
-"""Tests for analysis/: the moving filling normal and the coupling measures."""
+"""Tests for analysis/: the moving filling normal, the coupling measures and the daily profile."""
 
 import datetime as dt
 
@@ -6,7 +6,7 @@ import numpy as np
 import polars as pl
 import pytest
 
-from analysis import coupling, filling_normal
+from analysis import coupling, daily_profile, filling_normal
 
 
 def _nve(years: range, ratio_of_year) -> pl.DataFrame:
@@ -126,3 +126,41 @@ def test_real_coupling_results_are_plausible() -> None:
         share = weeks[f"share_{partner}_0_5"].drop_nulls()
         assert share.min() >= 0 and share.max() <= 1
     assert weeks["ratio"].drop_nulls().is_between(0.1, 2.0).all()
+
+
+def _hourly(days: int, price_of_hour, zone: str = "NO2") -> pl.DataFrame:
+    start = dt.datetime(2020, 1, 1, tzinfo=dt.UTC) - dt.timedelta(hours=1)  # 00 Oslo time
+    times = [start + dt.timedelta(hours=h) for h in range(24 * days)]
+    df = pl.DataFrame(
+        {
+            "zone": zone,
+            "time_utc": times,
+            "price": [float(price_of_hour(h % 24)) for h in range(24 * days)],
+        }
+    ).with_columns(pl.col("time_utc").dt.cast_time_unit("us"))
+    return daily_profile.with_local_time(df)
+
+
+def test_profile_ratio_is_hour_price_over_month_mean() -> None:
+    hourly = _hourly(31, lambda h: 100.0 if h < 12 else 50.0)  # month mean 75
+    out = daily_profile.profile(hourly)
+    assert out.height == 24
+    assert out.filter(pl.col("hour") == 0)["ratio"][0] == pytest.approx(100 / 75)
+    assert out.filter(pl.col("hour") == 23)["ratio"][0] == pytest.approx(50 / 75)
+
+
+def test_profile_ratio_is_null_for_months_near_zero() -> None:
+    out = daily_profile.profile(_hourly(31, lambda h: 5.0))
+    assert out["ratio"].null_count() == 24
+
+
+def test_monthly_saving_and_negative_share() -> None:
+    # Four hours at -10, the rest at 50: day mean 40, cheapest four -10, saving 50/40.
+    hourly = _hourly(31, lambda h: -10.0 if h < 4 else 50.0)
+    out = daily_profile.monthly(hourly)
+    assert out.height == 1
+    row = out.row(0, named=True)
+    assert row["saving_eur"] == pytest.approx(50.0)
+    assert row["saving"] == pytest.approx(50 / 40)
+    assert row["negative_share"] == pytest.approx(4 / 24)
+    assert row["days"] == 31
