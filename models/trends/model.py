@@ -30,7 +30,7 @@ import numpy as np
 import numpyro
 import numpyro.distributions as dist
 
-from models.trends import kalman
+from models.core import kalman
 from models.trends.data import WeeklyData
 
 

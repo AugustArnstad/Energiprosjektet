@@ -29,6 +29,8 @@ import numpyro
 import numpyro.distributions as dist
 from jax import Array
 
+from models.core import kalman
+
 jax.config.update("jax_enable_x64", True)
 
 ALPHA_PRIOR = dist.Normal(4.0, 1.5)
@@ -81,7 +83,7 @@ def system(params: dict[str, Array]) -> tuple[Array, Array, Array, Array]:
 
 
 def kalman_filter(params: dict[str, Array], Z: Array, C: Array, y: Array, obs_var: float = 0.0):
-    """Kalman filter. Returns dict with per-day log density and filtered/predicted moments.
+    """Kalman filter (models/core/kalman.py). Returns per-day log density and moments.
 
     log_density[t] = log p(y_t | y_{<t}); filtered_mean[t] = E[s_t | y_{<=t}];
     predicted_mean[t] = E[s_t | y_{<t}]. Covariance update in Joseph form.
@@ -89,29 +91,7 @@ def kalman_filter(params: dict[str, Array], Z: Array, C: Array, y: Array, obs_va
     transition, noise, m0, P0 = system(params)
     z = y - params["alpha"] - C @ params["gamma"]
     H = jnp.concatenate([Z, jnp.ones((Z.shape[0], 1))], axis=1)  # (T, 3)
-
-    def step(carry, inputs):
-        m, P = carry  # predicted for day t
-        h, z_t = inputs
-        v = z_t - h @ m
-        F = h @ P @ h + obs_var
-        K = P @ h / F
-        I_KH = jnp.eye(3) - jnp.outer(K, h)
-        m_f = m + K * v
-        P_f = I_KH @ P @ I_KH.T + obs_var * jnp.outer(K, K)
-        log_density = -0.5 * (jnp.log(2 * jnp.pi * F) + v**2 / F)
-        m_next = transition * m_f
-        P_next = transition[:, None] * P_f * transition[None, :] + noise
-        return (m_next, P_next), (log_density, m_f, P_f, m, P)
-
-    _, (log_density, m_f, P_f, m_p, P_p) = jax.lax.scan(step, (m0, P0), (H, z))
-    return {
-        "log_density": log_density,
-        "filtered_mean": m_f,
-        "filtered_cov": P_f,
-        "predicted_mean": m_p,
-        "predicted_cov": P_p,
-    }
+    return kalman.kalman_filter(transition, jnp.diagonal(noise), m0, P0, H, z, obs_var)
 
 
 def log_likelihood(params, Z, C, y, obs_var: float = 0.0) -> Array:
@@ -120,22 +100,7 @@ def log_likelihood(params, Z, C, y, obs_var: float = 0.0) -> Array:
 
 def rts_smoother(params: dict[str, Array], filtered: dict[str, Array]) -> tuple[Array, Array]:
     """Rauch-Tung-Striebel smoother: (mean, cov) of s_t given all days."""
-    transition = system(params)[0]
-    m_f, P_f = filtered["filtered_mean"], filtered["filtered_cov"]
-    m_p, P_p = filtered["predicted_mean"], filtered["predicted_cov"]
-
-    def step(carry, inputs):
-        m_next, P_next = carry  # smoothed at t+1
-        mf, Pf, mp_next, Pp_next = inputs
-        J = jnp.linalg.solve(Pp_next.T, (Pf * transition[None, :]).T).T  # Pf T' Pp^-1
-        m = mf + J @ (m_next - mp_next)
-        P = Pf + J @ (P_next - Pp_next) @ J.T
-        P = 0.5 * (P + P.T)
-        return (m, P), (m, P)
-
-    inputs = (m_f[:-1], P_f[:-1], m_p[1:], P_p[1:])
-    _, (m_s, P_s) = jax.lax.scan(step, (m_f[-1], P_f[-1]), inputs, reverse=True)
-    return jnp.concatenate([m_s, m_f[-1:]]), jnp.concatenate([P_s, P_f[-1:]])
+    return kalman.rts_smoother(system(params)[0], filtered)
 
 
 # --- NumPyro model ------------------------------------------------------------------------

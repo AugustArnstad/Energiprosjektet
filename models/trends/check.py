@@ -23,6 +23,7 @@ import json
 
 import numpy as np
 
+from models.core.scoring import asinh_jacobian, random_walk_log_density
 from models.trends import data as tdata
 from models.trends.fit import RESULTS, TARGETS, run_nuts, slug
 from models.trends.model import Arrays, Config, one_step_log_density, standardised_innovations
@@ -50,8 +51,7 @@ PLACEBO_DATES = [
 
 def jacobian(data: tdata.WeeklyData, scale: float) -> np.ndarray:
     """log |dy/dp| for y = asinh(p / s): turns a density of y into a density of p."""
-    p = scale * np.sinh(data.y)
-    return -0.5 * np.log(p**2 + scale**2)
+    return asinh_jacobian(data.y, scale)
 
 
 def score_variants(target: str, train_until: dt.date, args) -> dict:
@@ -101,11 +101,7 @@ def score_variants(target: str, train_until: dt.date, args) -> dict:
 
 
 def _random_walk(data, train, scale, target) -> np.ndarray:
-    from scipy.stats import norm
-
-    d = np.diff(data.y)
-    sd = d[train[1:]].std()
-    lpd = np.r_[np.nan, norm.logpdf(data.y[1:], data.y[:-1], sd)]
+    lpd = random_walk_log_density(data.y, train)
     return lpd + (jacobian(data, scale) if target.startswith("level") else 0)
 
 

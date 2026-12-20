@@ -48,7 +48,7 @@ Validering (`forsker-validering`) går på tvers av alle modulene.
 - M2 av: v2 med K regimer.
 - M1 av: v3.
 - En driver med koeffisient 0: modellen uten driveren.
-- v4: `robust=False` gir normalfordelt støy, `events=False` fjerner M7, `time_varying_beta=False` gir fast β. Kalman-filteret i `models/trends/kalman.py` er testet mot eksakt multivariat normal.
+- v4: `robust=False` gir normalfordelt støy, `events=False` fjerner M7, `time_varying_beta=False` gir fast β. Kalman-filteret i `models/core/kalman.py` (felles for v3 og v4) er testet mot eksakt multivariat normal.
 
 ## Evaluering for ukemodellen (v4)
 Samme protokoll som i `forskningsprinsipper.md`, men på uker: tilpass til og med 2023-12-31, skår ukene 2024–2026 med `uv run python -m models.trends.check` (log score for **prisen i EUR/MWh**, med Jacobi-ledd, så ulike transformasjoner kan sammenlignes; hendelser etter treningsperioden utelates). Det er ca. 156 testuker, så terskelen for en klar forbedring er lavere enn de ca. 30 for døgn: v4-tuningen behandlet forskjeller under ca. 3 som uavgjort. I tillegg: placebohendelser (falske datoer, andel intervaller som utelukker 0 skal være ca. 10 % eller lavere) og standardiserte innovasjoner (autokorrelasjon, kurtose).

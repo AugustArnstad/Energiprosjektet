@@ -9,8 +9,8 @@ import polars as pl
 import pytest
 from scipy.stats import multivariate_normal
 
+from models.core import kalman
 from models.trends import data as tdata
-from models.trends import kalman
 from models.trends.model import Arrays, Config, components, log_density
 
 # --- Kalman algebra -----------------------------------------------------------------------
@@ -163,3 +163,27 @@ def test_nuts_recovers_real_step_and_shrinks_placebo():
     placebo_lo, placebo_hi = np.quantile(samples["delta"][:, 1], [0.05, 0.95])
     assert abs(np.median(real) - 0.6) < 0.25 and np.quantile(real, 0.05) > 0
     assert placebo_lo <= 0 <= placebo_hi
+
+
+def test_asinh_jacobian_matches_finite_difference():
+    from models.core.scoring import asinh_jacobian
+
+    p = np.array([-50.0, -1.0, 0.0, 3.0, 120.0])
+    for scale in (1.0, 20.0):
+        y = np.arcsinh(p / scale)
+        h = 1e-6
+        dy_dp = (np.arcsinh((p + h) / scale) - np.arcsinh((p - h) / scale)) / (2 * h)
+        np.testing.assert_allclose(asinh_jacobian(y, scale), np.log(dy_dp), atol=1e-8)
+
+
+def test_random_walk_log_density_uses_training_sd():
+    from scipy.stats import norm
+
+    from models.core.scoring import random_walk_log_density
+
+    y = np.array([0.0, 1.0, 3.0, 2.0, 10.0])
+    train = np.array([True, True, True, True, False])
+    lpd = random_walk_log_density(y, train)
+    sd = np.std([1.0, 2.0, -1.0])
+    assert np.isnan(lpd[0])
+    np.testing.assert_allclose(lpd[1:], norm.logpdf(y[1:], y[:-1], sd))

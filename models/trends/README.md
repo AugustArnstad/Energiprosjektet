@@ -36,7 +36,7 @@ $\phi \sim U(-1,1)$, $\sigma \sim HN(0.5)$ (coupling $HN(1)$), $\tau_\mu \sim HN
 $1.5^2$), $b_0 \sim \mathcal N(0.5, 0.5^2)$. Event steps: $\delta_e, \kappa_e \sim t_3(0, 0.25)$
 (coupling $\delta_e \sim t_3(0, 0.75)$): heavy tails, mass near zero.
 
-**Inference.** Given $\lambda$, the model is linear-Gaussian: the Kalman filter (`kalman.py`,
+**Inference.** Given $\lambda$, the model is linear-Gaussian: the Kalman filter (`models/core/kalman.py`,
 Joseph form, float64) sums out $(\mu, b, u)$; NUTS samples the fixed parameters and the
 $\lambda_t$. Joint state paths per draw by forward filtering, backward sampling, so every
 component and every difference between periods has a proper posterior.

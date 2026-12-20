@@ -1,11 +1,12 @@
 """Kalman filter, RTS smoother and backward sampling for diagonal-transition state spaces.
 
     s_t = a * s_{t-1} + eta_t,    eta_t ~ N(0, diag(q_t))    (a: length k; q: k or (T, k))
-    z_t = h_t' s_t                                           (no observation noise)
+    z_t = h_t' s_t + e_t,         e_t ~ N(0, obs_var)        (obs_var = 0: exact observation)
 
-The first state has mean m0 and covariance P0. All noise goes through the states (the AR(1)
-error is one of them), so the observation equation is exact. Covariance updates use the
-Joseph form; everything runs in float64.
+The first state has mean m0 and covariance P0. In our models all noise goes through the
+states (the AR(1) error is one of them), so obs_var is 0 unless a model needs it.
+Used by model v3 (models/price_regimes/model_v3.py) and v4 (models/trends).
+Covariance updates use the Joseph form; everything runs in float64.
 """
 
 from __future__ import annotations
@@ -19,7 +20,9 @@ jax.config.update("jax_enable_x64", True)
 JITTER = 1e-10
 
 
-def kalman_filter(a: Array, q: Array, m0: Array, P0: Array, H: Array, z: Array) -> dict:
+def kalman_filter(
+    a: Array, q: Array, m0: Array, P0: Array, H: Array, z: Array, obs_var: float = 0.0
+) -> dict:
     """Returns per-step log densities and filtered/predicted moments (predicted[t] = s_t | z_<t)."""
     k = a.shape[0]
     T = H.shape[0]
@@ -30,11 +33,11 @@ def kalman_filter(a: Array, q: Array, m0: Array, P0: Array, H: Array, z: Array) 
         m, P = carry
         h, z_t, q_t = inputs
         v = z_t - h @ m
-        F = h @ P @ h
+        F = h @ P @ h + obs_var
         K = P @ h / F
         I_KH = jnp.eye(k) - jnp.outer(K, h)
         m_f = m + K * v
-        P_f = I_KH @ P @ I_KH.T
+        P_f = I_KH @ P @ I_KH.T + obs_var * jnp.outer(K, K)
         log_density = -0.5 * (jnp.log(2 * jnp.pi * F) + v**2 / F)
         m_next = a * m_f
         P_next = a[:, None] * P_f * a[None, :] + jnp.diag(q_t)
