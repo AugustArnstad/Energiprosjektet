@@ -1,0 +1,13 @@
+/* Insight cards on the front page: equal height, no extra callout margin. */
+.insight-cards {
+  row-gap: 1rem;
+  margin-bottom: 2rem;
+}
+.insight-cards .callout {
+  margin: 0;
+  height: 100%;
+}
+.insight-cards .badge {
+  margin-right: 0.35rem;
+  vertical-align: 0.1em;
+}

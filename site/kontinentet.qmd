@@ -32,6 +32,16 @@ w.season_chart(
 Linjene viser snittet de siste 7 dagene. Det grå båndet viser spennet i samme 7-dagerssnitt
 for samme tid på året i normalperioden 1991–2020, og den stiplede linjen viser medianen.
 
+## Temperatur i Norge
+
+`{python} w.status_line(weather, "temp_NO1", "°C", prefix="Oslo: ")`. Velg by i menyen.
+
+```{python}
+w.season_chart(
+    weather, w.TEMPERATURE_SERIES, y_title="Temperatur (°C)", unit="°C"
+).show(config=w.charts.PLOTLY_CONFIG)
+```
+
 ## Vind og tysk strømpris
 
 Hver prikk er én dag det siste året: vindstyrken i Nord-Tyskland mot snittprisen i

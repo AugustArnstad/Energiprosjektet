@@ -1,73 +1,75 @@
 ---
-title: "Situasjonen nå"
-subtitle: "Det norske kraftmarkedet i tall, med åpne data og transparente modeller."
+title: "Hva har endret seg i strømmarkedet?"
+subtitle: "Strømprisene i Sør-Norge har endret seg mye siden 2015. Hva har skjedd, og hva kan dataene si om hvorfor?"
 toc: false
 execute:
   echo: false
 ---
 
 ```{python}
-import _filling as filling
-import _prices as p
-import _weather as w
+import _overview as o
 
-reservoir = filling.load()
-weather = w.load()
-nat = filling.latest_row(reservoir, "NO")
-prices = p.load_daily()
-last_price_day = p.last_date(prices)
+d = o.load()
 ```
-
-::: {.grid}
-
-::: {.g-col-12 .g-col-md-6}
-### [Strømpris](pris.qmd), NO2 og Tyskland
-
-Snitt `{python} p.day_name(last_price_day)`:
-**`{python} p.price(p.day_price(prices, "NO2", last_price_day))`** i NO2,
-`{python} p.price(p.day_price(prices, "DE", last_price_day))` i Tyskland.
 
 ```{python}
-p.recent_chart(prices, days=30, compact=True).show(config=filling.PLOTLY_CONFIG)
+#| output: asis
+#| column: page
+DATA = "[Data]{.badge .text-bg-primary}"
+MODEL = "[Modell]{.badge .text-bg-secondary}"
+cards = [
+    (DATA, o.card_price(d)),
+    (DATA, o.card_coupling(d)),
+    (DATA, o.card_filling(d)),
+    (MODEL, o.card_model(d)),
+]
+print("::: {.grid .insight-cards}\n")
+for badge, text in cards:
+    print(f'::: {{.g-col-12 .g-col-lg-6}}\n::: {{.callout-note appearance="simple" icon=false}}')
+    print(f"{badge} {text}\n:::\n:::\n")
+print(":::")
 ```
-:::
 
-::: {.g-col-12 .g-col-md-6}
-### [Fyllingsgrad](fyllingsgrad.qmd), hele landet
+## Tolv år i kraftmarkedet {#figur-1}
 
-**`{python} filling.percent(nat["filling_ratio"])`** i uke `{python} nat["iso_week"]`,
-`{python} filling.points(nat["deviation_from_median"])` fra normalen.
+Alle panelene har samme tidsakse. Hold musen over grafen for å se alle tallene for én uke,
+og klikk i forklaringene for å slå serier av og på. De stiplede linjene er
+[hendelser](hendelser.qmd).
 
 ```{python}
-filling.season_chart(reservoir, areas=["NO"], compact=True).show(config=filling.PLOTLY_CONFIG)
+#| column: page
+o.main_chart(d).show(config=o.charts.PLOTLY_CONFIG)
 ```
+
+- **Pris:** Prisnivået i NO2 og Tyskland flyttet seg opp fra 2021, og har ikke gått tilbake
+  til nivået før.
+- **NO2 i prosent av tysk pris:** Holder forholdet seg stabilt, endrer prisen i NO2 seg med
+  like mange prosent som den tyske. Båndet viser usikkerheten i forholdet over 52 uker.
+- **Samme pris som naboen:** Andelen av tiden prisene er like (innenfor 0,5 EUR/MWh). Den
+  falt gradvis fra 2015 og brått høsten 2024, samtidig som flytbasert kapasitetsberegning ble
+  innført i Norden. Hold musen over for den typiske prisforskjellen.
+- **Fyllingsgrad:** Normalen for en uke er medianen for samme uke de fire årene før og
+  etter, uten året selv. De siste årene har kortere vindu.
+- **Modell:** [Regimemodellen](https://github.com/AugustArnstad/Energiprosjektet/tree/main/models/price_regimes)
+  deler hver dag inn i ett av tre regimer ut fra NO2-prisen, tysk pris og fyllingsgraden.
+  Den er et utkast og blir endret.
+
+::: {.callout-warning}
+## Hva dataene ikke kan si
+
+NordLink (desember 2020), North Sea Link (oktober 2021) og energikrisen i Europa kom innenfor
+rundt ett år. Prisdata alene kan ikke skille dem fra hverandre, og vi har ikke et Sør-Norge
+uten kabler å sammenligne med. Grafene viser *når* noe endret seg og *hvor mye*, ikke *hvorfor*.
+Gass- og CO2-priser kommer inn i figuren når vi har en åpen kilde for dem.
 :::
 
-::: {.g-col-12 .g-col-md-6}
-### [Vind på kontinentet](kontinentet.qmd)
+## Utforsk dataene
 
-`{python} w.status_line(weather, "wind_de_north", "m/s")`.
+[Fyllingsgrad](fyllingsgrad.qmd) per område · [Strømpris](pris.qmd) siste 30 dager og
+gjennom døgnet · [Kontinentet](kontinentet.qmd): vind, temperatur og pris ·
+[Hendelser](hendelser.qmd)
 
-```{python}
-w.season_chart(
-    weather, ["wind_de_north"], y_title="m/s", unit="m/s", compact=True
-).show(config=filling.PLOTLY_CONFIG)
-```
+::: {.small .text-muted}
+Data: priser fra Bundesnetzagentur | SMARD.de via Energy-Charts (CC BY 4.0), fyllingsgrad
+fra NVE. Sist oppdatert med priser til `{python} o.fmt.date(o.dt.date.fromisoformat(d["meta"]["last_period_utc"][:10]))`.
 :::
-
-::: {.g-col-12 .g-col-md-6}
-### Temperatur i Norge
-
-`{python} w.status_line(weather, "temp_NO1", "°C", prefix="Oslo: ")`. Velg by i menyen.
-
-```{python}
-w.season_chart(
-    weather, w.TEMPERATURE_SERIES, y_title="°C", unit="°C", compact=True
-).show(config=filling.PLOTLY_CONFIG)
-```
-:::
-
-:::
-
-Priser for NO1, NO3, NO4 og NO5 og import og eksport kommer når dataene fra ENTSO-E er
-på plass. Se [planen](om.qmd#planen-videre).

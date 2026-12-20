@@ -11,7 +11,7 @@ website:
   navbar:
     left:
       - href: index.qmd
-        text: Situasjonen nå
+        text: Hva har endret seg?
       - text: Vann
         menu:
           - href: fyllingsgrad.qmd
@@ -34,6 +34,7 @@ website:
 format:
   html:
     theme: cosmo
+    css: styles.css
     toc: true
     html-math-method: katex
     # plotly.js once per page; charts come without their own copy (site/_charts.py)
