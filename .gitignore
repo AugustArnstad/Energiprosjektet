@@ -32,3 +32,7 @@ library/raw/
 
 # Editorial meetings: screenshots stay local, text files (oppdrag, pitches, beslutning) are committed
 redaksjon/*/skjermbilder/
+
+# Descriptive analyses: rebuilt by `uv run python -m analysis` (Pages workflow runs it)
+results/coupling/
+results/filling_normal/

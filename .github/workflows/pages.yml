@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "analysis/**"
       - "data/processed/**"
       - "pyproject.toml"
       - "uv.lock"
@@ -13,6 +14,7 @@ on:
   pull_request:
     paths:
       - "site/**"
+      - "analysis/**"
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/pages.yml"
@@ -41,6 +43,8 @@ jobs:
       - name: Install Python dependencies for the site
         run: uv sync --locked --group site
       - uses: quarto-dev/quarto-actions/setup@v2
+      - name: Run analyses (seconds; results are not committed)
+        run: uv run python -m analysis
       - name: Render site
         # uv run puts the project's Python (with Jupyter and Plotly) first on PATH for Quarto.
         run: uv run --group site quarto render site
