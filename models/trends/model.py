@@ -76,6 +76,8 @@ class Arrays:
     S: jnp.ndarray
     has_x: bool = field(default=False)
     has_fill: bool = field(default=False)
+    gas: jnp.ndarray | None = None
+    has_gas: bool = field(default=False)
 
     @staticmethod
     def of(data: WeeklyData, use_events: bool = True) -> Arrays:
@@ -89,6 +91,8 @@ class Arrays:
             jnp.asarray(S),
             data.x is not None,
             data.fill is not None,
+            None if data.gas is None else jnp.asarray(data.gas),
+            data.gas is not None,
         )
 
 
@@ -123,6 +127,7 @@ def sample_params(arr: Arrays, cfg: Config) -> dict:
         "sigma": numpyro.sample("sigma", dist.HalfNormal(p.sigma)),
         "tau_level": numpyro.sample("tau_level", dist.HalfNormal(p.tau_level)),
         "theta": numpyro.sample("theta", dist.Normal(0, p.theta_sd)) if arr.has_fill else 0.0,
+        "eta": numpyro.sample("eta", dist.Normal(0, 1.0)) if arr.has_gas else 0.0,
         "delta": _shrunk("delta", E, p.event),
     }
     if cfg.robust:
@@ -147,6 +152,8 @@ def system(params: dict, arr: Arrays, cfg: Config):
     y0 = arr.y[:13].mean()
     u0_var = sigma**2 / jnp.clip(1 - phi**2, 1e-4)
     z = arr.y - arr.C @ params["gamma"] - params["theta"] * arr.fill - arr.S @ params["delta"]
+    if arr.has_gas:
+        z = z - params["eta"] * arr.gas
     T = arr.y.shape[0]
     var_u = sigma**2 * params["lam"] if "lam" in params else jnp.full(T, sigma**2)
     if arr.has_x:
@@ -192,13 +199,14 @@ def model(arr: Arrays, cfg: Config) -> None:
 # --- Posterior ------------------------------------------------------------------------
 
 
-PARAMS = ("gamma", "phi", "sigma", "tau_level", "theta", "delta", "tau_beta", "kappa", "lam")
+PARAMS = ("gamma", "phi", "sigma", "tau_level", "theta", "eta", "delta", "tau_beta", "kappa", "lam")
 
 
 def _params_of(samples: dict, arr: Arrays, cfg: Config) -> dict:
     n = samples["phi"].shape[0]
     out = {k: jnp.asarray(samples[k]) for k in PARAMS if k in samples}
     out.setdefault("theta", jnp.zeros(n))
+    out.setdefault("eta", jnp.zeros(n))
     E = arr.S.shape[1]
     out.setdefault("delta", jnp.zeros((n, E)))
     if arr.has_x:
@@ -237,12 +245,14 @@ def components(samples: dict, arr: Arrays, cfg: Config, seed: int = 0, max_draws
             "season": arr.C @ p["gamma"],
             "noise": path[:, -1],
         }
-        out["underlying"] = out["trend"]
+        if arr.has_gas:
+            out["gas"] = p["eta"] * arr.gas
+        out["underlying"] = out["trend"] + (out["gas"] if arr.has_gas else 0.0)
         if arr.has_x:
             beta = path[:, 1] + arr.S @ p["kappa"]
             out["beta"] = beta
             out["continent"] = beta * arr.x
-            out["underlying"] = out["trend"] + out["continent"]
+            out["underlying"] = out["underlying"] + out["continent"]
         return out
 
     fn = jax.jit(jax.vmap(one))
