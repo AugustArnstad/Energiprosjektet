@@ -6,6 +6,10 @@ execute:
   echo: false
 ---
 
+::: {.hero-lead}
+Det norske kraftmarkedet, forklart med åpne statistiske modeller.
+:::
+
 ```{python}
 import _overview as o
 import _water
