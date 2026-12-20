@@ -7,6 +7,7 @@ lang: nb
 website:
   title: "Energiprosjektet"
   description: "Det norske kraftmarkedet, forklart med åpne statistiske modeller."
+  favicon: favicon.svg
   navbar:
     left:
       - href: index.qmd
@@ -35,3 +36,5 @@ format:
     theme: cosmo
     toc: true
     html-math-method: katex
+    # plotly.js once per page; charts come without their own copy (site/_charts.py)
+    include-in-header: _plotly.html
