@@ -6,9 +6,13 @@
   "events": [
     "nordlink-provedrift",
     "nsl-provedrift",
+    "stromstotte-innfort",
     "russland-invaderer-ukraina",
+    "nord-stream-stans",
+    "tysk-kjernekraft-slutt",
+    "viking-link-drift",
     "flytbasert-norden",
-    "norgespris-innfort"
+    "norgespris-innfort+kvarterspriser-day-ahead"
   ],
   "priors": {
     "level_sd": 1.5,
@@ -24,10 +28,10 @@
     "gamma_sd": 0.5,
     "theta_sd": 0.5
   },
-  "runtime_seconds": 11.0,
+  "runtime_seconds": 10.5,
   "diagnostics": {
-    "max_r_hat": 1.0021990383861485,
-    "min_ess_bulk": 2735.6946218915286,
+    "max_r_hat": 1.00401280805835,
+    "min_ess_bulk": 2784.3605051440854,
     "divergences": 0
   }
 }

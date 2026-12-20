@@ -90,6 +90,17 @@ def test_event_steps_drop_events_without_enough_data_after():
     assert weeks[first] == dt.date(2020, 6, 1)  # a Monday: the step starts that week
 
 
+def test_events_in_the_same_week_are_merged():
+    weeks = pl.Series(pl.date_range(dt.date(2020, 1, 6), dt.date(2021, 12, 27), "1w", eager=True))
+    events = [
+        tdata.Event("a", dt.date(2020, 6, 1), "A"),
+        tdata.Event("b", dt.date(2020, 6, 1), "B"),
+    ]
+    steps, kept = tdata.event_steps(weeks, events)
+    assert steps.shape[1] == 1
+    assert kept[0].id == "a+b"
+
+
 def test_empirical_logit_is_finite_and_symmetric():
     out = tdata.empirical_logit(np.array([0.0, 5040.0, 10080.0]), np.full(3, 10080.0))
     assert np.isfinite(out).all()

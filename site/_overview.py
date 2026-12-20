@@ -344,7 +344,7 @@ def main_chart(d: dict) -> go.Figure:
     # Events: one dotted line through every panel, a short label on top. Labels alternate
     # between two rows so neighbours a few months apart do not overlap.
     near_end = last - dt.timedelta(days=240)
-    events = d["events"].filter(pl.col("dato") >= first).sort("dato")
+    events = d["events"].filter((pl.col("dato") >= first) & pl.col("vis")).sort("dato")
     for i, e in enumerate(events.iter_rows(named=True)):
         fig.add_shape(
             type="line", xref="x", yref="paper", x0=e["dato"], x1=e["dato"], y0=0, y1=1,
