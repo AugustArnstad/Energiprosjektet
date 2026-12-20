@@ -7,6 +7,8 @@ dashed, the historical range a light grey band. One y-axis per chart.
 from __future__ import annotations
 
 import plotly.graph_objects as go
+import plotly.io as pio
+from plotly.io.base_renderers import HtmlRenderer
 
 # Colours from the shared chart palette: categorical slots 1 and 2, neutral greys.
 THIS_YEAR = "#257de0"
@@ -16,6 +18,32 @@ BAND = "rgba(120, 120, 120, 0.15)"
 GRID = "#e6e6e6"
 
 PLOTLY_CONFIG = {"displaylogo": False, "modeBarButtonsToRemove": ["select2d", "lasso2d"]}
+
+
+class SiteRenderer(HtmlRenderer):
+    """Render ``fig.show()`` as a bare chart <div> for the Quarto pages.
+
+    Plotly's notebook renderers put a copy of MathJax next to every chart and load plotly.js
+    from a broken URL. Here plotly.js is loaded once per page by ``site/_plotly.html``
+    (see ``_quarto.yml``), and MathJax is left out because the site renders maths with KaTeX.
+    """
+
+    def to_mimebundle(self, fig_dict):
+        html = pio.to_html(
+            fig_dict,
+            config=self.config,
+            include_plotlyjs=False,
+            include_mathjax=False,
+            full_html=False,
+            default_width="100%",
+            validate=False,
+        )
+        return {"text/html": html}
+
+
+# Importing this module (every page does, through the page helpers) switches fig.show() over.
+pio.renderers["site"] = SiteRenderer()
+pio.renderers.default = "site"
 
 
 def style(
