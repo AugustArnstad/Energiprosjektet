@@ -8,7 +8,10 @@ website:
   title: "Energiprosjektet"
   description: "Det norske kraftmarkedet, forklart med åpne statistiske modeller."
   favicon: favicon.svg
+  search: true               # built-in search box, no code needed
   navbar:
+    logo: favicon.svg        # small icon next to the title in the navbar
+    pinned: true             # try true; change to false (or delete the line) if you prefer scrolling navbar
     left:
       - href: index.qmd
         text: Hva har endret seg?
@@ -29,13 +32,26 @@ website:
         href: https://github.com/AugustArnstad/Energiprosjektet
         aria-label: Kildekode på GitHub
   page-footer:
-    center: "Åpen kildekode. Data fra NVE og SSB. Priser fra Bundesnetzagentur | [SMARD.de](https://www.smard.de/) via [Energy-Charts](https://www.energy-charts.info/) (CC BY 4.0). Værdata fra [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0)."
+    left: "Åpen kildekode. Bygget med [Quarto](https://quarto.org/)."
+    center: "Data: [NVE](https://www.nve.no/) og [SSB](https://www.ssb.no/). Priser fra Bundesnetzagentur | [SMARD.de](https://www.smard.de/) via [Energy-Charts](https://www.energy-charts.info/) (CC BY 4.0)."
+    right: "Værdata fra [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0)."
 
 format:
   html:
-    theme: cosmo
+    theme:
+      light: [pulse, custom.scss]
+      dark: [pulse, darkly, custom_dark.scss]
     css: styles.css
     toc: true
     html-math-method: katex
-    # plotly.js once per page; charts come without their own copy (site/_charts.py)
     include-in-header: _plotly.html
+
+
+# format:
+#   html:
+#     theme: pulse
+#     css: styles.css
+#     toc: true
+#     html-math-method: katex
+#     # plotly.js once per page; charts come without their own copy (site/_charts.py)
+#     include-in-header: _plotly.html
