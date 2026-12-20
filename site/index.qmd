@@ -12,10 +12,12 @@ Det norske kraftmarkedet, forklart med åpne statistiske modeller.
 
 ```{python}
 import _overview as o
+import _daily
 import _water
 
 d = o.load()
 water = _water.weekly(d["weeks"], d["filling"])
+profile, months = _daily.load()
 ```
 
 ```{python}
@@ -25,7 +27,7 @@ DATA = "[Data]{.badge .text-bg-primary}"
 MODEL = "[Modell]{.badge .text-bg-secondary}"
 cards = [
     (DATA, o.card_price(d)),
-    (DATA, o.card_coupling(d)),
+    (DATA, _daily.card(profile)),
     (DATA, o.card_filling(d)),
     (MODEL, o.card_model(d)),
 ]
@@ -51,17 +53,31 @@ o.main_chart(d).show(config=o.charts.PLOTLY_CONFIG)
   til nivået før.
 - **NO2 i prosent av tysk pris:** Holder forholdet seg stabilt, endrer prisen i NO2 seg med
   like mange prosent som den tyske. Båndet viser usikkerheten i forholdet over 52 uker.
-- **Samme pris som naboen:** Andelen av tiden prisene er like. Mot Vest-Danmark falt den fra
-  2015 til 2020, holdt seg på et lavere nivå til høsten 2024, og falt så brått, samtidig som
-  flytbasert kapasitetsberegning ble innført i Norden. Vi regner prisene som like når de skiller
-  seg med under 0,5 EUR/MWh, eller med nøyaktig det som går tapt i kabelen (rundt 3 %). Børsen
-  tar hensyn til det tapet, så da er det fortsatt ledig plass på kabelen. Hold musen over for
-  den typiske prisforskjellen.
 - **Fyllingsgrad:** Normalen for en uke er medianen for samme uke de fire årene før og
   etter, uten året selv. De siste årene har kortere vindu.
 - **Modell:** [Regimemodellen](https://github.com/AugustArnstad/Energiprosjektet/tree/main/models/price_regimes)
   deler hver dag inn i ett av tre regimer ut fra NO2-prisen, tysk pris og fyllingsgraden.
   Den er et utkast og blir endret.
+
+## Når på døgnet er strømmen dyr? {#dognet}
+
+Prisen i NO2 i hver time av døgnet, målt mot NO2s eget snitt i samme periode. Linjen på
+100&nbsp;% er snittet. Før var prisen ganske jevn. Nå er den lavest midt på dagen og høyest
+om kvelden.
+
+```{python}
+#| column: page
+_daily.chart(profile).show(config=o.charts.PLOTLY_CONFIG)
+```
+
+```{python}
+#| output: asis
+print(_daily.summary(months))
+```
+
+Figuren viser *at* døgnet har endret seg, ikke hvorfor. Den sier heller ikke noe om prisnivået:
+bytt til EUR/MWh for å se det. Fra oktober 2025 settes prisene per kvarter; her er de slått
+sammen til timer.
 
 ## Betyr vannet mindre enn før? {#figur-2}
 
