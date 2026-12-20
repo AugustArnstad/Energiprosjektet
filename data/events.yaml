@@ -15,6 +15,8 @@
 #   url          lenke til kilden
 #   merknad      (valgfri) usikkerhet eller forbehold
 #   bibliotek    (valgfri) id-er til sammendrag i library/summaries/
+#   vis          (valgfri, standard true) false = ikke markør i figurene på forsiden.
+#                Hendelsen står fortsatt på Hendelser-siden og brukes i trendmodellen.
 
 - id: nordlink-provedrift
   dato: 2020-12-09
@@ -93,3 +95,68 @@
     Meldt 11. desember 2026. Statnett skriver at størrelsen på reduksjonen vurderes
     månedlig, så begrensningen er ikke angitt som permanent.
   bibliotek: [statnett-2026-12-11-reduces-export-capacity-nsl]
+
+- id: stromstotte-innfort
+  dato: 2021-12-01
+  tittel: Strømstøtte til husholdninger innført
+  beskrivelse: >-
+    Regjeringen la fram en midlertidig strømstønad til husholdninger, gjeldende fra
+    desember 2021. Staten dekker en andel av strømprisen over et fastsatt nivå.
+  prisområder: ["NO"]
+  kategori: politikk
+  kilde: Regjeringen
+  url: https://www.regjeringen.no/no/aktuelt/statsministerens-innlegg-pa-pressekonferanse-om-tiltak-for-stromprisen/id2891852/
+  merknad: >-
+    Ordningen er senere forlenget og endret flere ganger. Den virker på regningen til
+    husholdningene, ikke direkte på prisen i engrosmarkedet.
+  vis: false
+
+- id: nord-stream-stans
+  dato: 2022-08-31
+  tittel: Gassleveransene gjennom Nord Stream 1 stanser
+  beskrivelse: >-
+    Gazprom stanset gassflyten gjennom Nord Stream 1 for vedlikehold 31. august 2022 og
+    meldte 2. september at leveransene ikke ville bli gjenopptatt, uten å oppgi noen dato.
+  prisområder: [DE, EU]
+  kategori: annet
+  kilde: Oil & Gas Journal
+  url: https://www.ogj.com/pipelines-transportation/pipelines/article/14282222/gazprom-suspends-nord-stream-1-gas-shipments-indefinitely
+  merknad: >-
+    Leveransene gjennom rørledningen var redusert allerede fra sommeren 2022.
+
+- id: tysk-kjernekraft-slutt
+  dato: 2023-04-15
+  tittel: Tyskland stenger de siste kjernekraftverkene
+  beskrivelse: >-
+    De tre siste tyske reaktorene, Isar 2, Emsland og Neckarwestheim 2, ble stengt. De var
+    holdt i drift noen måneder lenger enn planlagt på grunn av energikrisen.
+  prisområder: [DE]
+  kategori: politikk
+  kilde: World Nuclear News
+  url: https://world-nuclear-news.org/Articles/Tributes-paid-as-Germany-s-last-nuclear-plants-clo
+
+- id: viking-link-drift
+  dato: 2023-12-29
+  tittel: Viking Link mellom Danmark og Storbritannia i kommersiell drift
+  beskrivelse: >-
+    Kabelen mellom Vest-Danmark og Storbritannia startet kommersiell drift, først med
+    800 MW av en kapasitet på 1 400 MW på grunn av begrensninger i det danske nettet.
+  prisområder: [DK1, GB]
+  kategori: kabel
+  kilde: National Grid
+  url: https://www.nationalgrid.com/national-grid-announces-commercial-operations-viking-link-worlds-longest-land-and-subsea
+  vis: false
+
+- id: kvarterspriser-day-ahead
+  dato: 2025-10-01
+  tittel: Day-ahead-markedet går over til kvartersoppløsning
+  beskrivelse: >-
+    Det felles europeiske day-ahead-markedet gikk fra timepriser til priser per kvarter,
+    med første handelsdag 30. september og levering fra 1. oktober 2025.
+  prisområder: ["NO", EU]
+  kategori: marked
+  kilde: Europakommisjonen
+  url: https://energy.ec.europa.eu/news/eu-electricity-trading-day-ahead-markets-becomes-more-dynamic-2025-10-01_en
+  merknad: >-
+    Samme dag som Norgespris ble innført, så de to kan ikke skilles i prisdataene.
+  vis: false

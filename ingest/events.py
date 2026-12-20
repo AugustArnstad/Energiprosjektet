@@ -17,7 +17,7 @@ import yaml
 EVENTS_PATH = Path(__file__).resolve().parent.parent / "data" / "events.yaml"
 
 REQUIRED = ["id", "dato", "tittel", "beskrivelse", "prisområder", "kategori", "kilde", "url"]
-OPTIONAL = ["merknad", "bibliotek"]
+OPTIONAL = ["merknad", "bibliotek", "vis"]
 CATEGORIES = {"kabel", "politikk", "marked", "annet"}
 NORWEGIAN_AREAS = {"NO", "NO1", "NO2", "NO3", "NO4", "NO5"}
 # Neighbouring bidding zones we may refer to (ENTSO-E style short codes).
@@ -55,6 +55,8 @@ def validate(entries: list[dict]) -> None:
         bad_areas = set(areas) - NORWEGIAN_AREAS - OTHER_AREAS
         if bad_areas:
             problems.append(f"{where}: unknown prisområder {sorted(bad_areas)}")
+        if "vis" in entry and not isinstance(entry["vis"], bool):
+            problems.append(f"{where}: vis must be true or false")
         if entry.get("url") and not str(entry["url"]).startswith("https://"):
             problems.append(f"{where}: url must start with https://")
     if problems:
@@ -65,7 +67,9 @@ def load(path: Path = EVENTS_PATH) -> pl.DataFrame:
     """Validated events as a table, sorted by date."""
     entries = yaml.safe_load(path.read_text(encoding="utf-8")) or []
     validate(entries)
-    rows = [{f: e.get(f) for f in REQUIRED + OPTIONAL} for e in entries]
+    rows = [
+        {f: e.get(f) for f in REQUIRED + OPTIONAL} | {"vis": e.get("vis", True)} for e in entries
+    ]
     return pl.DataFrame(
         rows,
         schema={
@@ -79,5 +83,6 @@ def load(path: Path = EVENTS_PATH) -> pl.DataFrame:
             "url": pl.String,
             "merknad": pl.String,
             "bibliotek": pl.List(pl.String),
+            "vis": pl.Boolean,
         },
     ).sort("dato")

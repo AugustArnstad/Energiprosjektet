@@ -70,14 +70,26 @@ def load_events(path: Path = EVENTS) -> list[Event]:
 
 
 def event_steps(weeks: pl.Series, events: list[Event]) -> tuple[np.ndarray, list[Event]]:
-    """0/1 step per event, dropping events with fewer than MIN_WEEKS_AFTER weeks after them."""
-    cols, kept = [], []
+    """0/1 step per event, dropping events with fewer than MIN_WEEKS_AFTER weeks after them.
+
+    Events whose steps start in the same week cannot be told apart; they are merged into one
+    step with both ids (e.g. Norgespris and 15-minute day-ahead, both 1 October 2025).
+    """
+    by_start: dict[int, list[Event]] = {}
+    cols: dict[int, np.ndarray] = {}
     for e in sorted(events, key=lambda e: e.date):
         step = (weeks >= e.date - dt.timedelta(days=STEP_LAG_DAYS)).cast(pl.Float64).to_numpy()
         if MIN_WEEKS_AFTER <= step.sum() < len(step):
-            cols.append(step)
-            kept.append(e)
-    steps = np.column_stack(cols) if cols else np.zeros((len(weeks), 0))
+            start = int(np.argmax(step))
+            by_start.setdefault(start, []).append(e)
+            cols[start] = step
+    kept = [
+        group[0]
+        if len(group) == 1
+        else Event("+".join(e.id for e in group), group[0].date, " / ".join(e.title for e in group))
+        for _, group in sorted(by_start.items())
+    ]
+    steps = np.column_stack([cols[k] for k in sorted(cols)]) if cols else np.zeros((len(weeks), 0))
     return steps, kept
 
 
