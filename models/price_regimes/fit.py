@@ -2,6 +2,7 @@
 
     uv run python -m models.price_regimes.fit --model v1 --source synthetic
     uv run python -m models.price_regimes.fit --model v2 --regimes 3 --source real
+    uv run python -m models.price_regimes.fit --model v3 --source real   (see fit_v3.py)
 
 Outputs in results/price_regimes/<model>[_k<K>]_<source>/:
 - summary.csv            posterior summary per parameter (ArviZ)
@@ -13,6 +14,7 @@ Outputs in results/price_regimes/<model>[_k<K>]_<source>/:
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import time
 from pathlib import Path
@@ -177,7 +179,7 @@ def regime_table(data: ModelData, filtered: np.ndarray, smoothed: np.ndarray) ->
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--model", choices=MODELS, default="v1")
+    parser.add_argument("--model", choices=[*MODELS, "v3"], default="v1")
     parser.add_argument("--regimes", type=int, default=2, help="K, for v1 and v2")
     parser.add_argument("--source", choices=["synthetic", "real"], default="synthetic")
     parser.add_argument("--warmup", type=int, default=1000)
@@ -187,7 +189,17 @@ def main() -> None:
     parser.add_argument(
         "--all-chains", action="store_true", help="keep chains stuck in a poor local mode"
     )
+    parser.add_argument(
+        "--train-until", type=dt.date.fromisoformat, default=None, help="v3: fit up to this day"
+    )
     args = parser.parse_args()
+
+    if args.model == "v3":
+        # Imported here: v3 switches JAX to float64, which the other models do not need.
+        from models.price_regimes import fit_v3
+
+        fit_v3.main(args)
+        return
 
     df = load(args.source, seed=args.seed)
     data = prepare(df)
