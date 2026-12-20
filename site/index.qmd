@@ -8,10 +8,12 @@ execute:
 
 ```{python}
 import _overview as o
+import _daily
 import _water
 
 d = o.load()
 water = _water.weekly(d["weeks"], d["filling"])
+profile, months = _daily.load()
 ```
 
 ```{python}
@@ -76,6 +78,26 @@ Vinter og sommer vises hver for seg fordi magasinene brukes ulikt gjennom året.
 er den samme glidende normalen som i figuren over. Noen få uker med svært lav tysk pris
 ligger over 160&nbsp;% og vises ikke i prosentvisningen. Bytt til prisforskjell for å se
 dem.
+
+## Har døgnet endret seg? {#figur-3}
+
+Fargen viser hvor dyr hver time i døgnet var i forhold til snittet for måneden: blått er
+billigere, rødt er dyrere. Hver kolonne er én måned, med norsk tid. Nederst: hvor mye
+billigere de fire billigste timene i døgnet var enn døgnsnittet, i snitt per måned.
+
+```{python}
+#| output: asis
+print(_daily.summary(months))
+```
+
+```{python}
+#| column: page
+_daily.chart(profile, months).show(config=o.charts.PLOTLY_CONFIG)
+```
+
+Måneder med snittpris under 10&nbsp;EUR/MWh er tomme i varmekartene, fordi forholdstallet
+blir meningsløst nær null. Fra oktober 2025 er prisene satt per kvarter; her er de slått
+sammen til timer. Hold musepekeren over linjene for å se andelen timer med negativ pris.
 
 ::: {.callout-warning}
 ## Hva dataene ikke kan si
