@@ -10,12 +10,13 @@ import plotly.graph_objects as go
 import plotly.io as pio
 from plotly.io.base_renderers import HtmlRenderer
 
-# Colours from the shared chart palette: categorical slots 1 and 2, neutral greys.
-THIS_YEAR = "#257de0"
+# Colours matched to the pulse theme, dark-mode safe:
+# translucent neutrals work on both light and dark backgrounds.
+THIS_YEAR = "#593196"
 LAST_YEAR = "#f47230"
-MEDIAN = "#666666"
-BAND = "rgba(120, 120, 120, 0.15)"
-GRID = "#e6e6e6"
+MEDIAN = "#8a8a8a"  # dashed normal line: visible on both
+BAND = "rgba(128, 128, 128, 0.18)"  # grey band, background-agnostic
+GRID = "rgba(128, 128, 128, 0.30)"  # grid as translucent grey
 
 PLOTLY_CONFIG = {"displaylogo": False, "modeBarButtonsToRemove": ["select2d", "lasso2d"]}
 
