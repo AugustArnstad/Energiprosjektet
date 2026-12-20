@@ -1,0 +1,149 @@
+"""Weekly data for the trend models: targets, covariates, calendar terms and event steps.
+
+Built from the analyses (computed with ``uv run python -m analysis``):
+- results/coupling/weekly.parquet: time-weighted weekly mean price per zone and minutes
+  with the same price as NO2 per neighbour (|difference| < 0.5 EUR/MWh), Monday weeks (Oslo).
+- results/filling_normal/weekly.parquet: reservoir filling minus the moving normal per area.
+- data/events.yaml: dated events.
+
+Two kinds of target, one model (see model.py):
+- level:    y_t = asinh(weekly mean price in a zone)
+- coupling: y_t = empirical logit of the share of the week with the same price in two zones
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+from dataclasses import dataclass
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+COUPLING = ROOT / "results" / "coupling" / "weekly.parquet"
+FILLING = ROOT / "results" / "filling_normal" / "weekly.parquet"
+EVENTS = ROOT / "data" / "events.yaml"
+
+N_HARMONICS = 2
+MIN_WEEKS_AFTER = 26  # an event needs half a year of data after it to be estimated
+STEP_LAG_DAYS = 3  # a week counts as "after" when most of it lies after the event date
+
+
+@dataclass(frozen=True)
+class Event:
+    id: str
+    date: dt.date
+    title: str
+
+
+@dataclass
+class WeeklyData:
+    weeks: np.ndarray  # (T,) Monday dates
+    y: np.ndarray  # (T,) target
+    x: np.ndarray | None  # (T,) continental price, centred asinh; None if not used
+    fill: np.ndarray | None  # (T,) filling minus moving normal, x 10 (1 unit = 10 pp)
+    calendar: np.ndarray  # (T, 2 * N_HARMONICS) Fourier terms in week of year
+    steps: np.ndarray  # (T, E) 0/1 step per event
+    events: list[Event]
+    target: str  # e.g. "level NO2" or "coupling NO2-DE"
+
+    def subset(self, mask: np.ndarray) -> WeeklyData:
+        keep = [e for e, col in zip(self.events, self.steps[mask].T, strict=True) if col.sum()]
+        idx = [self.events.index(e) for e in keep]
+        return WeeklyData(
+            self.weeks[mask],
+            self.y[mask],
+            None if self.x is None else self.x[mask],
+            None if self.fill is None else self.fill[mask],
+            self.calendar[mask],
+            self.steps[mask][:, idx],
+            keep,
+            self.target,
+        )
+
+
+def load_events(path: Path = EVENTS) -> list[Event]:
+    raw = yaml.safe_load(path.read_text())
+    return [Event(e["id"], e["dato"], e["tittel"]) for e in raw]
+
+
+def event_steps(weeks: pl.Series, events: list[Event]) -> tuple[np.ndarray, list[Event]]:
+    """0/1 step per event, dropping events with fewer than MIN_WEEKS_AFTER weeks after them."""
+    cols, kept = [], []
+    for e in sorted(events, key=lambda e: e.date):
+        step = (weeks >= e.date - dt.timedelta(days=STEP_LAG_DAYS)).cast(pl.Float64).to_numpy()
+        if MIN_WEEKS_AFTER <= step.sum() < len(step):
+            cols.append(step)
+            kept.append(e)
+    steps = np.column_stack(cols) if cols else np.zeros((len(weeks), 0))
+    return steps, kept
+
+
+def calendar(weeks: pl.Series) -> np.ndarray:
+    phase = 2 * np.pi * (weeks.dt.ordinal_day().to_numpy() + 3) / 365.25  # mid-week
+    return np.column_stack(
+        [f(k * phase) for k in range(1, N_HARMONICS + 1) for f in (np.sin, np.cos)]
+    )
+
+
+def weekly_table() -> pl.DataFrame:
+    """Complete weeks with prices, same-price shares and NO2 filling deviation."""
+    w = pl.read_parquet(COUPLING).filter("complete").sort("week")
+    fill = (
+        pl.read_parquet(FILLING)
+        .filter(pl.col("area") == "NO2")
+        .select("iso_year", "iso_week", fill_NO2=pl.col("deviation"))
+    )
+    return (
+        w.with_columns(iso_year=pl.col("week").dt.iso_year(), iso_week=pl.col("week").dt.week())
+        .join(fill, on=["iso_year", "iso_week"], how="left")
+        .with_columns(pl.col("fill_NO2").interpolate().forward_fill().backward_fill())
+    )
+
+
+def empirical_logit(same_minutes: np.ndarray, minutes: np.ndarray) -> np.ndarray:
+    """log((k + 0.5) / (n - k + 0.5)) with k, n in hours: finite at 0 % and 100 %."""
+    k, n = same_minutes / 60, minutes / 60
+    return np.log((k + 0.5) / (n - k + 0.5))
+
+
+def build(
+    kind: str,
+    zone: str,
+    neighbour: str | None = None,
+    continent: str | None = "DE",
+    filling: str | None = "NO2",
+    table: pl.DataFrame | None = None,
+    events: list[Event] | None = None,
+    price_scale: float = 1.0,
+) -> WeeklyData:
+    """Weekly data for one model.
+
+    kind="level":    target asinh(price_<zone> / price_scale); continent = the zone whose
+                     price is the continental driver (None for the continent itself).
+    kind="coupling": target logit share of time with the same price in zone and neighbour.
+                     No continental regressor (the share is already relative).
+    """
+    t = weekly_table() if table is None else table
+    if kind == "level":
+        y = np.arcsinh(t[f"price_{zone}"].to_numpy() / price_scale)
+        target = f"level {zone}"
+    elif kind == "coupling":
+        if zone != "NO2":
+            raise ValueError("same-price minutes are only computed against NO2 so far")
+        y = empirical_logit(
+            t[f"same_{neighbour}_0_5"].to_numpy(), t[f"minutes_{neighbour}"].to_numpy()
+        )
+        target = f"coupling {zone}-{neighbour}"
+        continent = None
+    else:
+        raise ValueError(kind)
+    x = None
+    if continent is not None and continent != zone:
+        x = np.arcsinh(t[f"price_{continent}"].to_numpy() / price_scale)
+        x = x - x.mean()
+    fill = None if filling is None else 10 * t[f"fill_{filling}"].to_numpy()
+    steps, kept = event_steps(t["week"], load_events() if events is None else events)
+    return WeeklyData(t["week"].to_numpy(), y, x, fill, calendar(t["week"]), steps, kept, target)

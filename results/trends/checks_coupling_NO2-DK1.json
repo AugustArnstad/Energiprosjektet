@@ -1,0 +1,106 @@
+{
+  "target": "coupling NO2-DK1",
+  "train_until": "2023-12-31",
+  "build": {
+    "kind": "coupling",
+    "zone": "NO2",
+    "neighbour": "DK1"
+  },
+  "residuals": {
+    "lag1_autocorrelation": -0.023,
+    "sd": 0.951,
+    "excess_kurtosis": -0.78,
+    "share_beyond_2sd": 0.011,
+    "largest": [
+      [
+        "2021-03-01",
+        -2.6
+      ],
+      [
+        "2023-09-18",
+        2.2
+      ],
+      [
+        "2021-02-22",
+        -2.1
+      ],
+      [
+        "2022-12-26",
+        -2.1
+      ],
+      [
+        "2021-07-26",
+        2.1
+      ]
+    ]
+  },
+  "placebo": {
+    "share_excluding_zero": 0.125,
+    "runs": [
+      {
+        "date": "2016-06-01",
+        "delta": [
+          -2.157,
+          -0.181
+        ],
+        "delta_excludes_0": true
+      },
+      {
+        "date": "2017-09-01",
+        "delta": [
+          -0.782,
+          0.835
+        ],
+        "delta_excludes_0": false
+      },
+      {
+        "date": "2018-11-01",
+        "delta": [
+          -1.356,
+          0.513
+        ],
+        "delta_excludes_0": false
+      },
+      {
+        "date": "2019-09-01",
+        "delta": [
+          -1.169,
+          0.563
+        ],
+        "delta_excludes_0": false
+      },
+      {
+        "date": "2023-05-01",
+        "delta": [
+          -0.803,
+          0.778
+        ],
+        "delta_excludes_0": false
+      },
+      {
+        "date": "2023-12-01",
+        "delta": [
+          -1.229,
+          0.556
+        ],
+        "delta_excludes_0": false
+      },
+      {
+        "date": "2016-02-01",
+        "delta": [
+          -1.053,
+          0.679
+        ],
+        "delta_excludes_0": false
+      },
+      {
+        "date": "2018-03-01",
+        "delta": [
+          -1.048,
+          0.704
+        ],
+        "delta_excludes_0": false
+      }
+    ]
+  }
+}
