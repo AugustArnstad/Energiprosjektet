@@ -1,0 +1,119 @@
+# Model v4: weekly trends with event steps (DRAFT, awaiting August's review)
+
+Why: daily prices are too noisy to say anything about what changed (model v3 spent its
+time-varying coefficient on day-to-day noise). The site's questions are about years and
+seasons, and about what happened when. v4 models **weekly** targets as slow trends plus
+steps at dated events from `data/events.yaml`.
+
+Two kinds of target, one model:
+
+| target | y_t | continental driver | water |
+|---|---|---|---|
+| `level <zone>` | asinh(weekly mean price) | DE price (not for DE itself) | NO2 filling (NO2 only) |
+| `coupling NO2-<n>` | empirical logit of the share of the week with the same price | – | NO2 filling |
+
+Zones now: NO2, DE, NL, DK1, SE4 (the openly licensed ones). NO1, NO3–NO5 and more
+neighbours need ENTSO-E (API key, not set up yet); `TARGETS` in `fit.py` then gains rows,
+and the continental driver can become a cable-weighted neighbour index in `data.build`.
+
+## Model
+
+$$
+\begin{aligned}
+y_t &= \mu_t + \beta_t x_t + \theta f_t + \gamma^\top c_t + \textstyle\sum_e \delta_e S_{et} + u_t \\
+\mu_t &= \mu_{t-1} + \nu_t, \quad \nu_t \sim \mathcal N(0, \tau_\mu^2) && \text{trend} \\
+\beta_t &= b_t + \textstyle\sum_e \kappa_e S_{et}, \quad b_t = b_{t-1} + w_t,\ w_t \sim \mathcal N(0, \tau_\beta^2) && \text{coupling to the continent} \\
+u_t &= \phi u_{t-1} + \varepsilon_t, \quad \varepsilon_t \sim \mathcal N(0, \sigma^2 \lambda_t),\ \lambda_t \sim \text{InvGamma}(2, 2) && \text{short run, Student-}t_4
+\end{aligned}
+$$
+
+$S_{et}$ = 1 from the week of event $e$ (events need ≥ 26 weeks after them). $x_t$ = centred
+asinh(DE price); $f_t$ = NO2 filling minus its moving normal × 10; $c_t$ = Fourier ($k=1,2$).
+
+**Priors** (`model.PRIORS`): $\gamma \sim \mathcal N(0, 0.5^2)$, $\theta \sim \mathcal N(0, 0.5^2)$,
+$\phi \sim U(-1,1)$, $\sigma \sim HN(0.5)$ (coupling $HN(1)$), $\tau_\mu \sim HN(0.03)$ per week
+(coupling $HN(0.1)$), $\tau_\beta \sim HN(0.02)$, $\mu_0 \sim \mathcal N(\bar y_{1:13}, 1)$ (coupling
+$1.5^2$), $b_0 \sim \mathcal N(0.5, 0.5^2)$. Event steps: $\delta_e, \kappa_e \sim t_3(0, 0.25)$
+(coupling $\delta_e \sim t_3(0, 0.75)$): heavy tails, mass near zero.
+
+**Inference.** Given $\lambda$, the model is linear-Gaussian: the Kalman filter (`kalman.py`,
+Joseph form, float64) sums out $(\mu, b, u)$; NUTS samples the fixed parameters and the
+$\lambda_t$. Joint state paths per draw by forward filtering, backward sampling, so every
+component and every difference between periods has a proper posterior.
+`model.components` gives trend, continent ($\beta_t x_t$), filling, season and noise; they
+add up to $y_t$ exactly in every draw. "Underlying" = trend + continent.
+
+## Tuning (what was tried, and why the current choices)
+
+All on `level NO2`, fitted up to 2023-12-31 and scored on the 156 weeks of 2024–2026 by the
+one-step log score of the **price in EUR/MWh** (Jacobian added, so scales are comparable;
+events after the training period left out). `uv run python -m models.trends.check`.
+
+| variant | test log score |
+|---|---|
+| asinh(p), Gaussian noise | −630.7 |
+| asinh(p/20) / asinh(p/50) | −642.8 / −655.3 |
+| asinh(p/20), fixed β | −633.9 |
+| asinh(p), fixed β / τ_β prior 0.005 / no events | −632.0 / −631.2 / −631.9 |
+| **asinh(p), Student-t noise (chosen)** | **−622.3** |
+| Student-t, fixed β / no events | −620.3 / −622.3 |
+| random walk | −687.6 |
+
+- **Event prior**: a horseshoe (λ ~ HalfCauchy) gave 17–25 divergences on synthetic data;
+  Student-t(3) on the effect directly gives 0 and the same shrinkage. Scale 0.1 vs 0.25
+  made little difference to calibration; 0.25 shrinks large true effects less.
+- **Student-t noise** is the largest gain (+8.4). With Gaussian noise the wet year 2020
+  (NO2 near zero, residuals −6.6σ) pushed β up to 1.1 and created a spurious β step at
+  NordLink. Residual excess kurtosis 11.4 → −0.2.
+- Fixed vs random-walk β differ by ≤ 2: not distinguishable out of sample. Random walk kept,
+  so gradual change is not forced into the event dates.
+- Events do not improve forecasts of 2024–26 (expected: they describe level shifts).
+
+## Checks (`tests/test_trends.py`, `check.py`)
+
+- Kalman likelihood = brute-force multivariate normal; RTS smoother and backward sampler =
+  exact Gaussian conditional (means 1e-6; sampler moments from 4 000 draws).
+- Components add up to $y_t$; event steps drop events with too little data after them.
+- Synthetic recovery (slow test, and 20 extra simulations with random true steps): 90 %
+  coverage 0.80 / 0.95 / 0.90 for a step that coincides with a β step, a zero step, and a
+  separate step; posterior median ≈ 0.9 × truth (mild shrinkage); 0 divergences.
+- **Placebo events** on real data (8 fake dates ≥ 6 months from real events, one at a time):
+  `level NO2` 0 of 16 intervals exclude zero, `coupling NO2-DK1` 1 of 8. Calibrated or
+  conservative.
+- Residuals (standardised innovations, Student-t model): lag-1 autocorrelation 0.005,
+  excess kurtosis −0.2, 3 % beyond ±2.
+- All 9 real fits: 0 divergences, R-hat ≤ 1.004, bulk ESS ≥ 1 400, 11–19 s each.
+
+## Results (2015 – 2026-12, figures in `results/trends/figures/`)
+
+**Coupling (same price as NO2).** The share fell gradually against DK1 and SE4 from
+~60–75 % (2015–16) to ~10 % (2021); the model puts this in the trend, not in the events.
+At flow-based market coupling (Oct 2024) all four pairs fall abruptly: logit step −2.9 (DE),
+−2.3 (NL), −1.8 (DK1), −1.1 (SE4), all 90 % intervals below zero. Water has no detectable
+effect on the share (θ ≈ 0.005 ± 0.09 for DK1).
+
+**Price level.** NO2's underlying level was below the continent's until 2020 and has
+followed it more closely since, still lower. The NO2 trend is stiff ($\tau_\mu$ ≈ 0.007) and
+the long-run rise shows up as steps at NordLink (+0.32 [0.13, 0.50], ≈ +38 %) and, weaker, at
+NSL. Water: 10 pp more water than normal ≈ 18 % lower NO2 price ($\theta$ = −0.20 ± 0.02).
+
+**How to read the event steps (important).** A step measures how much the level changed
+around that date, *not* the effect of the event. The built-in control shows this: Germany
+gets steps of +0.31 at North Sea Link (a Norway–UK cable) and at the invasion of Ukraine:
+that is the gas crisis of autumn 2021–2022 landing on the nearest event dates. NordLink,
+NSL and the energy crisis are within 15 months of each other and cannot be separated. Site
+text must say "samtidig med", never "på grunn av".
+
+## Known weaknesses and open questions for August
+
+1. **No gas or CO2 price.** The trend and the event steps absorb what are common drivers.
+   With gas/CO2 as regressors the steps at NordLink/NSL would mean much more. Highest priority.
+2. **Overattribution to events** when the trend is stiff and a real regime change happens
+   near an event (above). A placebo test cannot detect this; only better covariates can.
+   Option: also report a model without event steps next to it.
+3. **Norgespris (1 Oct 2025) coincides with 15-minute day-ahead** (go-live 1 Oct 2025): the
+   DK1 β step at that date (−0.28) cannot be attributed to either. Add the 15-min switch to
+   `data/events.yaml`?
+4. Continental driver is Germany only; with ENTSO-E, a cable-capacity-weighted index of
+   neighbours (DE, NL, DK1, SE, GB) is the natural replacement.
+5. ν = 4 is fixed; a prior on ν is possible but costs sampling time.

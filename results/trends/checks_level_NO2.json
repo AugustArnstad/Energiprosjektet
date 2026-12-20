@@ -1,0 +1,146 @@
+{
+  "target": "level NO2",
+  "train_until": "2023-12-31",
+  "build": {
+    "kind": "level",
+    "zone": "NO2",
+    "price_scale": 1.0
+  },
+  "residuals": {
+    "lag1_autocorrelation": 0.005,
+    "sd": 0.937,
+    "excess_kurtosis": -0.21,
+    "share_beyond_2sd": 0.031,
+    "largest": [
+      [
+        "2022-12-26",
+        2.9
+      ],
+      [
+        "2023-01-02",
+        -2.2
+      ],
+      [
+        "2020-11-16",
+        -2.1
+      ],
+      [
+        "2020-11-23",
+        2.1
+      ],
+      [
+        "2023-09-18",
+        -2.1
+      ]
+    ]
+  },
+  "placebo": {
+    "share_excluding_zero": 0.0,
+    "runs": [
+      {
+        "date": "2016-06-01",
+        "delta": [
+          -0.374,
+          0.095
+        ],
+        "delta_excludes_0": false,
+        "kappa": [
+          -0.482,
+          0.031
+        ],
+        "kappa_excludes_0": false
+      },
+      {
+        "date": "2017-09-01",
+        "delta": [
+          -0.187,
+          0.18
+        ],
+        "delta_excludes_0": false,
+        "kappa": [
+          -0.195,
+          0.239
+        ],
+        "kappa_excludes_0": false
+      },
+      {
+        "date": "2018-11-01",
+        "delta": [
+          -0.187,
+          0.155
+        ],
+        "delta_excludes_0": false,
+        "kappa": [
+          -0.285,
+          0.253
+        ],
+        "kappa_excludes_0": false
+      },
+      {
+        "date": "2019-09-01",
+        "delta": [
+          -0.265,
+          0.124
+        ],
+        "delta_excludes_0": false,
+        "kappa": [
+          -0.336,
+          0.181
+        ],
+        "kappa_excludes_0": false
+      },
+      {
+        "date": "2023-05-01",
+        "delta": [
+          -0.248,
+          0.138
+        ],
+        "delta_excludes_0": false,
+        "kappa": [
+          -0.083,
+          0.408
+        ],
+        "kappa_excludes_0": false
+      },
+      {
+        "date": "2023-12-01",
+        "delta": [
+          -0.2,
+          0.209
+        ],
+        "delta_excludes_0": false,
+        "kappa": [
+          -0.285,
+          0.168
+        ],
+        "kappa_excludes_0": false
+      },
+      {
+        "date": "2016-02-01",
+        "delta": [
+          -0.403,
+          0.11
+        ],
+        "delta_excludes_0": false,
+        "kappa": [
+          -0.471,
+          0.005
+        ],
+        "kappa_excludes_0": false
+      },
+      {
+        "date": "2018-03-01",
+        "delta": [
+          -0.191,
+          0.171
+        ],
+        "delta_excludes_0": false,
+        "kappa": [
+          -0.27,
+          0.169
+        ],
+        "kappa_excludes_0": false
+      }
+    ]
+  }
+}

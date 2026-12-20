@@ -1,0 +1,33 @@
+{
+  "target": "level SE4",
+  "first_week": "2015-01-05",
+  "last_week": "2026-12-14",
+  "n_weeks": 624,
+  "events": [
+    "nordlink-provedrift",
+    "nsl-provedrift",
+    "russland-invaderer-ukraina",
+    "flytbasert-norden",
+    "norgespris-innfort"
+  ],
+  "priors": {
+    "level_sd": 1.0,
+    "tau_level": 0.03,
+    "sigma": 0.5,
+    "event": 0.25,
+    "tau_beta": 0.02,
+    "beta0": [
+      0.5,
+      0.5
+    ],
+    "event_beta": 0.25,
+    "gamma_sd": 0.5,
+    "theta_sd": 0.5
+  },
+  "runtime_seconds": 15.5,
+  "diagnostics": {
+    "max_r_hat": 1.0033888358054497,
+    "min_ess_bulk": 1581.638214425517,
+    "divergences": 0
+  }
+}

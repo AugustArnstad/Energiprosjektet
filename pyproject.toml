@@ -32,6 +32,7 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+markers = ["slow: NUTS fits that take more than a few seconds"]
 
 [tool.ruff]
 line-length = 100
