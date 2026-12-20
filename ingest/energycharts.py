@@ -140,10 +140,11 @@ def fetch_range(bzn: str, start: dt.date, end: dt.date) -> pl.DataFrame:
     return pl.concat(frames)
 
 
-def to_hourly(raw: pl.DataFrame) -> pl.DataFrame:
-    """One row per zone and hour (UTC): the mean over the hour's price periods.
+def to_native(raw: pl.DataFrame) -> pl.DataFrame:
+    """One row per zone and price period (UTC), at the resolution the market used.
 
-    Joins DE-AT-LU and DE-LU into one German series ``DE`` at the zone split.
+    Hourly before October 2025, quarter-hourly after. Keeps the latest fetch of each value
+    and joins DE-AT-LU and DE-LU into one German series ``DE`` at the zone split.
     """
     current = latest(raw, RAW_KEY)
     parts = []
@@ -154,8 +155,13 @@ def to_hourly(raw: pl.DataFrame) -> pl.DataFrame:
         if source.valid_to is not None:
             part = part.filter(pl.col("time_utc") < source.valid_to)
         parts.append(part.with_columns(zone=pl.lit(source.zone)))
+    return pl.concat(parts).select("zone", "time_utc", "price").sort("zone", "time_utc")
+
+
+def to_hourly(raw: pl.DataFrame) -> pl.DataFrame:
+    """One row per zone and hour (UTC): the mean over the hour's price periods."""
     return (
-        pl.concat(parts)
+        to_native(raw)
         .group_by("zone", pl.col("time_utc").dt.truncate("1h"))
         .agg(price=pl.col("price").mean(), n_values=pl.len())
         .sort("zone", "time_utc")

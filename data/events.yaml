@@ -39,6 +39,33 @@
   kilde: Statnett
   url: https://www.statnett.no/en/about-statnett/news-and-press-releases/news-archive-2021/trial-operation-underway-for-north-sea-link/
 
+- id: russland-invaderer-ukraina
+  dato: 2022-02-24
+  tittel: Russland invaderer Ukraina
+  beskrivelse: >-
+    Russland gikk til militært angrep på Ukraina. Statsministeren fordømte angrepet som et
+    alvorlig brudd på folkeretten.
+  prisområder: ["NO"]
+  kategori: annet
+  kilde: Regjeringen
+  url: https://www.regjeringen.no/no/aktuelt/statsministerens-innlegg-pa-pressekonferansen-om-russlands-angrep-pa-ukraina/id2902206/
+  merknad: >-
+    Brukt som tidsmarkør for energikrisen i Europa. Prisene på gass og kraft steg allerede
+    fra høsten 2021, så krisen har ingen enkelt startdato.
+
+- id: flytbasert-norden
+  dato: 2024-10-30
+  tittel: Flytbasert kapasitetsberegning innført i Norden
+  beskrivelse: >-
+    Norge, Sverige, Danmark og Finland tok i bruk flytbasert metode for å fordele
+    overføringskapasitet mellom prisområdene i day-ahead-markedet.
+  prisområder: ["NO", SE4, DK1]
+  kategori: marked
+  kilde: Statnett
+  url: https://www.statnett.no/en/about-statnett/news-and-press-releases/news-archive-2024/successful-go-live-of-the-nordic-flow-based-market-coupling-project/
+  merknad: >-
+    Første handelsdag var 29. oktober 2024, med levering fra 30. oktober.
+
 - id: norgespris-innfort
   dato: 2025-10-01
   tittel: Norgespris innført
