@@ -48,6 +48,7 @@ class WeeklyData:
     steps: np.ndarray  # (T, E) 0/1 step per event
     events: list[Event]
     target: str  # e.g. "level NO2" or "coupling NO2-DE"
+    gas: np.ndarray | None = None  # (T,) centred log European gas price (local only, licence)
 
     def subset(self, mask: np.ndarray) -> WeeklyData:
         keep = [e for e, col in zip(self.events, self.steps[mask].T, strict=True) if col.sum()]
@@ -61,6 +62,7 @@ class WeeklyData:
             self.steps[mask][:, idx],
             keep,
             self.target,
+            None if self.gas is None else self.gas[mask],
         )
 
 
@@ -115,6 +117,20 @@ def weekly_table() -> pl.DataFrame:
     )
 
 
+def weekly_gas(weeks: pl.Series) -> np.ndarray:
+    """Centred log of the monthly European gas price, interpolated to weeks (mid-month).
+
+    World Bank Pink Sheet via ingest/worldbank.py. Licence not confirmed: local use only.
+    """
+    from ingest import worldbank
+
+    gas = worldbank.load().filter(pl.col("series") == "gas_europe").sort("month")
+    t = gas["month"].to_numpy().astype("datetime64[D]").astype(float) + 14  # mid-month
+    w = weeks.to_numpy().astype("datetime64[D]").astype(float) + 3  # mid-week
+    g = np.log(np.interp(w, t, gas["value"].to_numpy()))
+    return g - g.mean()
+
+
 def empirical_logit(same_minutes: np.ndarray, minutes: np.ndarray) -> np.ndarray:
     """log((k + 0.5) / (n - k + 0.5)) with k, n in hours: finite at 0 % and 100 %."""
     k, n = same_minutes / 60, minutes / 60
@@ -130,6 +146,7 @@ def build(
     table: pl.DataFrame | None = None,
     events: list[Event] | None = None,
     price_scale: float = 1.0,
+    gas: bool = False,
 ) -> WeeklyData:
     """Weekly data for one model.
 
@@ -158,4 +175,5 @@ def build(
         x = x - x.mean()
     fill = None if filling is None else 10 * t[f"fill_{filling}"].to_numpy()
     steps, kept = event_steps(t["week"], load_events() if events is None else events)
-    return WeeklyData(t["week"].to_numpy(), y, x, fill, calendar(t["week"]), steps, kept, target)
+    g = weekly_gas(t["week"]) if gas else None
+    return WeeklyData(t["week"].to_numpy(), y, x, fill, calendar(t["week"]), steps, kept, target, g)

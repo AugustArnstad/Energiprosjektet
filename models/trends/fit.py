@@ -39,7 +39,7 @@ TARGETS = {
     "level NL": dict(kind="level", zone="NL", filling=None),
     "level DE": dict(kind="level", zone="DE", filling=None),
 } | {f"coupling NO2-{n}": dict(kind="coupling", zone="NO2", neighbour=n) for n in NEIGHBOURS}
-KEEP = ("gamma", "phi", "sigma", "tau_level", "tau_beta", "theta", "delta", "kappa")
+KEEP = ("gamma", "phi", "sigma", "tau_level", "tau_beta", "theta", "eta", "delta", "kappa")
 
 
 def slug(target: str) -> str:

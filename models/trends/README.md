@@ -36,7 +36,7 @@ $\phi \sim U(-1,1)$, $\sigma \sim HN(0.5)$ (coupling $HN(1)$), $\tau_\mu \sim HN
 $1.5^2$), $b_0 \sim \mathcal N(0.5, 0.5^2)$. Event steps: $\delta_e, \kappa_e \sim t_3(0, 0.25)$
 (coupling $\delta_e \sim t_3(0, 0.75)$): heavy tails, mass near zero.
 
-**Inference.** Given $\lambda$, the model is linear-Gaussian: the Kalman filter (`kalman.py`,
+**Inference.** Given $\lambda$, the model is linear-Gaussian: the Kalman filter (`models/core/kalman.py`,
 Joseph form, float64) sums out $(\mu, b, u)$; NUTS samples the fixed parameters and the
 $\lambda_t$. Joint state paths per draw by forward filtering, backward sampling, so every
 component and every difference between periods has a proper posterior.
@@ -117,3 +117,22 @@ text must say "samtidig med", never "på grunn av".
 4. Continental driver is Germany only; with ENTSO-E, a cable-capacity-weighted index of
    neighbours (DE, NL, DK1, SE, GB) is the natural replacement.
 5. ν = 4 is fixed; a prior on ν is possible but costs sampling time.
+
+## Gas price (optional, local only until the licence is confirmed)
+
+`tdata.build(..., gas=True)` adds $g_t$ = centred log of the World Bank Pink Sheet
+"Natural gas, Europe" (TTF from April 2015, monthly, $/mmbtu, interpolated to weeks) with a
+fixed coefficient $\eta \sim \mathcal N(0, 1)$: the elasticity of the target to the gas price.
+Fetch with `uv run python -m ingest.worldbank`. The licence of the Pink Sheet is not stated
+(see `ingest/worldbank.py`), so the raw data is gitignored and no result using it is
+committed. Local comparison (2026-12-20, all 0 divergences):
+
+| target | η | event steps that changed | test log score without → with gas |
+|---|---|---|---|
+| level DE | 0.61 [0.51, 0.72] | NSL +0.31 → +0.20, invasion +0.30 → +0.17 (both now include 0) | −687.5 → −686.3 |
+| level NO2 | 0.41 [0.20, 0.62] | NordLink +0.32 → +0.26 [0.02, 0.44] | −622.7 → −622.3 |
+| coupling NO2-DK1 | −0.19 [−0.82, 0.41] | none | −224.9 → −225.3 |
+
+Gas takes over what the crisis-period event steps absorbed in Germany, as expected. Monthly
+resolution limits what it adds to weekly forecasts. The gas price is in US dollars; the
+EUR/USD rate moved 1.05–1.20 in this period, small next to the gas price itself.
