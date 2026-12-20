@@ -29,3 +29,6 @@ library/raw/
 
 # Claude Code: personal settings stay local, agents and commands are shared
 .claude/settings.local.json
+
+# Editorial meetings: screenshots stay local, text files (oppdrag, pitches, beslutning) are committed
+redaksjon/*/skjermbilder/
