@@ -23,12 +23,24 @@ Kode i eksperimentmappene kan importere fra `models/`, men endrer den aldri. Nå
 
 ## Evalueringsprotokoll
 En endring er en forbedring bare hvis den holder på disse punktene:
-- **Syntetisk gjenfinning:** simuler med kjente parametre. 90 %-båndet skal dekke sannheten på minst 85 % av dagene.
+- **Syntetisk gjenfinning:** simuler med kjente parametre. 90 %-båndet skal dekke sannheten på minst 85 % av tidspunktene (dager i dagsmodellene, uker i ukemodellen).
 - **Reduksjonstest:** modulen slått av gir samme log-likelihood som modellen den bygger på (toleranse 1e-6).
-- **Ut-av-utvalget log score:** tilpass til og med 2023-12-31, og skår 2024-01-01 til siste dag med samme testdager som `evaluate.py`. Rapporter totalt og per år, mot v2 K = 3, v3 og random walk. En forskjell under ca. 30 totalt, eller som snur fra år til år, er ikke en klar forbedring.
+- **Ut-av-utvalget log score:** tilpass til og med 2023-12-31, og skår fra 2024-01-01 til siste tidspunkt. Rapporter totalt og per år, og for prisnivå alltid på prisen i €/MWh (med Jacobian), ikke på den transformerte skalaen.
+  - *Dagsmodellene (v2, v3):* samme testdager som `models/price_regimes/evaluate.py`, mot v2 K = 3, v3 og random walk. En forskjell under ca. 30 totalt er ikke en klar forbedring.
+  - *Ukemodellen (v4, `models/trends/`):* samme testuker som `models/trends/check.py` (ca. 156 uker), mot v4 og random walk. Med så få punkter er terskelen ca. 3 totalt, ikke 30.
+  - I begge tilfeller: en forskjell som snur fra år til år er ikke en klar forbedring.
 - **Kalibrering:** 50 %- og 90 %-dekning og PIT-histogram for ett-steg-prediksjonene.
 - **Diagnostikk:** R-hat ≤ 1,01, ESS ≥ 400, 0 divergenser, og hvor mange kjeder som ble beholdt.
 - **Tolkbarhet:** kan vi fortsatt forklare koeffisientene? Hva taper vi?
+
+## Når et hendelsessteg kan publiseres
+Et estimert steg ved en hendelse (nivå, β eller kobling) kan omtales på nettsiden bare hvis begge holder:
+1. **Placebo:** med placebohendelser på tilfeldige datoer utelukker høyst ca. 10 % av intervallene null (`check.py`). Ellers er det ikke skilt fra tilfeldige brudd.
+2. **Stabilitet:** steget står seg når relevante drivere legges til. Eksempel: de tyske stegene ved NSL og invasjonen forsvant da gassprisen kom inn, så de skal ikke publiseres som hendelseseffekter.
+Selv da er formuleringen «samtidig med» eller «i modellen», aldri årsak (se styrkeskalaen).
+
+## Lisens for forskningsresultater
+Lisensen til inndataene gjelder også resultatene. Resultater, figurer og tall som bygger på data med uavklart eller lukket lisens (i dag f.eks. Pink Sheet-gass, Energy-Charts for NO1 og NO3–NO5, og Nord Pool) blir lokale: de committes ikke og brukes ikke på nettsiden. Rapporter kan beskrive dem i ord og si at tallene er lokale.
 
 ## Styrkeskala for formuleringer
 | Styrke | Når | Eksempel |

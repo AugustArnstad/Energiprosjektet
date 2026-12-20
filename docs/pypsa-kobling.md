@@ -38,6 +38,7 @@ PyPSA (Python for Power System Analysis, https://docs.pypsa.org) er et åpent Py
 - **Vannkraften:** en lineær modell uten vannverdier tømmer magasinene for billig eller sparer for mye. Sluttfylling, vannverdi eller en enkel rullerende horisont må velges bevisst.
 - **Skyggepris er ikke markedspris:** budstrategier, ramping og nettinterne flaskehalser mangler.
 - **Data:** kapasiteter per kabel, tilsig og produksjonsparken må ha åpne kilder med lisens.
+- **Brensel- og CO2-priser:** i et scenario er gass- og CO2-prisen *forutsetninger* vi velger selv (f.eks. «gass 35 €/MWh, CO2 70 €/t»), så de har ikke noe lisensproblem og kan stå på nettsiden. En tilbakeskåring mot et historisk år (f.eks. 2023) trenger derimot de faktiske prisene. Gass finnes lokalt fra World Bank Pink Sheet (lisensen er ikke bekreftet, så den blir lokal), og vi har ingen åpen CO2-pris ennå. Til det er løst blir slike tilbakeskåringer lokale, og bare scenarioresultatene publiseres.
 
 ## Beslutninger
 *(Fylles inn fra `forskning/pypsa/<dato>/beslutning.md` når August har godkjent.)*
