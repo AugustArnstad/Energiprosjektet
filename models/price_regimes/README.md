@@ -191,3 +191,100 @@ filling, off-day dummy, AR(1) errors (v2), out-of-sample log score for model com
 5. **Stuck chains.** Dropping chains is pragmatic (see above); consider more chains or
    parallel tempering, and whether σ is the right ordering.
 6. **Net export and more covariates** (ENTSO-E): flows, NO1/NO5 prices, gas price, wind.
+
+## Model v3: time-varying regression (state space, DRAFT)
+
+Specification: [`docs/modell-v3-tidsvarierende.md`](../../docs/modell-v3-tidsvarierende.md)
+(August). Implemented as specified; deviations are listed under "Open questions (v3)".
+
+$$
+\begin{aligned}
+y_t &= \alpha + \beta^{DE}_t d_t + \beta^{F}_t f_t + \gamma^\top c_t + u_t, &
+u_t &= \phi u_{t-1} + \varepsilon_t, \ \varepsilon_t \sim \mathcal N(0,\sigma^2) \\
+\beta^{DE}_t &= \beta^{DE}_{t-1} + \eta^{DE}_t, \ \eta^{DE}_t \sim \mathcal N(0,\tau_{DE}^2) &
+\beta^{F}_t &= \beta^{F}_{t-1} + \eta^{F}_t, \ \eta^{F}_t \sim \mathcal N(0,\tau_F^2)
+\end{aligned}
+$$
+
+$d_t$ = centred asinh(DE price), $f_t$ = filling deviation × 10, $c_t$ = off-day + Fourier
+($k = 1, 2$). Priors as in the spec: $\alpha \sim \mathcal N(4, 1.5^2)$, $\gamma_j \sim \mathcal N(0,1)$,
+$\phi \sim U(-1,1)$, $\sigma \sim HN(1)$, $\tau_{DE} \sim HN(0.01)$, $\tau_F \sim HN(0.005)$,
+$\beta^{DE}_0 \sim \mathcal N(0.3, 0.3^2)$, $\beta^F_0 \sim \mathcal N(-0.3, 0.3^2)$, stationary $u_0$.
+
+**Inference.** `model_v3.kalman_filter` (Joseph form, float64) gives the exact marginal
+likelihood, added with `numpyro.factor`; NUTS runs over the 10 fixed parameters. States per
+posterior draw from the RTS smoother (`rts_smoother`). One likelihood + gradient on 4 365
+days takes 0.55 ms; a full fit (4 × 1000 draws) takes 17 s. No observation noise was needed.
+
+**Tests** (`tests/test_model_v3.py`): Kalman likelihood = brute-force multivariate normal
+(T = 30, 1e-6); $\tau = 0$ with a known initial state = `model_v2.one_step_log_density`, K = 1;
+RTS smoother = exact Gaussian conditional (T = 20); with the true parameters the smoothed 90 %
+band covers an S-curve $\beta^{DE}$ and a linear $\beta^F$ on ≥ 85 % of days.
+**Synthetic NUTS fit** (`fit --model v3 --source synthetic`, 8 years, spec section 4): the
+90 % band covers the true path on 95 % ($\beta^{DE}$) and 100 % ($\beta^F$) of days.
+
+### Results on real data (2015-01-01 to 2026-12-13, 4 of 4 chains, 0 divergences, R-hat ≤ 1.003)
+
+| | posterior mean | 89 % interval |
+|---|---|---|
+| $\phi$ | 0.960 | 0.952 – 0.968 |
+| $\sigma$ | 0.165 | 0.161 – 0.169 |
+| $\tau_{DE}$ | **0.108** | 0.101 – 0.114 |
+| $\tau_F$ | 0.0024 | 0.0002 – 0.0055 |
+
+Smoothed states, yearly medians (`results/price_regimes/v3_real/states.parquet`,
+figures `beta_de.png`, `beta_fill.png`):
+
+| year | 2015 | 2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| $\beta^{DE}$ | 0.16 | 0.12 | 0.10 | 0.20 | 0.12 | 0.13 | 0.37 | 0.60 | 0.54 | 0.59 | 0.69 | 0.56 |
+| % per 10 pp less water | 39 | 40 | 42 | 45 | 49 | 53 | 51 | 49 | 46 | 44 | 44 | 44 |
+
+What the model says, and what it does not:
+
+1. **$\tau_{DE}$ is ten times its prior scale.** The data do not support a slowly wandering
+   $\beta^{DE}$: the coefficient moves a lot from day to day (daily 90 % band ≈ 0.55 wide),
+   and the random walk is soaking up day-to-day noise that scales with $|d_t|$ (a form of
+   heteroscedasticity). The *level* of $\beta^{DE}$ still shifts clearly: yearly median
+   0.10–0.20 in 2015–2020, 0.37 in 2021, 0.54–0.69 in 2022–2026.
+2. **The filling effect has not clearly weakened.** $\tau_F$ is small, and the change in
+   $\beta^F$ over time (39 % → 53 % → 44 % per 10 pp less water) lies well inside the 90 %
+   band (≈ ±15–20 percentage points). The crude weekly regression in the spec (33 % → 18 %)
+   is not reproduced. So figure 2 does *not* currently support the hypothesis that the
+   water is priced less by its own scarcity. Neither result would be a causal proof.
+3. **Out-of-sample log score** (fit up to 2023-12-31, 1 078 test days, same days as
+   `evaluate.py`): v3 **179**, v2 K = 3 **260**, v2 K = 1 −320, random walk −540. Letting the
+   coefficients vary gains 500 over a fixed regression, but the three-regime model is still
+   better, mostly in 2024 (v3 −81 vs v2 −5) and 2026 (172 vs 239); v3 is better in 2025
+   (88 vs 27).
+
+### Known weaknesses (v3)
+
+- **Gaussian noise.** Price spikes have heavy tails; a t-distribution breaks the Kalman
+  filter. Alternatives: a mixture, or a regime-switching Kalman filter (Kim filter), i.e.
+  v2 and v3 combined. The large $\tau_{DE}$ suggests this is the next step (see below).
+- **Filling against the normal:** NVE's 20-year median looks forward in the early years
+  (v2, point 1). This affects the level of $\beta^F_t$ early on more than its change.
+- **No gas price:** a higher $\beta^{DE}_t$ may partly reflect gas becoming a larger common
+  driver of both prices, not only the cables. No openly licensed gas price yet.
+- **Net export** comes with ENTSO-E and is a natural third time-varying term.
+
+### Open questions (v3), for August
+
+1. **Deviations from the spec.**
+   - State bands are drawn from each draw's Gaussian *marginal* (filtered and smoothed), not
+     from whole paths with a Durbin–Koopman simulation smoother. The daily quantiles are the
+     same; only path functionals (e.g. "β rose by X between two dates") need paths.
+   - Tests are in `tests/test_model_v3.py`, not `tests/test_price_regimes.py`, and the NUTS
+     recovery (spec 4.4) runs through `fit --source synthetic`, not pytest. With a
+     deterministic S-curve there is no true $\tau$, so "τ is covered" cannot be checked.
+   - v3 is not yet in `evaluate.py` SPECS (that refits every model); `fit --train-until`
+     scores v3 against the stored v2 one-step densities on the same days instead.
+   - `site/_regimes.pass_through_data` does not exist on main; `plot_v3.py` computes a
+     365-day rolling OLS of daily changes. It gives 0.03–0.09 before 2021 and 0.2–0.45 after,
+     lower than the 25 % → 65–75 % quoted in the spec. Which OLS did the spec use?
+2. **Fast + slow coefficient.** $\beta^{DE}_t = b_t + \xi_t$ with $b_t$ a slow random walk and
+   $\xi_t$ iid daily noise is still linear-Gaussian (add $\xi$ to the state) and would
+   separate the slow trend the spec is after from the daily noise. Needs your approval.
+3. **Merge v2 and v3** (Kim filter): regimes for the noise level (calm / shocks), time-varying
+   coefficients within. Approximate likelihood (collapsing K² Gaussians to K per step).

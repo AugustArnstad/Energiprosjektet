@@ -1,0 +1,51 @@
+{
+  "model": "v3",
+  "source": "real",
+  "first_date": "2015-01-01",
+  "last_date": "2026-12-13",
+  "n_days": 4365,
+  "calendar": [
+    "off_day",
+    "sin_1",
+    "cos_1",
+    "sin_2",
+    "cos_2"
+  ],
+  "sampler": {
+    "warmup": 1000,
+    "samples": 1000,
+    "chains": 4,
+    "seed": 0
+  },
+  "runtime_seconds": 17.3,
+  "diagnostics": {
+    "max_r_hat": 1.0022878865090274,
+    "min_ess_bulk": 2477.5614277892037,
+    "divergences": 0,
+    "mean_potential_energy_per_chain": [
+      -709.2,
+      -709.0,
+      -709.0,
+      -709.0
+    ],
+    "kept_chains": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "n_chains": 4
+  },
+  "tau_quantiles": {
+    "tau_de": [
+      0.10095913966321954,
+      0.10772451392584215,
+      0.1145295069556681
+    ],
+    "tau_f": [
+      0.00017991890408678742,
+      0.0020772527176587787,
+      0.00561607799999995
+    ]
+  }
+}
