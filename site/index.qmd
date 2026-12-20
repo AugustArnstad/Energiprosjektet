@@ -8,8 +8,10 @@ execute:
 
 ```{python}
 import _overview as o
+import _water
 
 d = o.load()
+water = _water.weekly(d["weeks"], d["filling"])
 ```
 
 ```{python}
@@ -53,6 +55,27 @@ o.main_chart(d).show(config=o.charts.PLOTLY_CONFIG)
 - **Modell:** [Regimemodellen](https://github.com/AugustArnstad/Energiprosjektet/tree/main/models/price_regimes)
   deler hver dag inn i ett av tre regimer ut fra NO2-prisen, tysk pris og fyllingsgraden.
   Den er et utkast og blir endret.
+
+## Betyr vannet mindre enn før? {#figur-2}
+
+Hver prikk er én uke: hvor mye vann NO2-magasinene hadde i forhold til normalen, mot
+prisen i NO2 i forhold til Tyskland. Linjene er medianen for uker med omtrent like mye vann,
+per periode. Velg mål i menyen, og klikk i forklaringen for å skjule en periode.
+
+```{python}
+#| output: asis
+print(_water.summary(water))
+```
+
+```{python}
+#| column: page
+_water.chart(water).show(config=o.charts.PLOTLY_CONFIG)
+```
+
+Vinter og sommer vises hver for seg fordi magasinene brukes ulikt gjennom året. Normalen
+er den samme glidende normalen som i figuren over. Noen få uker med svært lav tysk pris
+ligger over 160&nbsp;% og vises ikke i prosentvisningen. Bytt til prisforskjell for å se
+dem.
 
 ::: {.callout-warning}
 ## Hva dataene ikke kan si
