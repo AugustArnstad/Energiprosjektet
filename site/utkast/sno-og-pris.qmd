@@ -1,0 +1,89 @@
+---
+title: "Hvor mye betyr snøen for strømprisen?"
+description-meta: "Vann i magasinene og snø i fjellet mot strømprisen i Sørvest-Norge, uke for uke siden 2015."
+draft: true
+execute:
+  echo: false
+---
+
+```{python}
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path.cwd().parent if Path.cwd().name == "utkast" else Path.cwd()))
+
+import _water_price as w
+
+df = w.load()
+now = df.row(-1, named=True)
+effect = w.coefficients()
+years = w.by_year(df)
+```
+
+**Kort fortalt:** Når det ligger mindre snø i fjellet enn normalt, er strømmen gjerne dyrere. Det gjelder
+også når magasinene har like mye vann. I modellen betyr snøen omtrent
+`{python} f"{effect['ratio']:.0f}"` prosent så mye som like mye energi i magasinene.
+
+I uka som sluttet `{python} w.updated()`, var prisen i Sørvest-Norge (NO2)
+`{python} f"{now['price']:.0f}"` EUR/MWh. I modellen gikk det lite vannet i magasinene sammen med en pris
+som var **`{python} w.change(now, "water")`** enn med normalt mye vann. For snøen var tallet
+**`{python} w.change(now, "snow")`**. I parentes står 90 %-intervallet.
+
+## Pris, vann og snø siden 2015
+
+```{python}
+#| column: page
+w.chart(df).show(config=w.charts.PLOTLY_CONFIG)
+```
+
+- **Øverst** er ukeprisen, og prisen modellen gir om vannet og snøen hadde vært som normalt.
+- **Nederst** er hvor mye høyere eller lavere prisen er i modellen når det er mindre eller mer vann og snø
+  enn normalt. Null er en normal uke. Båndene er 90 %-intervaller.
+- **2022 og 2026 hadde begge lite vann i magasinene.** Vannet går i modellen sammen med en pris som i snitt var
+  `{python} f"{years[2022]['water_q50']:.0f}"` prosent høyere i 2022 og
+  `{python} f"{years[2026]['water_q50']:.0f}"` prosent høyere i 2026. I 2026 manglet det også snø, og for den
+  er tallet `{python} f"{years[2026]['snow_q50']:.0f}"` prosent.
+
+Avstanden mellom de to linjene øverst er vannet og snøen til sammen. Resten av prisen deler
+modellen mellom tysk pris, årstid, en langsom trend og kortvarige utslag.
+
+## Hva modellen ikke sier
+
+- **Den viser en sammenheng, ikke en årsak.** Været påvirker både snøen,
+  vannet og hvor mye strøm vi bruker.
+- **Den spår ikke prisen.** Snøen i januar sier noe om vannet til våren, men ikke hvor mye det regner.
+- **Den gjelder Sørvest-Norge.** For de andre områdene er tallene ikke klare for nettsiden.
+
+## Slik virker modellen {#matematikk}
+
+Modellen følger ukeprisen $p_t$ på en skala der like store steg er like store prosentvise endringer,
+$y_t = \operatorname{asinh}(p_t)$:
+
+$$
+y_t = \mu_t + \beta_t x_t + \underbrace{\theta f_t}_{\text{magasin}} + \underbrace{\zeta s_t}_{\text{snø}}
++ \gamma^\top c_t + \sum_e \delta_e S_{et} + u_t
+$$
+
+- $f_t$ er fyllingsgraden i NO2 minus normalen, og $s_t$ er snø, mark- og grunnvann minus normalen. Begge
+  er målt i samme enhet: 1 er energien i 10 prosentpoeng av magasinene.
+- $\mu_t$ er en langsom trend, $\beta_t x_t$ er tysk pris, $c_t$ er årstiden, $S_{et}$ er skift ved
+  [hendelser](../hendelser.qmd), og $u_t$ er kortvarige utslag.
+- Ti prosentpoeng mer vann enn normalt går sammen med `{python} f"{-effect['water']:.0f}"` prosent lavere pris.
+  Like mye energi i snøen går sammen med `{python} f"{-effect['snow']:.0f}"` prosent lavere pris.
+
+**Bommer den mindre med snø?** Vi tilpasset modellen til og med 2023 og lot den spå én uke fram i de 155
+ukene etterpå. Med snø traff den bedre: log score −617,1 mot −622,7 uten (høyere er bedre). Forskjellen er
+5,6, med en standardfeil på 2,1.
+
+Alle antakelser og kontroller står i [modellbeskrivelsen på
+GitHub](https://github.com/AugustArnstad/Energiprosjektet/tree/main/models/trends).
+
+## Om tallene
+
+- **Snø, mark- og grunnvann:** [NVE](https://www.nve.no/energi/analyser-og-statistikk/hydrologiske-data-til-kraftsituasjonsrapporten/).
+  Tallene er beregnet av NVE, ikke målt. NVE retter dem bakover i tid, og modellen er prøvd med dagens
+  versjon.
+- **Magasiner:** [NVE](https://www.nve.no/). Normalen er en glidende normal, regnet ut her.
+- **Priser:** Bundesnetzagentur | [SMARD.de](https://www.smard.de/) via
+  [Energy-Charts](https://www.energy-charts.info/) (CC BY 4.0), uten avgifter.
+- **Modellen** er sist tilpasset med tall til og med `{python} w.updated()`. Den kjøres for hånd.
