@@ -1,0 +1,60 @@
+name: Ingest SSB
+
+on:
+  schedule:
+    # SSB adds one year each spring; a monthly check also picks up revisions.
+    - cron: "0 7 10 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit new data
+  issues: write # open an issue on failure
+  actions: write # start the site build after new data
+
+# Never let two data jobs push at the same time.
+concurrency:
+  group: ingest-data
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Fetch, validate and save SSB data
+        run: uv run python -m ingest.ssb
+      - name: Commit new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No new data."
+            exit 0
+          fi
+          git commit -m "Update SSB power balance"
+          git pull --rebase
+          git push
+          # A push made by a workflow does not trigger other workflows, so start the
+          # site build explicitly to publish the new numbers.
+          gh workflow run pages.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Open or update an issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="SSB ingest failed"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --title "$title" --body "The scheduled SSB ingest failed: $RUN_URL"
+          fi

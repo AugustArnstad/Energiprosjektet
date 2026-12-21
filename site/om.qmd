@@ -28,7 +28,7 @@ og ikke enkelttall.
   Bundesnetzagentur | [SMARD.de](https://www.smard.de/) (CC BY 4.0): day-ahead-priser
   for NO2 og nabolandene
 - [NVE](https://www.nve.no/): fyllingsgrad i vannmagasinene
-- [SSB](https://www.ssb.no/elektrisitet): årlig strømforbruk
+- [SSB](https://www.ssb.no/elektrisitet): produksjon, forbruk, import og eksport per år (CC BY 4.0)
 - [Open-Meteo](https://open-meteo.com/) (CC BY 4.0): vind og temperatur, basert på ERA5 fra
   Copernicus/ECMWF
 - Statnett, regjeringen og Stortinget: vedtak og hendelser
@@ -44,7 +44,8 @@ Modellene er beskrevet i sin helhet på GitHub, med antakelser, likninger og dia
 
 ## Planen videre
 
-Siden er delt inn i fem temaer. Strømprisen er på plass, og de andre bygges ett om gangen:
-[Kjernekraft eller havvind](kjernekraft-havvind.qmd), [Kraftbalansen](kraftbalansen.qmd),
-[Verden](verden.qmd) og [Politikk og vedtak](politikk.qmd). Hele planen ligger i
+Siden er delt inn i fem temaer. Strømprisen og første versjon av
+[Kraftbalansen](kraftbalansen.qmd) er på plass. De andre bygges ett om gangen:
+[Kjernekraft eller havvind](kjernekraft-havvind.qmd), [Verden](verden.qmd) og
+[Politikk og vedtak](politikk.qmd). Hele planen ligger i
 [docs/portal-plan.md](https://github.com/AugustArnstad/Energiprosjektet/blob/main/docs/portal-plan.md).

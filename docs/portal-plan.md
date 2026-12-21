@@ -17,7 +17,7 @@ Menyen har ett kort navn per tema. Selve siden har spørsmålet som overskrift.
 |---|---|---|---|
 | **Strømprisen** | Hva har endret seg i strømmarkedet? | Forsiden, med undersidene Pris og regimer, Fyllingsgrad, Kontinentet og Hendelser | På plass |
 | **Kjernekraft eller havvind** | Hva koster det, og hvorfor er ekspertene uenige? | Partenes tall i en tabell og kostnadsanslagene over tid | Bare innledning |
-| **Kraftbalansen** | Har Norge fortsatt strøm til overs? | Produksjon og forbruk per år (SSB) og én fremskriving (Statnett) | Bare innledning |
+| **Kraftbalansen** | Har Norge fortsatt strøm til overs? | Produksjon og forbruk per år (SSB), fremskrivinger (NVE og Statnett) og hvor ofte været gir underskudd | Første versjon. Senere: forbruk per gruppe, nettkø, Norgespris |
 | **Verden** | Hva bygger verden av energi, og hvor går pengene? | Strømproduksjon per kilde (Ember) og prognose mot fasit for sol | Bare innledning |
 | **Politikk og vedtak** | Hvilken retning har politikerne satt? | Retningskart med 15–20 vedtak og 5–8 voteringer | Bare innledning |
 
@@ -88,6 +88,7 @@ eksempel til Politikk og vedtak, og virkningen på forbruket til Kraftbalansen.
 | Tema | Kilde | Tilgang | Status |
 |---|---|---|---|
 | Fyllingsgrad | NVE magasinstatistikk | Åpent | **Ferdig**, ukentlig |
+| Produksjon, forbruk og handel per år | SSB, tabell 08307 | Åpent, CC BY 4.0 | **Ferdig**, sjekkes månedlig |
 | Vind og temperatur | Open-Meteo (ERA5 og værmodeller) | Åpent, ikke-kommersiell bruk, krever kreditering | **Nå** |
 | Hendelser | Manuell YAML, senere forslag fra agentene | | **Nå** |
 | Tilsig og snø | NVE HydAPI | Gratis nøkkel | Venter på at August registrerer seg |

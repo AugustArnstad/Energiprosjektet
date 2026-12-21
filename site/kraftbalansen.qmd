@@ -1,27 +1,115 @@
 ---
 title: "Har Norge fortsatt strøm til overs?"
-description-meta: "Hvor mye strøm Norge lager og bruker, og hvordan det kan utvikle seg."
+description-meta: "Hvor mye strøm Norge lager og bruker, og hva NVE og Statnett venter fremover."
 toc: false
+execute:
+  echo: false
 ---
 
+```{python}
+import _balance as b
+
+balance, dev, proj = b.load()
+last = balance.row(-1, named=True)
+total = dev.height
+today, soon = 15, 4  # NVE's surplus in a normal year, 2025 and 2030
+n_today, n_soon = (b.power_balance.deficit_years(dev, x) for x in (today, soon))
+wind = dict(zip(balance["year"], balance["wind_twh"]))
+use = dict(zip(balance["year"], balance["consumption_twh"]))
+```
+
 ::: {.hero-lead}
-Norge lager mer strøm enn vi bruker i de fleste år, men hvor mye varierer med været. Hvor
-stort er overskuddet, hvem bruker strømmen, og hva venter Statnett og NVE fremover?
+Ja, og i `{python} last["year"]` var overskuddet på hele `{python} f"{last['surplus_twh']:.0f}"`
+TWh. Men NVE venter at det meste er borte i 2030, og Statnetts midterste scenario sier det
+samme. Hva som skjer etterpå, kommer an på hvor mye ny kraft som bygges, og hvor mye mer strøm vi
+bruker.
 :::
 
-::: {.callout-note appearance="simple" icon=false}
-**Under arbeid.** Siden har ingen data ennå. Under står det hva den skal vise.
+## Overskuddet krymper mot 2030 {#overskudd}
+
+Søylene viser hva som faktisk skjedde: strømmen Norge laget, minus strømmen vi brukte.
+Linjene viser hva NVE og Statnett regner med i et år med *normalt* vær.
+
+```{python}
+#| column: page
+b.surplus_chart(balance, proj).show(config=b.charts.PLOTLY_CONFIG)
+```
+
+- **2025 var et uvanlig godt år.** NVE regner med at overskuddet ville vært rundt 15&nbsp;TWh
+  med normalt vær.
+- **Frem til 2030 er de nesten enige.** NVE og Statnetts midterste scenario, Medium, lander begge på
+  4&nbsp;TWh.
+- **Etter 2030 spriker det.** I 2035 går Statnetts scenarioer fra 12&nbsp;TWh i overskudd til
+  17&nbsp;TWh i underskudd.
+
+Et underskudd betyr at Norge importerer mer enn vi eksporterer i løpet av året. Det betyr ikke
+at vi går tom for strøm.
+
+## Hva sier NVE og Statnett? {#partene}
+
+```{python}
+#| output: asis
+#| column: page
+print(b.parties_table(proj))
+```
+
+## Hvor ofte går vi i underskudd? {#vaer}
+
+Et overskudd på 4&nbsp;TWh høres trygt ut, men været flytter mye mer enn det. Her er hvert år
+siden 1990 lagt oppå et overskudd du velger selv. **Dra i glidebryteren** for å se hvor mange av
+årene som ville endt med underskudd.
+
+```{python}
+#| column: page
+b.weather_chart(dev, start=today).show(config=b.charts.PLOTLY_CONFIG)
+```
+
+Med dagens nivå gir `{python} n_today` av `{python} total` år underskudd. Med 4&nbsp;TWh, som NVE
+og Statnetts Medium har i 2030, gir **`{python} n_soon` av `{python} total`** det, altså rundt
+hvert tredje år.
+
+::: {.callout-note collapse="true"}
+## Slik har vi regnet
+
+For hvert år tar vi overskuddet minus medianen av de fire årene før og de fire etter. Det gir
+hvor mye året skilte seg ut. Avviket legges så til overskuddet du velger.
+
+- Vi antar at årene fremover varierer like mye som før.
+- Avvikene er ikke bare vær. Pris og bruk av magasinene virker også inn.
+- Med andre valg av naboår, og snitt i stedet for median, gir 4&nbsp;TWh underskudd i 10 til
+  14 av de 36 årene.
+- NVE har en lignende figur for 30 værår. Med et overskudd på 8&nbsp;TWh får de underskudd i
+  6 av 30 år ([s. 44](https://publikasjoner.nve.no/rapport/2026/rapport2026_17.pdf#page=44)).
+  Vår metode gir `{python} b.power_balance.deficit_years(dev, 8)` av `{python} total`.
 :::
 
-## Hva siden skal vise
+## Hvor kommer strømmen fra? {#produksjon}
 
-- **Produksjon og forbruk år for år**, med overskuddet mellom dem, og hvor mye det
-  svinger mellom våte og tørre år.
-- **Fremskrivinger side om side:** hva Statnett og NVE venter, og hvor de er uenige.
-- **Hvem som bruker strømmen:** husholdninger, industri, datasentre og petroleum.
-- **Køen til nettet:** hvor mye nytt forbruk som har bedt om plass, mot det som er bygd.
-- **Norgespris:** om husholdningene bruker mer strøm enn temperaturen skulle tilsi.
+```{python}
+#| column: page
+b.production_chart(balance).show(config=b.charts.PLOTLY_CONFIG)
+```
 
-## Se også
+- **Vannkraften svinger mest.** Når overskuddet går opp eller ned fra ett år til det neste,
+  følger det stort sett vannkraften.
+- **Vindkraften ga mer strøm, men veksten har stoppet.** Den gikk fra
+  `{python} f"{wind[2015]:.0f}"` TWh i 2015 til `{python} f"{wind[2022]:.0f}"` TWh i 2022, og var
+  `{python} f"{wind[2025]:.0f}"` TWh i 2025.
+- **Forbruket vokser sakte.** Det økte fra `{python} f"{use[2015]:.0f}"` TWh i 2015 til
+  `{python} f"{use[2025]:.0f}"` TWh i 2025.
 
-[Fyllingsgrad](fyllingsgrad.qmd): hvor mye vann som står i magasinene nå.
+## Kommer senere
+
+Hvem som bruker strømmen, køen for å koble seg til nettet, og om Norgespris har endret
+forbruket.
+
+## Kilder
+
+- **Historikk:** [SSB, tabell 08307](https://www.ssb.no/statbank/table/08307) (CC BY 4.0), til og
+  med `{python} last["year"]`. Forbruket er bruttoforbruk og tar med tap i nettet.
+- **NVE:** [Status og utvikling i kraftsystemet 2025–2030](https://publikasjoner.nve.no/rapport/2026/rapport2026_17.pdf),
+  mai 2026. Verdiene for 2020–2024 og 2026–2029 er lest av en figur og er omtrentlige.
+- **Statnett:** [Langsiktig markedsanalyse 2026–2060](https://www.statnett.no/globalassets/for-aktorer-i-kraftsystemet/planer-og-analyser/lma/langsiktig-markedsanalyse_2026-2060.pdf),
+  oktober 2026. Statnett oppgir tall for hvert år til 2031, og så for 2035, 2040, 2050 og 2060.
+
+[Alle tallene fra rapportene, med sidetall](https://github.com/AugustArnstad/Energiprosjektet/blob/main/data/projections/power_balance.csv).
