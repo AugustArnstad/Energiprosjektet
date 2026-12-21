@@ -119,4 +119,5 @@ Kilder: strømpriser levert av [Hva koster strømmen.no](https://www.hvakosterst
 forbruk fra Bundesnetzagentur | [SMARD.de](https://www.smard.de/) via [Energy-Charts](https://www.energy-charts.info/).
 
 Svenske priser og forbruk per område er brukt i beregningen, men kan ikke publiseres.
-Contains BMRS data © Elexon Limited copyright and database right 2026.
+[Koden og alle antakelsene](https://github.com/AugustArnstad/Energiprosjektet/tree/main/scenarios) ligger åpent på
+GitHub. Contains BMRS data © Elexon Limited copyright and database right 2026.
