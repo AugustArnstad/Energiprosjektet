@@ -22,7 +22,7 @@ Start subagenten `designsjef` med *Oppgave 2* i `design/figurer/<id>/`.
 - Dommen er «forkast»: stopp og vis August hvorfor.
 
 ## 4. Vis August
-Åpne en **utkast-PR (draft)** med tittelen «Figurutkast: <id>». Legg skjermbildene i beskrivelsen, med designsjefens siste vurdering og figurbyggerens notater. Skriv hvordan han ser figuren lokalt: `cd .claude/worktrees/figur-<id> && uv run --group site quarto preview site/utkast/<id>.qmd`.
+Åpne en **utkast-PR (draft)** med tittelen «Figurutkast: <id>». Legg skjermbildene i beskrivelsen, med designsjefens siste vurdering og figurbyggerens notater. Skriv hvordan han ser figuren lokalt: `cd .claude/worktrees/figur-<id> && uv run --group site quarto preview site/utkast/<id>.qmd -M draft-mode:visible`. Uten `-M draft-mode:visible` blir siden tom, fordi den er merket som utkast.
 
 Avslutt med spørsmålet: **«Skal denne inn på nettsiden, og hva skal den erstatte?»**
 

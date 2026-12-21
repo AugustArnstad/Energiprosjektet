@@ -16,7 +16,7 @@ Les først:
 ## Det du lager
 1. **Figurmodul:** `site/_<id>.py` med én funksjon `chart(...) -> go.Figure` (eller en `{ojs}`-blokk hvis briefen sier det). Databehandling som er mer enn noen linjer, legges i `analysis/<id>.py` og skriver til `results/<id>/`.
 2. **Utkastside:** `site/utkast/<id>.qmd` med `draft: true` i front matter, så den ikke publiseres. Siden viser figuren med tittel, ingress og «Om tallene», slik den ville stått på nettsiden.
-3. **Bygg siden** med `quarto render site/utkast/<id>.qmd` og sjekk at den bygger uten feil. Skjermbildene tas av kommandoen etterpå (subagenter har ikke Playwright). Skriv i `notater.md` hvilke valg i figuren som bør fotograferes, for eksempel «Vis = Nettoeksport».
+3. **Bygg siden** med `quarto render site/utkast/<id>.qmd -M draft-mode:visible` (uten flagget blir utkastsider tomme) og sjekk at den bygger uten feil. Skjermbildene tas av kommandoen etterpå (subagenter har ikke Playwright). Skriv i `notater.md` hvilke valg i figuren som bør fotograferes, for eksempel «Vis = Nettoeksport».
 4. **`notater.md`:** hva du bygde, hvilke valg du tok som briefen ikke sa noe om, hva som ikke fungerte, og filstørrelsen på HTML-en.
 5. **En test** i `tests/` for databehandlingen (skjema, ingen hull, plausible verdier).
 
