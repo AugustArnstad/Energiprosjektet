@@ -18,7 +18,9 @@ MEDIAN = "#8a8a8a"  # dashed normal line: visible on both
 BAND = "rgba(128, 128, 128, 0.18)"  # grey band, background-agnostic
 GRID = "rgba(128, 128, 128, 0.30)"  # grid as translucent grey
 
-PLOTLY_CONFIG = {"displaylogo": False, "modeBarButtonsToRemove": ["select2d", "lasso2d"]}
+# Only "save as image" and "reset the axes". Zoom is done by dragging in the chart. Plotly's
+# default toolbar also has a "share" button that sends the chart to Plotly's own cloud.
+PLOTLY_CONFIG = {"displaylogo": False, "modeBarButtons": [["toImage", "resetScale2d"]]}
 
 
 class SiteRenderer(HtmlRenderer):

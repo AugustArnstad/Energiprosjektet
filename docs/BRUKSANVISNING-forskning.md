@@ -26,9 +26,9 @@
 | `forsker-drivere` | Kovariater, datakilder, confoundere, NO1–NO5 | sonnet |
 | `forsker-validering` | Log score, kalibrering, priorsjekk, robusthet, formuleringer (reviewer 2) | sonnet |
 | `pypsa-modellerer` | Liten PyPSA-modell av Norden og naboene, scenarioer | sonnet |
-| `koblingsarkitekt` | Hvordan den raske modellen og PyPSA kobles, og hvordan nettsiden blir interaktiv | opus |
+| `koblingsarkitekt` | Hvordan den raske modellen og PyPSA kobles, og hvordan nettsiden blir interaktiv | sonnet |
 
-For å spare kjører de tre forskerne på sonnet. PI og koblingsarkitekten er opus. Trenger et vanskelig eksperiment mer, sett `model: opus` i agentfilen.
+For å spare kjører de tre forskerne på sonnet. Koblingsarkitekten også. Bare PI er opus. Trenger et vanskelig eksperiment mer, sett `model: opus` i agentfilen.
 
 ---
 

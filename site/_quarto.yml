@@ -21,7 +21,7 @@ website:
           - href: fylker.qmd
             text: Strømprisen der du bor
           - href: pris.qmd
-            text: Pris og regimer
+            text: Prisen i fem områder
           - href: fyllingsgrad.qmd
             text: Fyllingsgrad
           - href: kontinentet.qmd
@@ -52,7 +52,7 @@ website:
         aria-label: Kildekode på GitHub
   page-footer:
     left: "Åpen kildekode. Bygget med [Quarto](https://quarto.org/)."
-    center: "Data: [NVE](https://www.nve.no/), [SSB](https://www.ssb.no/), [Elhub](https://elhub.no/) og [ENTSO-E](https://transparency.entsoe.eu/) (CC BY 4.0). Priser fra Bundesnetzagentur | [SMARD.de](https://www.smard.de/) via [Energy-Charts](https://www.energy-charts.info/) (CC BY 4.0)."
+    center: "Data: [NVE](https://www.nve.no/), [SSB](https://www.ssb.no/), [Elhub](https://elhub.no/) og [ENTSO-E](https://transparency.entsoe.eu/) (CC BY 4.0). Priser fra Bundesnetzagentur | [SMARD.de](https://www.smard.de/) via [Energy-Charts](https://www.energy-charts.info/) (CC BY 4.0). Strømpriser levert av [Hva koster strømmen.no](https://www.hvakosterstrommen.no)."
     right: "Værdata fra [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0)."
 
 format:
@@ -63,7 +63,7 @@ format:
     css: styles.css
     toc: true
     html-math-method: katex
-    include-in-header: _plotly.html
+    include-in-header: [_plotly.html, _chart_theme.html]
 
 
 # format:

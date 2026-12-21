@@ -23,19 +23,13 @@ profile, months = _daily.load()
 ```{python}
 #| output: asis
 #| column: page
-DATA = "[Data]{.badge .text-bg-primary}"
-MODEL = "[Modell]{.badge .text-bg-secondary}"
 cards = [
-    (DATA, o.card_price(d)),
-    (DATA, _daily.card(profile)),
-    (DATA, o.card_filling(d)),
-    (MODEL, o.card_model(d)),
+    o.card_price(d),
+    o.card(*_daily.card_facts(profile), "#dognet"),
+    o.card_filling(d),
+    o.card_model(d),
 ]
-print("::: {.grid .insight-cards}\n")
-for badge, text in cards:
-    print(f'::: {{.g-col-12 .g-col-lg-6}}\n::: {{.callout-note appearance="simple" icon=false}}')
-    print(f"{badge} {text}\n:::\n:::\n")
-print(":::")
+print('```{=html}\n<div class="insight-cards">' + "".join(cards) + "</div>\n```")
 ```
 
 ## Tolv år i kraftmarkedet {#figur-1}
@@ -112,8 +106,8 @@ Gass- og CO2-priser kommer inn i figuren når vi har en åpen kilde for dem.
 ## Utforsk dataene
 
 [Strømprisen der du bor](fylker.qmd): hva husholdningene betaler i hvert fylke siden 2008 ·
-[Fyllingsgrad](fyllingsgrad.qmd) per område · [Strømpris](pris.qmd) siste 30 dager og
-gjennom døgnet · [Kontinentet](kontinentet.qmd): vind, temperatur og pris ·
+[Fyllingsgrad](fyllingsgrad.qmd) per område · [Strømprisen](pris.qmd) i de fem
+prisområdene · [Kontinentet](kontinentet.qmd): vind, temperatur og pris ·
 [Hendelser](hendelser.qmd)
 
 ## Flere temaer

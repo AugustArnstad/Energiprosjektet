@@ -82,7 +82,9 @@ tests/
 - **Licences decide what may be published.** Energy-Charts prices are CC BY 4.0 only for
   the zones SMARD covers (NO2, DE, NL, DK1, SE4, ...); NO1, NO3–NO5 from Energy-Charts are
   private use only. ENTSO-E has them too, but its list of data for free re-use covers
-  physical flows, not day-ahead prices, load or generation, so those stay local. Nord Pool
+  physical flows, not day-ahead prices, load or generation, so those stay local. Prices for
+  NO1–NO5 since December 2021 come from hvakosterstrommen.no, which allows any use and asks
+  for credit (`ingest/hvakosterstrommen.py`). Nord Pool
   data (e.g. via the Luminus MCP) is for checking and exploring, never for the site.
   `ingest/energycharts.py` refuses non-open data.
 

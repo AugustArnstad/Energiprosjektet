@@ -103,17 +103,26 @@ def _factor(x: float) -> str:
     return fmt.number(x, 1)
 
 
+def card(number: str, text: str, link: str, *, model: bool = False) -> str:
+    """One insight card: a number, one sentence about it, and a link to the figure behind it."""
+    kind = "Modell" if model else "Data"
+    return (
+        f'<a class="insight-card{" model" if model else ""}" href="{link}">'
+        f'<span class="number">{number}</span><span class="text">{text}</span>'
+        f'<span class="kind">{kind}</span></a>'
+    )
+
+
 def card_price(d: dict) -> str:
     """The yearly identity for the latest year, against 2015-2020."""
     y = d["years"].sort("year").row(-1, named=True)
-    ref = d["meta"]["reference_years"]
-    ref_ratio = y["ref_price_NO2"] / y["ref_price_DE"]
+    first, last = d["meta"]["reference_years"]
     so_far = " så langt" if y["year"] == dt.date.today().year else ""
-    return (
-        f"Strømmen i NO2 har i {y['year']}{so_far} kostet **{_factor(y['factor_total'])} ganger** "
-        f"snittet for {ref[0]}–{ref[1]}. Det er det samme som at tysk pris er "
-        f"{_factor(y['factor_de'])} ganger så høy, og at NO2 ligger på {_pct(y['ratio'])} av tysk "
-        f"pris, mot {_pct(ref_ratio)} i {ref[0]}–{ref[1]}."
+    return card(
+        f"{_factor(y['factor_total'])}&nbsp;×",
+        f"Strømprisen i Sørvest-Norge (NO2){so_far} i {y['year']}, mot snittet for {first}–{last}. "
+        f"Den tyske prisen er {_factor(y['factor_de'])} ganger så høy.",
+        "#figur-1",
     )
 
 
@@ -124,14 +133,16 @@ def card_filling(d: dict) -> str:
     rank = same_week["iso_year"].to_list().index(last["iso_year"]) + 1
     first_year = same_week["iso_year"].min()
     lowest = (
-        f"det laveste for uke {last['iso_week']} siden NVEs tall starter i {first_year}"
+        f"det laveste for uke {last['iso_week']} siden tallene starter i {first_year}"
         if rank == 1
         else f"nummer {rank} lavest for uke {last['iso_week']} siden {first_year}"
     )
-    return (
-        f"Magasinene i NO2 er {fmt.percent(last['filling_ratio'])} fulle, "
-        f"**{fmt.number(abs(100 * last['deviation']), 0)} prosentpoeng under** normalen for "
-        f"årstiden ({last['first_year']}–{last['last_year']}). Det er {lowest}."
+    side = "under" if last["deviation"] < 0 else "over"
+    return card(
+        f"{fmt.number(100 * last['filling_ratio'], 0)}&nbsp;%",
+        f"Så fulle er vannmagasinene i Sørvest-Norge. Det er "
+        f"{fmt.number(abs(100 * last['deviation']), 0)} prosentpoeng {side} normalen, og {lowest}.",
+        "fyllingsgrad.html",
     )
 
 
@@ -141,11 +152,12 @@ def card_model(d: dict) -> str:
         daily.filter(pl.col("year").is_between(a, b))["regime"].eq(1).mean()
     )
     last_year = daily["year"].max()
-    return (
-        f"Regimemodellen plasserer NO2 i regimet som følger tyske prisendringer "
-        f"**{_pct(share(2021, last_year))}** av dagene siden 2021, mot "
-        f"{_pct(share(*EARLY))} i {EARLY[0]}–{EARLY[1]}. Modellen finner skiftet ut fra pris og "
-        f"fyllingsgrad alene, og kan ikke si hva som forklarer det."
+    return card(
+        _pct(share(2021, last_year)),
+        f"Så stor del av dagene siden 2021 følger prisen i NO2 tyske prisendringer, ifølge "
+        f"regimemodellen. I {EARLY[0]}–{EARLY[1]} var det {_pct(share(*EARLY))}.",
+        "#figur-1",
+        model=True,
     )
 
 

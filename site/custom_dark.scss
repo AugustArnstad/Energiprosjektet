@@ -1,5 +1,14 @@
 /*-- scss:defaults --*/
 
+// Same typography as the light theme (darkly brings its own font otherwise)
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+$font-family-sans-serif: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+$headings-font-weight: 600;
+
+// Deep purple menu: the light accent below is too pale behind white text
+$navbar-bg: #3a2466;
+$navbar-fg: #f3eefb;
+
 // Dark accent: a lighter purple so links stay readable on dark background
 $primary: #a991d4;
 $link-color: #c4b2e8;
