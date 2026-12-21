@@ -35,9 +35,9 @@ eksempel til Politikk og vedtak, og virkningen på forbruket til Kraftbalansen.
 
 ### Videre innhold under Strømprisen
 
-- **Forsiden:** pris per område og netto eksport.
+- **Forsiden:** netto eksport.
 - **Fyllingsgrad:** tilsig og snø mot normalen, massebalanse og prognose.
-- **Pris og regimer:** priser for NO1 og NO3–NO5, regimestripe, bidrag til prisen.
+- **Prisen i fem områder:** regimestripe, bidrag til prisen.
 - **Kontinentet:** vindproduksjon, gass- og CO₂-pris.
 - **Hendelser:** forslag fra agentene (`innsamler` → `kildeleser` → PR).
 
@@ -98,7 +98,8 @@ eksempel til Politikk og vedtak, og virkningen på forbruket til Kraftbalansen.
 | Hendelser | Manuell YAML, senere forslag fra agentene | | **Nå** |
 | Tilsig og snø | NVE HydAPI | Gratis nøkkel | Nøkkelen er på plass |
 | Priser NO2, DE, NL, DK1, SE4 | Energy-Charts (data fra Bundesnetzagentur / SMARD.de) | Åpent, CC BY 4.0, krever kreditering | **Ferdig**, daglig, fra 2015 |
-| Priser NO1, NO3, NO4, NO5 | ENTSO-E og Energy-Charts har dem | Kan **ikke** publiseres: spotpriser (12.1.D) står ikke på ENTSO-Es [liste over data til fri gjenbruk](https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961-Legal-Terms-and-Conditions) | Bare lokalt, til modellene |
+| Priser NO1–NO5 | [Hva koster strømmen.no](https://www.hvakosterstrommen.no/strompris-api) | Åpent uten nøkkel, «til hva som helst». De ber om kreditering | **Ferdig**, daglig, fra desember 2021 |
+| Priser NO1, NO3, NO4, NO5 før desember 2021 | ENTSO-E og Energy-Charts har dem | Kan **ikke** publiseres: spotpriser (12.1.D) står ikke på ENTSO-Es [liste over data til fri gjenbruk](https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961-Legal-Terms-and-Conditions) | Bare lokalt, til modellene |
 | Pris Storbritannia (NSL) | Ingen åpen kilde funnet ennå | | Uavklart |
 | Flyt over grensene og mellom prisområdene | ENTSO-E (12.1.G) | Åpent, CC BY 4.0, gratis nøkkel | **Ferdig**, ukentlig, fra 2015 |
 | Produksjon per type og forbruk i andre land | ENTSO-E | Kan **ikke** publiseres (6.1.A og 16.1 står ikke på lista) | Bare lokalt |
@@ -111,7 +112,7 @@ eksempel til Politikk og vedtak, og virkningen på forbruket til Kraftbalansen.
    Norge), hendelseslogg med side og markører, priser for NO2 og naboland fra
    Energy-Charts.
 2. **Når August har HydAPI-nøkkel:** tilsig og snø på siden om fyllingsgrad.
-3. **Nå som ENTSO-E-nøkkelen er her:** flyten på siden; priser for resten av Norge bare
+3. **Nå som ENTSO-E-nøkkelen er her:** flyten på siden; områdeprisene fra 2015 bare
    lokalt, i datasettet til modellen;
    modellen på ekte data; Pris og regimer-siden.
 4. **Etter det:** massebalanse og prognose; prognosekjede; hva-om-verktøy.
@@ -129,6 +130,9 @@ eksempel til Politikk og vedtak, og virkningen på forbruket til Kraftbalansen.
 - **Energy-Charts:** bare noen prisområder er åpent lisensiert (blant de norske bare
   NO2). Ingest-koden avviser et område hvis lisensen i svaret ikke er CC BY 4.0. API-et
   begrenser mange kall på kort tid (HTTP 429), så vi venter mellom kallene.
+
+- **Hva koster strømmen.no:** henter prisene fra ENTSO-E og regner om til kroner. Vilkårene er
+  en setning på API-siden, ikke en navngitt lisens. Trekker de den tilbake, må figurene ned.
 
 ## Koblingen til biblioteket
 

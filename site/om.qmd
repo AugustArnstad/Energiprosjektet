@@ -27,6 +27,8 @@ og ikke enkelttall.
 - [Energy-Charts](https://www.energy-charts.info/) (Fraunhofer ISE), med data fra
   Bundesnetzagentur | [SMARD.de](https://www.smard.de/) (CC BY 4.0): day-ahead-priser
   for NO2 og nabolandene
+- [Hva koster strømmen.no](https://www.hvakosterstrommen.no): day-ahead-priser for de fem norske
+  prisområdene fra desember 2021
 - [NVE](https://www.nve.no/): fyllingsgrad i vannmagasinene
 - [SSB](https://www.ssb.no/elektrisitet): produksjon, forbruk, import og eksport per år, og
   forbruk per gruppe. Strømpris, nettleie og avgifter per fylke (CC BY 4.0)
