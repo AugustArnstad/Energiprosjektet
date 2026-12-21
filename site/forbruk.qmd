@@ -1,0 +1,159 @@
+---
+title: "Hvem bruker strømmen?"
+description-meta: "Hvem som bruker strømmen i Norge, hvor mye datasentrene tar, og om Norgespris har endret forbruket."
+toc: false
+execute:
+  echo: false
+---
+
+```{python}
+import _consumption as c
+
+groups = c.load_groups()
+last = groups["year"].max()
+rows = {r["group"]: r for r in c.change(groups).iter_rows(named=True)}
+total = sum(r["twh"] for r in rows.values())
+growth = sum(r["change"] for r in rows.values())
+two = rows["oil_and_gas"]["change"] + rows["it_and_communication"]["change"]
+
+dc = c.load_datacentres()
+dc_years = c.datacentre_years(dc)
+dc_now, dc_before = c.datacentre_same_period(dc, 2026)
+
+gaps, hours = c.norgespris.load()
+after = c.norgespris.winter(gaps, "norgespris")["gap"].item()
+placebo = c.norgespris.winter(gaps, "placebo")["gap"].item()
+homes = gaps.filter(date=c.norgespris.START)["homes"].sum()
+n = c.number
+```
+
+::: {.hero-lead}
+Boliger og industri bruker mest, men det er ikke der veksten har vært størst. Olje og gass
+og datasentre står for `{python} n(two, 0)` av de `{python} n(growth, 0)` TWh som forbruket har
+økt med siden `{python} c.SINCE`. Husholdninger med Norgespris brukte rundt
+`{python} n(after, 0)`&nbsp;% mer enn ventet den første vinteren, sammenlignet med dem som ikke
+hadde valgt det.
+:::
+
+## Hvor har veksten kommet? {#grupper}
+
+```{python}
+#| column: page
+c.groups_chart(groups).show(config=c.charts.PLOTLY_CONFIG)
+```
+
+- **Olje og gass har økt mest,** med `{python} n(rows["oil_and_gas"]["change"])`&nbsp;TWh.
+- **IT og datasentre har femdoblet seg,** men er fortsatt bare
+  `{python} n(100 * rows["it_and_communication"]["share"], 0)`&nbsp;% av forbruket.
+- **Boliger og hytter svinger med været.** Endringen fra ett år til det neste sier derfor lite om
+  vanene våre.
+
+## Datasentrene {#datasentre}
+
+```{python}
+#| column: page
+c.datacentre_chart(dc).show(config=c.charts.PLOTLY_CONFIG)
+```
+
+- **Fra 2022 til 2025 gikk forbruket fra `{python} n(dc_years[2022])` til
+  `{python} n(dc_years[2025])`&nbsp;TWh.**
+- **I 2026 stoppet veksten opp.** Datasentrene brukte `{python} n(dc_now)`&nbsp;TWh, mot
+  `{python} n(dc_before)` i samme periode året før. Forbruket falt i Midt-Norge og økte i
+  Sør-Norge.
+- **NVE og Statnett venter mye mer.** NVE regner med 8&nbsp;TWh i 2030
+  ([s. 23](https://publikasjoner.nve.no/rapport/2026/rapport2026_17.pdf#page=23)), og Statnetts
+  midterste scenario har 10&nbsp;TWh i 2031
+  ([s. 63](https://www.statnett.no/globalassets/for-aktorer-i-kraftsystemet/planer-og-analyser/lma/langsiktig-markedsanalyse_2026-2060.pdf#page=63)).
+
+## Har Norgespris endret forbruket? {#norgespris}
+
+Norgespris kom 1. oktober 2025. Nå har `{python} n(c.norgespris_share("home"), 0)`&nbsp;% av
+boligene og `{python} n(c.norgespris_share("holiday_home"), 0)`&nbsp;% av hyttene valgt det.
+
+Linjene viser hvor mye mer de med Norgespris bruker enn de uten, målt mot hvordan
+forskjellen var før. Null betyr at ingenting har endret seg.
+
+```{python}
+#| column: page
+c.gap_chart(gaps).show(config=c.charts.PLOTLY_CONFIG)
+```
+
+- **Før Norgespris fulgte de to gruppene hverandre.** Vinteren 2024/25 var forskjellen
+  `{python} n(placebo)`&nbsp;%.
+- **Etterpå skilte de lag.** Fra oktober 2025 til april 2026 var forskjellen i snitt
+  `{python} n(after)`&nbsp;%.
+- **For kraftbalansen er det lite.** For de `{python} f"{homes / 1000:.0f}"`&nbsp;000 boligene med
+  Norgespris i tallene svarer det til `{python} n(c.norgespris.extra_twh(gaps))`&nbsp;TWh på sju
+  måneder.
+
+Dette er en forskjell mellom to grupper, ikke et bevis på årsaken. Folk har valgt Norgespris
+selv, og de som gjorde det, kan for eksempel ha planlagt å kjøpe elbil.
+
+### Forskjellen er størst om kvelden {#dognet}
+
+```{python}
+#| column: page
+c.hour_chart(hours).show(config=c.charts.PLOTLY_CONFIG)
+```
+
+Med spotpris lønner det seg som regel å bruke strøm om natten. Med Norgespris er prisen den samme
+hele døgnet. Forskjellen er minst om natten og størst på kvelden. Det betyr noe for nettet, som må
+bygges for de timene vi bruker mest.
+
+### Hva sier partene? {#partene}
+
+| | |
+|---|---|
+| **Energiminister Terje Aasland** | Det er «ikke grunnlag for å slå fast at Norgespris har forårsaket en økning i strømbruken». Han peker på at januar og februar 2026 var de kaldeste månedene på 16 år ([mai 2026](https://www.regjeringen.no/no/aktuelt/norgespris-gir-trygghet-for-lommeboka-ikke-slosing-av-strom/id3162749/)), og at de som har valgt Norgespris, brukte mer strøm fra før ([svar til DN](https://www.regjeringen.no/no/aktuelt/dn-bommer-om-norgespris/id3167301/)). |
+| **Forskere ved NHH** | Isabel Hovdahl og Maren Holthe Hedne skriver at lavere strømpris gjennom Norgespris «øker strømforbruket» ([februar 2026](https://www.nhh.no/nhh-bulletin/artikkelarkiv/2026/februar/aasland-snakker-usant-om-norgespris/)). En måned før skrev de, sammen med Mette Bjørndal, at størrelsen på effekten er «et empirisk spørsmål som foreløpig er ubesvart» ([januar 2026](https://www.nhh.no/nhh-bulletin/artikkelarkiv/2026/januar/konkluderer-for-tidlig-om-norgespris/)). |
+| **Nettselskapene** | Teknisk Ukeblad skriver at kunder med Norgespris økte forbruket 4 til 6 prosentpoeng mer enn de uten i januar 2026, med tall fra Elvia, Fagne, BKK og Lnett. Hos Elvia var økningen 15,5 mot 10,6&nbsp;% ([februar 2026](https://www.tu.no/artikler/forste-vinter-med-norgespris-hva-har-vi-laert/568632)). |
+
+: {tbl-colwidths="[22,78]"}
+
+Aasland mener andre sammenligninger blander ulike boliger og tar for lite hensyn til kulden. Derfor sammenligner
+vi boliger som bruker omtrent like mye strøm, og tar hensyn til temperaturen og til at gruppene
+var ulike fra før. Han sier også at én vinter er for lite til å konkludere. Det kan bare tiden
+løse.
+
+::: {.callout-note collapse="true"}
+## Slik har vi regnet
+
+Tallene er fra Elhub og gjelder boliger i Øst-, Sør- og Vest-Norge med samme kunde fra oktober
+2023 til april 2026. Hytter, Midt-Norge og Nord-Norge er ikke med.
+
+1. For hvert område og hver størrelse deler vi forbruket per bolig i gruppen med Norgespris på
+   forbruket i gruppen uten.
+2. Det første året (oktober 2023 til september 2024) lærer vi hvordan forholdet mellom dem
+   vanligvis varierer med måned, temperatur og helg.
+3. Forskjellen i figuren er hvor mye forholdet avviker fra dette senere.
+
+Vinteren 2024/25 er en test. Da fantes ikke Norgespris, og metoden bør gi null.
+
+Forskjellen fra oktober 2025 til april 2026, etter hvor mye strøm boligen bruker i året:
+
+```{python}
+#| output: asis
+print(c.size_table(gaps))
+```
+
+- De som ikke har Norgespris, kan ha spart mer enn før fordi strømmen var dyr. Det gir også en
+  større forskjell.
+- Vinteren 2026 var kaldere enn året vi lærer fra. Er det kaldere enn alt vi har sett før, blir
+  temperaturjusteringen mer usikker.
+- Figuren over døgnet gjelder november til mars og er ikke justert for temperatur. Den grå linja
+  viser hvor mye metoden bommer uten Norgespris.
+
+[Koden for beregningen](https://github.com/AugustArnstad/Energiprosjektet/blob/main/analysis/norgespris.py).
+:::
+
+## Kilder
+
+- **Forbruk per gruppe:** [SSB, tabell 14489](https://www.ssb.no/statbank/table/14489) (CC BY 4.0),
+  til og med `{python} last`. Nettoforbruk, altså uten tap i nettet.
+- **Datasentre og Norgespris:** [Elhub](https://elhub.no/data/apnedata/) (CC BY 4.0). Datasentre er
+  målepunkter registrert med næringskode 63.100 og 63.110. SSBs gruppe «informasjon og
+  kommunikasjon», som vi kaller IT og datasentre, er noe bredere.
+- **Temperatur:** [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
+
+Neste steg er å se på nettet: [Kraftbalansen](kraftbalansen.qmd) viser strøm for hele året, men ikke
+om den kommer fram dit den skal brukes.

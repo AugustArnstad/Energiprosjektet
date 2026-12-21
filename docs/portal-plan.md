@@ -17,7 +17,7 @@ Menyen har ett kort navn per tema. Selve siden har spørsmålet som overskrift.
 |---|---|---|---|
 | **Strømprisen** | Hva har endret seg i strømmarkedet? | Forsiden, med undersidene Pris og regimer, Fyllingsgrad, Kontinentet og Hendelser | På plass |
 | **Kjernekraft eller havvind** | Hva koster det, og hvorfor er ekspertene uenige? | Partenes tall i en tabell og kostnadsanslagene over tid | Bare innledning |
-| **Kraftbalansen** | Har Norge fortsatt strøm til overs? | Produksjon og forbruk per år (SSB), fremskrivinger (NVE og Statnett) og hvor ofte været gir underskudd | Første versjon. Senere: forbruk per gruppe, nettkø, Norgespris |
+| **Kraftbalansen** | Har Norge fortsatt strøm til overs? | Produksjon og forbruk per år (SSB), fremskrivinger (NVE og Statnett) og hvor ofte været gir underskudd | To sider: overskuddet, og hvem som bruker strømmen (med datasentre og Norgespris). Senere: nettet som flaskehals |
 | **Verden** | Hva bygger verden av energi, og hvor går pengene? | Strømproduksjon per kilde (Ember) og prognose mot fasit for sol | Bare innledning |
 | **Politikk og vedtak** | Hvilken retning har politikerne satt? | Retningskart med 15–20 vedtak og 5–8 voteringer | Bare innledning |
 
@@ -89,6 +89,9 @@ eksempel til Politikk og vedtak, og virkningen på forbruket til Kraftbalansen.
 |---|---|---|---|
 | Fyllingsgrad | NVE magasinstatistikk | Åpent | **Ferdig**, ukentlig |
 | Produksjon, forbruk og handel per år | SSB, tabell 08307 | Åpent, CC BY 4.0 | **Ferdig**, sjekkes månedlig |
+| Forbruk per gruppe | SSB, tabell 14489 | Åpent, CC BY 4.0 | **Ferdig**, sjekkes månedlig |
+| Datasentre og antall med Norgespris | Elhub, åpne data | Åpent, CC BY 4.0 | **Ferdig**, månedlig |
+| Forbruk med og uten Norgespris | Elhub, åpne data | Åpent, CC BY 4.0 | **Ferdig**, engangsuttrekk til april 2026 |
 | Vind og temperatur | Open-Meteo (ERA5 og værmodeller) | Åpent, ikke-kommersiell bruk, krever kreditering | **Nå** |
 | Hendelser | Manuell YAML, senere forslag fra agentene | | **Nå** |
 | Tilsig og snø | NVE HydAPI | Gratis nøkkel | Venter på at August registrerer seg |
