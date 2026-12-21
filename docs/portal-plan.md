@@ -96,12 +96,12 @@ eksempel til Politikk og vedtak, og virkningen på forbruket til Kraftbalansen.
 | Produksjon, forbruk og nettap per område | Elhub, åpne data | Åpent, CC BY 4.0 | **Ferdig**, månedlig, fra 2021 |
 | Vind og temperatur | Open-Meteo (ERA5 og værmodeller) | Åpent, ikke-kommersiell bruk, krever kreditering | **Nå** |
 | Hendelser | Manuell YAML, senere forslag fra agentene | | **Nå** |
-| Tilsig og snø | NVE HydAPI | Gratis nøkkel | Venter på at August registrerer seg |
+| Tilsig og snø | NVE HydAPI | Gratis nøkkel | Nøkkelen er på plass |
 | Priser NO2, DE, NL, DK1, SE4 | Energy-Charts (data fra Bundesnetzagentur / SMARD.de) | Åpent, CC BY 4.0, krever kreditering | **Ferdig**, daglig, fra 2015 |
-| Priser NO1, NO3, NO4, NO5 | ENTSO-E (Energy-Charts har dem, men bare til privat bruk) | Gratis token | Venter på token |
+| Priser NO1, NO3, NO4, NO5 | ENTSO-E og Energy-Charts har dem | Kan **ikke** publiseres: spotpriser (12.1.D) står ikke på ENTSO-Es [liste over data til fri gjenbruk](https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961-Legal-Terms-and-Conditions) | Bare lokalt, til modellene |
 | Pris Storbritannia (NSL) | Ingen åpen kilde funnet ennå | | Uavklart |
-| Flyt per kabel mot kapasitet | ENTSO-E | Gratis token | Venter på token |
-| Produksjon per type og forbruk | ENTSO-E | Gratis token | Venter på token |
+| Flyt over grensene og mellom prisområdene | ENTSO-E (12.1.G) | Åpent, CC BY 4.0, gratis nøkkel | **Ferdig**, ukentlig, fra 2015 |
+| Produksjon per type og forbruk i andre land | ENTSO-E | Kan **ikke** publiseres (6.1.A og 16.1 står ikke på lista) | Bare lokalt |
 | Gasspris (TTF) | Ingen gratis daglig offisiell kilde funnet | Månedlig gratis via IMF/Verdensbanken (FRED). Daglig koster penger. | Uavklart |
 | CO₂-pris (EUA) | Ingen gratis daglig sekundærmarkedspris funnet | EEX auksjonspriser er offentlige | Uavklart |
 
@@ -111,8 +111,8 @@ eksempel til Politikk og vedtak, og virkningen på forbruket til Kraftbalansen.
    Norge), hendelseslogg med side og markører, priser for NO2 og naboland fra
    Energy-Charts.
 2. **Når August har HydAPI-nøkkel:** tilsig og snø på siden om fyllingsgrad.
-3. **Når ENTSO-E-token kommer:** priser for resten av Norge, flyt og produksjon; daglig
-   datasett for modellen;
+3. **Nå som ENTSO-E-nøkkelen er her:** flyten på siden; priser for resten av Norge bare
+   lokalt, i datasettet til modellen;
    modellen på ekte data; Pris og regimer-siden.
 4. **Etter det:** massebalanse og prognose; prognosekjede; hva-om-verktøy.
 5. **Uavklart:** gass- og CO₂-pris (krever en beslutning om kilde og eventuell kostnad).

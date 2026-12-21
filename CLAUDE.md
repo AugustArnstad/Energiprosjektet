@@ -45,7 +45,7 @@ agents/  (phase 4) reports  ─▶ reports/*.md    ┘
 **Stack:**
 - Python 3.12 + `uv` for dependencies.
 - `polars` (or `pandas`) + Parquet for data. No database until it is needed.
-- `entsoe-py` for ENTSO-E; plain `httpx` for NVE.
+- Plain `httpx` for ENTSO-E and NVE.
 - NumPyro + JAX (CPU) for models, ArviZ for diagnostics.
 - Quarto for the site, Plotly for interactive charts.
 - GitHub Actions for scheduled jobs, GitHub Pages for hosting.
@@ -81,8 +81,10 @@ tests/
 - API keys live in GitHub Secrets and a local `.env` that is **never** committed.
 - **Licences decide what may be published.** Energy-Charts prices are CC BY 4.0 only for
   the zones SMARD covers (NO2, DE, NL, DK1, SE4, ...); NO1, NO3–NO5 from Energy-Charts are
-  private use only and wait for ENTSO-E. Nord Pool data (e.g. via the Luminus MCP) is for
-  checking and exploring, never for the site. `ingest/energycharts.py` refuses non-open data.
+  private use only. ENTSO-E has them too, but its list of data for free re-use covers
+  physical flows, not day-ahead prices, load or generation, so those stay local. Nord Pool
+  data (e.g. via the Luminus MCP) is for checking and exploring, never for the site.
+  `ingest/energycharts.py` refuses non-open data.
 
 ## Library and editorial agents (August's design)
 

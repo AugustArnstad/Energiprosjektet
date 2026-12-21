@@ -1,0 +1,63 @@
+name: Ingest flows
+
+on:
+  schedule:
+    # Weekly, on Mondays. The site shows years and months, and ENTSO-E is slow, so there is
+    # no need to fetch every day. The job refetches the last ten days to catch corrections.
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write # commit new data
+  issues: write # open an issue on failure
+  actions: write # start the site build after new data
+
+# Never let two data jobs push at the same time.
+concurrency:
+  group: ingest-data
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Fetch, validate and save cross-border flows
+        env:
+          ENTSOE_API_KEY: ${{ secrets.ENTSOE_API_KEY }}
+        run: uv run python -m ingest.entsoe
+      - name: Commit new data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "No new data."
+            exit 0
+          fi
+          git commit -m "Update cross-border flows"
+          git pull --rebase
+          git push
+          # A push made by a workflow does not trigger other workflows, so start the
+          # site build explicitly to publish the new numbers.
+          gh workflow run pages.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Open or update an issue on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Flow ingest failed"
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Failed again: $RUN_URL"
+          else
+            gh issue create --title "$title" --body "The scheduled flow ingest failed: $RUN_URL"
+          fi
