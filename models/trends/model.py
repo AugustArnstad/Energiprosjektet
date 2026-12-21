@@ -2,7 +2,7 @@
 
 For one target (a zone's price level, or the coupling between two zones), week t:
 
-    y_t = mu_t + beta_t x_t + theta f_t + gamma' c_t + sum_e delta_e S_et + u_t
+    y_t = mu_t + beta_t x_t + theta f_t + zeta s_t + psi n_t + gamma' c_t + sum_e delta_e S_et + u_t
     mu_t   = mu_{t-1} + nu_t,                        nu_t  ~ N(0, tau_level^2)   trend
     beta_t = b_t + sum_e kappa_e S_et,  b_t = b_{t-1} + w_t,  w_t ~ N(0, tau_beta^2)
     u_t    = phi u_{t-1} + eps_t,                     eps_t ~ N(0, sigma^2)      short-run
@@ -10,6 +10,8 @@ For one target (a zone's price level, or the coupling between two zones), week t
 - x_t: continental price (centred asinh, Germany for now); beta_t is how strongly the target
   follows it. Left out for the continent itself and for coupling targets.
 - f_t: NO2 filling minus its moving normal, x 10. theta = effect of 10 pp more water.
+- s_t: snow, soil and ground water minus normal, in the same energy unit as f_t. Optional.
+- n_t: net export of the zone in GW, centred. Optional; left out, the model is v4 as before.
 - c_t: Fourier terms in the week of the year (k = 1, 2).
 - S_et: 0 before event e, 1 after. delta_e is a step in the level at the event, kappa_e a
   step in beta. Both get a heavy-tailed prior centred at 0 (Student-t, 3 df): the data must pull
@@ -47,6 +49,8 @@ class Priors:
     event_beta: float = 0.25
     gamma_sd: float = 0.5
     theta_sd: float = 0.5
+    psi_sd: float = 0.2  # per GW net export
+    zeta_sd: float = 0.5  # same as theta: the same unit, and no reason to expect less
 
 
 PRIORS = {
@@ -78,6 +82,10 @@ class Arrays:
     has_fill: bool = field(default=False)
     gas: jnp.ndarray | None = None
     has_gas: bool = field(default=False)
+    flow: jnp.ndarray | None = None
+    has_flow: bool = field(default=False)
+    snow: jnp.ndarray | None = None
+    has_snow: bool = field(default=False)
 
     @staticmethod
     def of(data: WeeklyData, use_events: bool = True) -> Arrays:
@@ -93,6 +101,10 @@ class Arrays:
             data.fill is not None,
             None if data.gas is None else jnp.asarray(data.gas),
             data.gas is not None,
+            None if data.flow is None else jnp.asarray(data.flow),
+            data.flow is not None,
+            None if data.snow is None else jnp.asarray(data.snow),
+            data.snow is not None,
         )
 
 
@@ -128,6 +140,8 @@ def sample_params(arr: Arrays, cfg: Config) -> dict:
         "tau_level": numpyro.sample("tau_level", dist.HalfNormal(p.tau_level)),
         "theta": numpyro.sample("theta", dist.Normal(0, p.theta_sd)) if arr.has_fill else 0.0,
         "eta": numpyro.sample("eta", dist.Normal(0, 1.0)) if arr.has_gas else 0.0,
+        "psi": numpyro.sample("psi", dist.Normal(0, p.psi_sd)) if arr.has_flow else 0.0,
+        "zeta": numpyro.sample("zeta", dist.Normal(0, p.zeta_sd)) if arr.has_snow else 0.0,
         "delta": _shrunk("delta", E, p.event),
     }
     if cfg.robust:
@@ -154,6 +168,10 @@ def system(params: dict, arr: Arrays, cfg: Config):
     z = arr.y - arr.C @ params["gamma"] - params["theta"] * arr.fill - arr.S @ params["delta"]
     if arr.has_gas:
         z = z - params["eta"] * arr.gas
+    if arr.has_flow:
+        z = z - params["psi"] * arr.flow
+    if arr.has_snow:
+        z = z - params["zeta"] * arr.snow
     T = arr.y.shape[0]
     var_u = sigma**2 * params["lam"] if "lam" in params else jnp.full(T, sigma**2)
     if arr.has_x:
@@ -199,7 +217,10 @@ def model(arr: Arrays, cfg: Config) -> None:
 # --- Posterior ------------------------------------------------------------------------
 
 
-PARAMS = ("gamma", "phi", "sigma", "tau_level", "theta", "eta", "delta", "tau_beta", "kappa", "lam")
+PARAMS = (
+    "gamma", "phi", "sigma", "tau_level", "theta", "eta", "psi", "zeta", "delta", "tau_beta",
+    "kappa", "lam",
+)  # fmt: skip
 
 
 def _params_of(samples: dict, arr: Arrays, cfg: Config) -> dict:
@@ -207,6 +228,8 @@ def _params_of(samples: dict, arr: Arrays, cfg: Config) -> dict:
     out = {k: jnp.asarray(samples[k]) for k in PARAMS if k in samples}
     out.setdefault("theta", jnp.zeros(n))
     out.setdefault("eta", jnp.zeros(n))
+    out.setdefault("psi", jnp.zeros(n))
+    out.setdefault("zeta", jnp.zeros(n))
     E = arr.S.shape[1]
     out.setdefault("delta", jnp.zeros((n, E)))
     if arr.has_x:
@@ -247,6 +270,10 @@ def components(samples: dict, arr: Arrays, cfg: Config, seed: int = 0, max_draws
         }
         if arr.has_gas:
             out["gas"] = p["eta"] * arr.gas
+        if arr.has_flow:
+            out["flow"] = p["psi"] * arr.flow
+        if arr.has_snow:
+            out["snow"] = p["zeta"] * arr.snow
         out["underlying"] = out["trend"] + (out["gas"] if arr.has_gas else 0.0)
         if arr.has_x:
             beta = path[:, 1] + arr.S @ p["kappa"]

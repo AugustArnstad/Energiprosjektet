@@ -1,5 +1,6 @@
 """Tests for the weekly trend model (models/trends): Kalman algebra, sampling, data and recovery."""
 
+import dataclasses
 import datetime as dt
 
 import jax
@@ -148,6 +149,70 @@ def test_components_sum_to_target():
     np.testing.assert_allclose(total, np.broadcast_to(data.y, total.shape), atol=1e-6)
     params = {k: v[0] for k, v in samples.items()} | {"theta": 0.0}
     assert np.isfinite(np.asarray(log_density(params, arr, cfg))).all()
+
+
+def _flat_samples(events: int = 2) -> dict:
+    return {
+        "gamma": np.zeros((3, 0)), "phi": np.full(3, 0.6), "sigma": np.full(3, 0.1),
+        "tau_level": np.full(3, 0.01), "tau_beta": np.full(3, 0.01),
+        "delta": np.full((3, events), 0.2), "kappa": np.full((3, events), 0.1),
+    }  # fmt: skip
+
+
+def test_flow_and_snow_are_optional_and_add_up():
+    """Left out, v4 is unchanged; with coefficient 0 the density is the same; components add up."""
+    data, _ = _synthetic(T=60)
+    cfg = Config(Config.for_target(tdata.WeeklyData(**{**data.__dict__, "target": "level"})).priors)
+    base = {k: v[0] for k, v in _flat_samples().items()} | {"theta": 0.0}
+    without = np.asarray(log_density(base, Arrays.of(data), cfg))
+
+    rng = np.random.default_rng(1)
+    more = dataclasses.replace(data, flow=rng.normal(size=60), snow=rng.normal(size=60))
+    arr = Arrays.of(more)
+    zero = np.asarray(log_density(base | {"psi": 0.0, "zeta": 0.0}, arr, cfg))
+    np.testing.assert_allclose(zero, without)
+    other = np.asarray(log_density(base | {"psi": 0.1, "zeta": -0.1}, arr, cfg))
+    assert not np.allclose(other, without)
+
+    samples = _flat_samples() | {"psi": np.full(3, 0.1), "zeta": np.full(3, -0.1)}
+    comp = components(samples, arr, cfg)
+    np.testing.assert_allclose(comp["snow"], np.broadcast_to(-0.1 * more.snow, (3, 60)))
+    names = ("trend", "continent", "filling", "season", "flow", "snow", "noise")
+    total = sum(np.asarray(comp[n]) for n in names)
+    np.testing.assert_allclose(total, np.broadcast_to(data.y, total.shape), atol=1e-6)
+
+
+def test_net_export_has_opposite_sign_on_the_two_sides():
+    hours = pl.datetime_range(
+        dt.datetime(2025, 1, 6), dt.datetime(2025, 1, 12, 22), "1h", time_zone="UTC", eager=True
+    )
+    flows = pl.concat(
+        [
+            pl.DataFrame({"time_utc": hours}).with_columns(border=pl.lit("NO1-NO2"), mw=500.0),
+            pl.DataFrame({"time_utc": hours}).with_columns(border=pl.lit("NO2-DE"), mw=1000.0),
+        ]
+    )
+    out = tdata.net_export(flows).row(0, named=True)
+    assert out["export_NO1"] == pytest.approx(0.5)
+    assert out["export_NO2"] == pytest.approx(0.5)  # 1.0 out to Germany, 0.5 in from NO1
+    assert "export_DE" not in out
+
+
+def test_lagged_flow_uses_only_earlier_weeks():
+    export = pl.Series([1.0, 2.0, 3.0, 4.0, 5.0, 100.0])
+    lagged = tdata._flow(export, "lagged")
+    # The last week (100) must not be visible anywhere: only differences matter after centring.
+    changed = tdata._flow(pl.Series([1.0, 2.0, 3.0, 4.0, 5.0, -100.0]), "lagged")
+    np.testing.assert_allclose(lagged, changed)
+    assert lagged[5] - lagged[4] == pytest.approx(np.mean([2, 3, 4, 5]) - np.mean([1, 2, 3, 4]))
+
+
+def test_placebo_dates_are_far_from_real_events():
+    from models.trends.check import PLACEBO_DATES
+
+    real = [e.date for e in tdata.load_events()]
+    for d in PLACEBO_DATES:
+        assert min(abs((d - e).days) for e in real) >= 140, d
 
 
 @pytest.mark.slow
