@@ -29,6 +29,12 @@ jobs:
         run: uv sync --locked
       - name: Fetch, validate and save day-ahead prices
         run: uv run python -m ingest.energycharts
+      # A separate, small service. If it fails, the other prices are still saved, and the
+      # last step below reports the failure.
+      - name: Fetch, validate and save prices for the five Norwegian zones
+        id: norway
+        continue-on-error: true
+        run: uv run python -m ingest.hvakosterstrommen
       - name: Commit new data
         run: |
           git config user.name "github-actions[bot]"
@@ -46,6 +52,11 @@ jobs:
           gh workflow run pages.yml --ref main
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Fail the job if the Norwegian prices failed
+        if: steps.norway.outcome == 'failure'
+        run: |
+          echo "ingest.hvakosterstrommen failed, see the step above. Other prices were saved."
+          exit 1
       - name: Open or update an issue on failure
         if: failure()
         env:

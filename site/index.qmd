@@ -112,8 +112,8 @@ Gass- og CO2-priser kommer inn i figuren når vi har en åpen kilde for dem.
 ## Utforsk dataene
 
 [Strømprisen der du bor](fylker.qmd): hva husholdningene betaler i hvert fylke siden 2008 ·
-[Fyllingsgrad](fyllingsgrad.qmd) per område · [Strømpris](pris.qmd) siste 30 dager og
-gjennom døgnet · [Kontinentet](kontinentet.qmd): vind, temperatur og pris ·
+[Fyllingsgrad](fyllingsgrad.qmd) per område · [Strømprisen](pris.qmd) i de fem
+prisområdene · [Kontinentet](kontinentet.qmd): vind, temperatur og pris ·
 [Hendelser](hendelser.qmd)
 
 ## Flere temaer
