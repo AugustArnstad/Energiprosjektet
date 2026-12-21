@@ -39,15 +39,16 @@ Filene i denne mappen legges inn slik (nye filer er merket ★, resten finnes fr
 ```
 Energiprosjektet/
 ├── .claude/
-│   ├── agents/
-│   │   ├── innsamler.md  kildeleser.md  kobler.md          (biblioteket)
-│   │   ├── redaktor.md  journalist-*.md                    (redaksjonen)
-│   │   ├── pi.md                                         ★
-│   │   ├── forsker-dynamikk.md                           ★
-│   │   ├── forsker-drivere.md                            ★
-│   │   ├── forsker-validering.md                         ★
-│   │   ├── pypsa-modellerer.md                           ★
-│   │   └── koblingsarkitekt.md                           ★
+│   ├── agents/                  én mappe per team
+│   │   ├── bibliotek/           innsamler.md  kildeleser.md  kobler.md
+│   │   ├── redaksjon/           redaktor.md  journalist-*.md
+│   │   └── forskning/                                    ★
+│   │       ├── pi.md
+│   │       ├── forsker-dynamikk.md
+│   │       ├── forsker-drivere.md
+│   │       ├── forsker-validering.md
+│   │       ├── pypsa-modellerer.md
+│   │       └── koblingsarkitekt.md
 │   └── commands/
 │       ├── redaksjonsmote.md  oppdater-bibliotek.md  bakgrunn.md
 │       ├── forskningsmote.md                             ★

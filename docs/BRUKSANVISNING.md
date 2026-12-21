@@ -21,7 +21,7 @@
 | Type | Hvor | Hvordan du bruker den |
 |---|---|---|
 | **Kommando** | `.claude/commands/` | Du skriver `/navn` i chatten |
-| **Agent** (subagent) | `.claude/agents/` | Hovedagenten delegerer, eller du ber om den ved navn |
+| **Agent** (subagent) | `.claude/agents/<team>/` | Hovedagenten delegerer, eller du ber om den ved navn |
 | **Prinsipper** | `docs/` | Agentene leser dem. Du endrer dem for å endre linjen. |
 | **MCP-server** | lokal konfigurasjon | Gir agenten nye verktøy (data, skjermbilder) |
 
@@ -92,7 +92,17 @@ Du kan alltid be om en agent ved navn i vanlig tekst:
 | `redaktor` | «Be redaktøren vurdere pris-siden mot prinsippene. Ingen journalister denne gangen.» |
 | `journalist-*` | «Be datajournalisten se kritisk på grafen ‘Pris og fyllingsgrad’.» |
 
-**Justere en agent:** «Kildeleseren tar med for lite fra tabellene. Oppdater instruksen i `.claude/agents/kildeleser.md` slik at …». Start deretter en ny samtale.
+**Hvor agentfilene ligger:** én mappe per team under `.claude/agents/`. Mappen er bare for orden: agenten kalles med navnet i filen (`name:`), så navnene må være unike.
+
+| Mappe | Agenter | Brukes av |
+|---|---|---|
+| `bibliotek/` | `innsamler`, `kildeleser`, `kobler` | `/oppdater-bibliotek`, `/bakgrunn` |
+| `redaksjon/` | fire `journalist-*`, `redaktor` | `/redaksjonsmote` |
+| `forskning/` | `pi`, tre `forsker-*`, `koblingsarkitekt`, `pypsa-modellerer` | `/forskningsmote`, `/eksperiment`, `/pypsa-utredning`, `/scenario` (se `BRUKSANVISNING-forskning.md`) |
+
+Bibliotek og redaksjon jobber på tvers av alle temaene på siden. Trenger ett flaggskip en agent som ingen andre har nytte av, legges den i `flaggskip/`. Kommandofilene ligger samlet i `.claude/commands/`, fordi en undermappe der endrer navnet på kommandoen.
+
+**Justere en agent:** «Kildeleseren tar med for lite fra tabellene. Oppdater instruksen i `.claude/agents/bibliotek/kildeleser.md` slik at …». Start deretter en ny samtale.
 
 **Endre linjen for alle:** rediger `docs/redaksjonelle-prinsipper.md` eller `docs/bibliotekprinsipper.md`. Det er den sterkeste spaken du har.
 
@@ -169,7 +179,7 @@ Utforsking med MCP er til å finne ut hva som er interessant. Det som skal på s
 ---
 
 ## 8. Når noe går galt
-- **Agenten eller kommandoen finnes ikke:** start en ny samtale, og sjekk `/agents`. Sjekk at filen ligger i `.claude/agents/` eller `.claude/commands/` (med punktum foran `claude`).
+- **Agenten eller kommandoen finnes ikke:** start en ny samtale, og sjekk `/agents`. Sjekk at filen ligger i en mappe under `.claude/agents/`, eller rett i `.claude/commands/` (med punktum foran `claude`).
 - **MCP-server er ikke tilkoblet:** `/mcp`. Sjekk at `node -v` virker, og prøv `claude mcp remove <navn>` og legg den til på nytt.
 - **Agenten gjør for mye på én gang:** avbryt med `Esc`, og bruk planmodus.
 - **Agenten finner på ting:** be den vise kilden (fil og linje, eller side i dokumentet). Gjelder det biblioteket, sjekk at reglene i `docs/bibliotekprinsipper.md` blir fulgt, og stram dem inn.
