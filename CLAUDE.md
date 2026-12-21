@@ -66,8 +66,8 @@ docs/              plans, design notes and the two principle documents (see belo
 library/           report library: sources.yaml, queue/, summaries/ (raw/ is gitignored)
 reports/kontekst/  background drafts from the kobler agent (status: utkast until approved)
 redaksjon/<date>/  editorial meetings: screenshots, pitches, beslutning.md
-.claude/agents/    subagents (library and editorial, see below)
-.claude/commands/  /oppdater-bibliotek, /bakgrunn, /redaksjonsmote
+.claude/agents/    subagents, one folder per team: bibliotek/, redaksjon/, forskning/
+.claude/commands/  slash commands; keep this folder flat (a subfolder changes the command name)
 tests/
 .github/workflows/
 ```
@@ -97,6 +97,8 @@ link data to sources (strength A/B/C). August owns both: never edit them without
   `redaksjon/<date>/beslutning.md`. Build a decision only after August approves it.
 - Text on the site that links data to sources follows the strength scale: no "skyldes",
   "førte til" or "på grunn av" unless the source says so.
+- Agents: reuse a team's agent before adding a new one. An agent that serves only one
+  flagship page goes in `.claude/agents/flaggskip/`. Names must be unique across folders.
 - Agent outputs are drafts; nothing from the library or kobler is published without
   August's approval in a PR.
 
