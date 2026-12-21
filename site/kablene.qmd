@@ -1,0 +1,127 @@
+---
+title: "Hva bruker vi kablene til?"
+description-meta: "Hvor strømmen flyter ut og inn av Norge, time for time siden 2015."
+toc: false
+execute:
+  echo: false
+---
+
+```{python}
+import _flows as f
+
+flows, prices = f.analysis.load()
+last = f.analysis.latest_year(flows)
+whole = f.analysis.latest_year(flows, share=0.995)  # the map needs a complete year
+n = f.number
+continent, denmark = f.analysis.CONTINENT, ["NO2-DK1"]
+trade = f.analysis.trade_prices(flows, prices)
+de = trade.filter(border="NO2-DE", year=last).row(0, named=True)
+uphill = int(100 * trade.filter(year=last)["uphill"].min())
+then, now = f.borders(flows, 2016), f.borders(flows, whole)
+sweden = {y: f.neighbours(flows, y)["Sverige"] for y in (2016, whole)}
+net = {y: sum(f.neighbours(flows, y).values()) for y in (2025, 2026)}
+```
+
+::: {.hero-lead}
+Mer og mer til å bytte strøm gjennom døgnet. Sommeren `{python} last` kom det strøm inn fra
+kontinentet midt på dagen, og om kvelden gikk den ut igjen. For ti år siden gikk den i snitt ut
+av Norge i alle døgnets timer.
+:::
+
+## Inn på dagen, ut på kvelden {#dognet}
+
+Strømmen i kablene til Danmark, Nederland og Tyskland, time for time i sommerhalvåret.
+
+```{python}
+#| column: page
+f.rhythm_chart(flows, [2016, 2022, 2025, 2026]).show(config=f.charts.PLOTLY_CONFIG)
+```
+
+- **Klokka 13 kom det i snitt `{python} n(-f.at_hour(flows, continent, 2026, 13))`&nbsp;MW inn i
+  2026.** Klokka 20 gikk det `{python} n(f.at_hour(flows, continent, 2026, 20))`&nbsp;MW ut.
+- **Nye kabler er ikke hele forklaringen.** Kabelen til Tyskland kom i desember 2020, men til Danmark
+  har vi ikke fått nye kabler i perioden. Der gikk det `{python} n(f.at_hour(flows, denmark, 2016, 13))`&nbsp;MW
+  ut klokka 13 i 2016, og `{python} n(-f.at_hour(flows, denmark, 2026, 13))`&nbsp;MW inn i 2026.
+- **NVE peker på solkraften.** De skriver at mye solkraft på kontinentet førte til at Norge
+  importerte strøm i flere timer i andre kvartal 2025
+  ([s. 13](https://publikasjoner.nve.no/rapport/2026/rapport2026_17.pdf#page=13)).
+- **2026 var et tørt år,** med lite snø og lite vann i magasinene
+  ([s. 2](https://www.nve.no/media/20495/kraftsituasjonen_2026q3.pdf#page=2)). Men mønsteret var der i 2025 også,
+  da Norge hadde et stort overskudd.
+
+## Inn når det er billig, ut når det er dyrt {#prisen}
+
+Strømmen går som regel dit prisen er høyest. Her er hva den kostet hos naboen i timene den gikk
+hver vei.
+
+```{python}
+#| column: page
+f.price_chart(trade, last).show(config=f.charts.PLOTLY_CONFIG)
+```
+
+- **Fra Tyskland kom strømmen inn til `{python} n(de["in_price"])`&nbsp;€/MWh** i snitt. Den gikk ut
+  til `{python} n(de["out_price"])`&nbsp;€/MWh.
+- **Minst `{python} uphill`&nbsp;prosent av strømmen gikk mot den høyeste prisen,** i hver av de tre
+  kablene.
+
+## Strømmen har snudd inne i Norge også {#kartet}
+
+Pilene viser hva som gikk ut minus inn over hele året, i TWh. Blått er ut av landet, oransje er inn, og
+grått er mellom områdene i Norge.
+
+```{python}
+#| column: page
+f.flow_map(flows, (2016, whole)).show(config=f.charts.PLOTLY_CONFIG)
+```
+
+- **Mellom Sør-Norge og Øst-Norge har strømmen snudd.** I 2016 gikk det
+  `{python} n(-then["NO1-NO2"], 1)`&nbsp;TWh fra sør til øst. I `{python} whole` gikk det
+  `{python} n(now["NO1-NO2"], 1)`&nbsp;TWh andre veien.
+- **Det samme har skjedd mot Sverige.** Vi sendte `{python} n(sweden[2016], 1)`&nbsp;TWh netto dit i
+  2016, og fikk `{python} n(-sweden[whole], 1)`&nbsp;TWh i `{python} whole`.
+- **Sør-Norge er blitt utgangen.** I `{python} whole` gikk det
+  `{python} n(sum(now[b] for b in ("NO2-DE", "NO2-NL", "NO2-DK1", "NO2-GB")))`&nbsp;TWh netto ut
+  i kablene derfra. Samtidig kom det strøm inn til området fra både Øst-Norge og Vest-Norge.
+
+## Hvor mye går ut hvert år? {#aarene}
+
+Over nullstreken går det mest strøm ut til landet, under kommer det mest inn. Tall for 2026 går til
+og med `{python} f.last_day(flows)`.
+
+```{python}
+#| column: page
+f.neighbour_chart(flows).show(config=f.charts.PLOTLY_CONFIG)
+```
+
+- **Fra høyest i figuren til nest lavest på ett år.** Netto gikk det `{python} n(net[2025])`&nbsp;TWh
+  ut i 2025, mot `{python} n(net[2026])`&nbsp;TWh hittil i 2026. Bare 2019 var lavere.
+- **NVE knytter nedgangen til lite vann.** I tredje kvartal var det mindre vannkraft og en svakere
+  ressurssituasjon, og flere av kablene var på vedlikehold
+  ([s. 3](https://www.nve.no/media/20495/kraftsituasjonen_2026q3.pdf#page=3)).
+- **Mest går til Storbritannia,** hvert år siden 2023. Kabelen dit åpnet høsten 2021.
+
+::: {.callout-note collapse="true"}
+## Slik har vi regnet
+
+- **Fysisk flyt, ikke handel.** Tallene viser hvor strømmen faktisk gikk. Strøm kan gå gjennom Norge på
+  vei fra ett land til et annet, og da teller den både inn og ut.
+- **Netto per time.** Vi trekker det som går inn fra det som går ut, time for time. Klokkeslett er
+  norsk tid, og sommerhalvåret er april til september.
+- **Prisene** er spotpriser hos naboen, vektet med hvor mye strøm som gikk. For «mot den høyeste
+  prisen» sammenligner vi med prisen i Sør-Norge, og bare i timer der prisene skiller mer enn
+  1&nbsp;€/MWh. Storbritannia mangler fordi vi ikke har en åpen kilde for britiske priser.
+- **Kontroll:** Netto over alle grenser ligger mindre enn 1&nbsp;TWh under SSBs tall hvert år fra 2015
+  til 2025.
+- **Mangler i dataene:** I 2016 mangler 13&nbsp;prosent av timene mellom Midt-Norge og Vest-Norge. Vi
+  har tatt ut 14 enkelttimer med umulig høye verdier, av 1,45 millioner.
+- **Finland** er med i nettotallet, men er for lite til å synes i figurene. Utvekslingen er under
+  0,5&nbsp;TWh i året.
+:::
+
+## Kilder
+
+- **Flyt:** [ENTSO-E Transparency Platform](https://transparency.entsoe.eu/), fysisk flyt (CC BY 4.0).
+- **Priser:** Bundesnetzagentur | [SMARD.de](https://www.smard.de/) via
+  [Energy-Charts](https://www.energy-charts.info/) (CC BY 4.0).
+- **NVE:** [Status og utvikling i kraftsystemet 2025–2030](https://publikasjoner.nve.no/rapport/2026/rapport2026_17.pdf),
+  mai 2026, og [Kraftsituasjonen, tredje kvartal 2026](https://www.nve.no/media/20495/kraftsituasjonen_2026q3.pdf).

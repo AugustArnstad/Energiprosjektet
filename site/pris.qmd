@@ -99,8 +99,8 @@ en forklaring: begge kan påvirkes av det samme, for eksempel været.
 
 ::: {.callout-note}
 ## Regimemodellen kommer
-Modellen for normale og stressede prisregimer trenger også import og eksport, som kommer
-fra ENTSO-E. Da kommer sannsynligheten for et stresset regime over tid, og hvor mye
+Modellen for normale og stressede prisregimer skal også få med import og eksport. Da kommer
+sannsynligheten for et stresset regime over tid, og hvor mye
 fyllingsgraden bidrar i modellen. Se [modellbeskrivelsen på
 GitHub](https://github.com/AugustArnstad/Energiprosjektet/tree/main/models/price_regimes).
 :::
@@ -112,7 +112,9 @@ GitHub](https://github.com/AugustArnstad/Energiprosjektet/tree/main/models/price
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Prisene oppdateres daglig
   etter at morgendagens priser er klare.
 - **Hvorfor bare NO2?** Energy-Charts har også priser for NO1, NO3, NO4 og NO5, men de er
-  bare til privat bruk og kan ikke publiseres. De kommer fra ENTSO-E.
+  bare til privat bruk. ENTSO-E har dem også, men spotpriser står ikke på
+  [lista over data](https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961-Legal-Terms-and-Conditions)
+  de lar andre publisere fritt.
 - **Storbritannia** (North Sea Link fra NO2) er ikke med, fordi vi ikke har en åpen kilde
   for britiske day-ahead-priser ennå.
 - **Tyskland** var ett prisområde sammen med Østerrike til 30. september 2018. Før det

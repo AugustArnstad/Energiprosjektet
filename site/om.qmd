@@ -22,8 +22,8 @@ og ikke enkelttall.
 
 ## Datakilder
 
-- [ENTSO-E Transparency Platform](https://transparency.entsoe.eu/): spotpriser, flyt
-  mellom land, forbruk og produksjon
+- [ENTSO-E Transparency Platform](https://transparency.entsoe.eu/) (CC BY 4.0): hvor strømmen
+  flyter over grensene og mellom prisområdene
 - [Energy-Charts](https://www.energy-charts.info/) (Fraunhofer ISE), med data fra
   Bundesnetzagentur | [SMARD.de](https://www.smard.de/) (CC BY 4.0): day-ahead-priser
   for NO2 og nabolandene

@@ -57,7 +57,7 @@ Prisene for Tyskland, Nederland, DK1 og SE4 ligger også på [prissiden](pris.qm
 
 ::: {.callout-note}
 ## Kommer
-Faktisk vindproduksjon (fra ENTSO-E), og gass- og CO₂-pris.
+Faktisk vindproduksjon, og gass- og CO₂-pris, når vi har åpne kilder for dem.
 :::
 
 ## Om tallene

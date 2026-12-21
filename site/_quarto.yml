@@ -36,6 +36,8 @@ website:
             text: Hvem bruker strømmen?
           - href: nettet.qmd
             text: Er nettet flaskehalsen?
+          - href: kablene.qmd
+            text: Hva bruker vi kablene til?
       - href: verden.qmd
         text: Verden
       - href: politikk.qmd
@@ -48,7 +50,7 @@ website:
         aria-label: Kildekode på GitHub
   page-footer:
     left: "Åpen kildekode. Bygget med [Quarto](https://quarto.org/)."
-    center: "Data: [NVE](https://www.nve.no/), [SSB](https://www.ssb.no/) og [Elhub](https://elhub.no/) (CC BY 4.0). Priser fra Bundesnetzagentur | [SMARD.de](https://www.smard.de/) via [Energy-Charts](https://www.energy-charts.info/) (CC BY 4.0)."
+    center: "Data: [NVE](https://www.nve.no/), [SSB](https://www.ssb.no/), [Elhub](https://elhub.no/) og [ENTSO-E](https://transparency.entsoe.eu/) (CC BY 4.0). Priser fra Bundesnetzagentur | [SMARD.de](https://www.smard.de/) via [Energy-Charts](https://www.energy-charts.info/) (CC BY 4.0)."
     right: "Værdata fra [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0)."
 
 format:
