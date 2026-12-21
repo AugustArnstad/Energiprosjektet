@@ -70,15 +70,18 @@ def _against_mean(pct: int) -> str:
     return f"{abs(pct - 100)}&nbsp;% {'over' if pct > 100 else 'under'} snittet"
 
 
-def card(profile: pl.DataFrame) -> str:
+def card_facts(profile: pl.DataFrame) -> tuple[str, str]:
+    """Number and text for the front page card: midday against the average of the day."""
     periods = by_period(profile)
     spread = (periods.filter(pl.col("period") == FIRST)["pct"] - 100).abs().max()
-    return (
-        f"I {FIRST} var strømprisen i NO2 ganske jevn gjennom døgnet: Ingen time lå i snitt mer "
-        f"enn rundt {round(spread)}&nbsp;% fra døgnsnittet. I {LAST} har timen fra "
-        f"kl. {MIDDAY} i snitt vært **{_against_mean(_at(periods, LAST, MIDDAY))}** og timen fra "
-        f"kl. {EVENING} **{_against_mean(_at(periods, LAST, EVENING))}**."
+    midday = _at(periods, LAST, MIDDAY)
+    number = f"{'+' if midday > 100 else '−'}{abs(midday - 100)}&nbsp;%"
+    text = (
+        f"Prisen klokka {MIDDAY} mot snittet for døgnet i {LAST}. Klokka {EVENING} er den "
+        f"{_against_mean(_at(periods, LAST, EVENING))}. I {FIRST} lå ingen time mer "
+        f"enn {round(spread)}&nbsp;% unna."
     )
+    return number, text
 
 
 def _mean(monthly: pl.DataFrame, column: str, name: str) -> float:

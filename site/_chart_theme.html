@@ -1,0 +1,59 @@
+<script>
+/* Charts follow the light/dark switch. Python draws every chart for a light page; on a dark page
+   the neutral greys, white gaps and dark accents are swapped for the values below. Hues that
+   work on both backgrounds are left alone. */
+(function () {
+  const SURFACE = { light: "#ffffff", dark: "#222029" };
+  const TO_DARK = {
+    white: SURFACE.dark, "rgb(36,36,36)": "#cfcbd8", "#222222": "#e9e7ee", "#3a3a3a": "#e0dde8",
+    "#555555": "#b5b1c0", "#666666": "#b5b1c0", "#777777": "#a5a1b0", "#cfcfcf": "#4a4754",
+    // accents that are too dark on a dark page
+    "#593196": "#a991d4", "#7a4fb5": "#a37fd8",
+    // light-to-dark blue scales run the other way on a dark page
+    "#a9cdf5": "#2f4d78", "#5c9fea": "#3f78c4", "#1f68bf": "#6aa8f0", "#0a2f63": "#c3dcfa",
+    "#84b9f3": "#3b5f8f", "#0f4a96": "#b5d3f8",
+  };
+  const isDark = () => document.body.classList.contains("quarto-dark");
+
+  function recolour(value) {
+    if (typeof value === "string") return TO_DARK[value] || value;
+    if (Array.isArray(value)) return value.map(recolour);
+    if (value && Object.getPrototypeOf(value) === Object.prototype) {
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, recolour(v)]));
+    }
+    return value;
+  }
+
+  function themed(data, layout) {
+    const mode = isDark() ? "dark" : "light";
+    const clear = "rgba(0,0,0,0)";
+    const [d, l] = structuredClone([data, layout || {}]).map(mode === "dark" ? recolour : (x) => x);
+    l.paper_bgcolor = l.plot_bgcolor = clear;
+    l.font = { ...l.font, color: mode === "dark" ? "#e9e7ee" : "#343a40" };
+    // With a clear background these would be see-through.
+    l.hoverlabel = { bgcolor: SURFACE[mode], bordercolor: "rgba(128,128,128,0.5)", ...l.hoverlabel };
+    l.modebar = { bgcolor: clear, color: "rgba(128,128,128,0.6)", activecolor: "#8a8a8a" };
+    for (const menu of l.updatemenus || []) {
+      menu.bgcolor = SURFACE[mode];
+      menu.bordercolor = "rgba(128,128,128,0.5)";
+    }
+    return [d, l];
+  }
+
+  const draw = Plotly.newPlot;
+  const drawn = [];
+  Plotly.newPlot = function (el, data, layout, config) {
+    drawn.push({ el, data, layout });
+    return draw(el, ...themed(data, layout), config);
+  };
+  document.addEventListener("DOMContentLoaded", () => {
+    let dark = isDark();
+    const redraw = () => {
+      dark = isDark();
+      for (const { el, data, layout } of drawn) Plotly.react(el, ...themed(data, layout));
+    };
+    new MutationObserver(() => { if (isDark() !== dark) redraw(); })
+      .observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  });
+})();
+</script>
