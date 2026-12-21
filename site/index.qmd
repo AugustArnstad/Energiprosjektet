@@ -118,7 +118,7 @@ gjennom døgnet · [Kontinentet](kontinentet.qmd): vind, temperatur og pris ·
 ## Flere temaer
 
 [Kraftbalansen](kraftbalansen.qmd): Har Norge fortsatt strøm til overs? ·
-[Hvem bruker strømmen?](forbruk.qmd)
+[Hvem bruker strømmen?](forbruk.qmd) · [Er nettet flaskehalsen?](nettet.qmd)
 
 Under arbeid: [Kjernekraft eller havvind](kjernekraft-havvind.qmd) · [Verden](verden.qmd) ·
 [Politikk og vedtak](politikk.qmd)

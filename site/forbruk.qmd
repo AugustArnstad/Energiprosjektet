@@ -155,5 +155,5 @@ print(c.size_table(gaps))
   kommunikasjon», som vi kaller IT og datasentre, er noe bredere.
 - **Temperatur:** [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 
-Neste steg er å se på nettet: [Kraftbalansen](kraftbalansen.qmd) viser strøm for hele året, men ikke
-om den kommer fram dit den skal brukes.
+Les videre: [Har Norge fortsatt strøm til overs?](kraftbalansen.qmd) ·
+[Er nettet flaskehalsen?](nettet.qmd)
