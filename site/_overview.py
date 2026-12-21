@@ -27,10 +27,8 @@ sys.path.insert(0, str(ROOT))  # Quarto runs pages from site/
 
 RESULTS = ROOT / "results"
 REGIME_PATH = RESULTS / "price_regimes" / "v2_k3_real" / "regime_probs.parquet"
-FLOW_BASED = dt.date(2024, 10, 30)
 EARLY = (2015, 2019)  # "before": the years before NordLink, NSL and the energy crisis
 
-PARTNERS = ("DE", "DK1", "NL", "SE4")
 # Ordered by volatility in the model (sigma_0 < sigma_1 < sigma_2): light to dark grey,
 # so the model reads as a different kind of layer from the coloured data.
 REGIMES = {
@@ -119,28 +117,6 @@ def card_price(d: dict) -> str:
     )
 
 
-def _share(weeks: pl.DataFrame, partner: str, first: dt.date, last: dt.date) -> float:
-    rows = weeks.filter(pl.col("week").is_between(first, last))
-    tol = "0_5"
-    return rows[f"same_{partner}_{tol}"].sum() / rows[f"minutes_{partner}"].sum()
-
-
-def card_coupling(d: dict) -> str:
-    weeks = d["weeks"]
-    early = _share(weeks, "DK1", dt.date(EARLY[0], 1, 1), dt.date(EARLY[1], 12, 31))
-    early_se = _share(weeks, "SE4", dt.date(EARLY[0], 1, 1), dt.date(EARLY[1], 12, 31))
-    mid = _share(weeks, "DK1", dt.date(2021, 1, 1), FLOW_BASED - dt.timedelta(days=1))
-    now = _share(weeks, "DK1", FLOW_BASED, dt.date.today())
-    mid_se = _share(weeks, "SE4", dt.date(2021, 1, 1), FLOW_BASED - dt.timedelta(days=1))
-    now_se = _share(weeks, "SE4", FLOW_BASED, dt.date.today())
-    return (
-        f"I {EARLY[0]}–{EARLY[1]} hadde NO2 samme pris som Vest-Danmark {_pct(early)} av tiden "
-        f"og som Sør-Sverige {_pct(early_se)}. Fra 2021 til flytbasert kapasitetsberegning ble "
-        f"innført 30. oktober 2024, var andelene {_pct(mid)} og {_pct(mid_se)}. Etterpå er de "
-        f"**{_pct(now)} og {_pct(now_se)}**."
-    )
-
-
 def card_filling(d: dict) -> str:
     f = d["filling"].sort("week_end")
     last = f.row(-1, named=True)
@@ -177,17 +153,15 @@ def card_model(d: dict) -> str:
 
 # Panel layout from the top, as fractions of the figure height: (bottom, top) of each y-axis.
 PANELS = {
-    "price": (0.70, 1.00),
-    "ratio": (0.50, 0.65),
-    "same": (0.27, 0.45),
-    "filling": (0.11, 0.22),
-    "regime": (0.00, 0.06),
+    "price": (0.62, 1.00),
+    "ratio": (0.35, 0.55),
+    "filling": (0.14, 0.28),
+    "regime": (0.00, 0.07),
 }
-AXES = {"price": "y", "ratio": "y2", "same": "y3", "filling": "y4", "regime": "y5"}
+AXES = {"price": "y", "ratio": "y2", "filling": "y3", "regime": "y4"}
 TITLES = {
     "price": "Ukesnitt, EUR/MWh",
     "ratio": "NO2 i prosent av tysk pris, rullerende 52 uker, med 90 % usikkerhetsbånd",
-    "same": "Andel av tiden med samme pris som NO2, rullerende 13 uker",
     "filling": "Fyllingsgrad i NO2, prosentpoeng fra glidende normal",
     "regime": "Modell: regime i NO2-prisen (andel av uken)",
 }
@@ -200,7 +174,6 @@ def _layout_name(axis: str) -> str:
 def main_chart(d: dict) -> go.Figure:
     weeks, filling, regimes = d["weeks"], d["filling"], d["regimes"]
     meta = d["meta"]
-    tol = "0_5"
     fig = go.Figure()
 
     # a) prices
@@ -240,25 +213,10 @@ def main_chart(d: dict) -> go.Figure:
     ref_ratio = 100 * ref["ref_price_NO2"] / ref["ref_price_DE"]
     r0, r1 = meta["reference_years"]
 
-    # c) same price
-    for partner in PARTNERS:
-        fig.add_trace(
-            go.Scatter(
-                x=weeks["week"], y=100 * weeks[f"share_{partner}_{tol}"], yaxis="y3",
-                name=p.label(partner), legend="legend2",
-                line={"color": p.colour(partner), "width": 1.6},
-                customdata=weeks[f"gap_{partner}"],
-                hovertemplate=(
-                    f"Lik pris som {partner}: %{{y:.0f}} % "
-                    "(typisk forskjell %{customdata:.1f} EUR/MWh)<extra></extra>"
-                ),
-            )
-        )  # fmt: skip
-
-    # d) filling deviation
+    # c) filling deviation
     fig.add_trace(
         go.Scatter(
-            x=filling["week_end"], y=100 * filling["deviation"], yaxis="y4", showlegend=False,
+            x=filling["week_end"], y=100 * filling["deviation"], yaxis="y3", showlegend=False,
             line={"color": blue, "width": 1.4}, fill="tozeroy",
             fillcolor="rgba(37, 125, 224, 0.15)",
             customdata=100 * filling["filling_ratio"],
@@ -268,14 +226,14 @@ def main_chart(d: dict) -> go.Figure:
         )
     )  # fmt: skip
 
-    # e) model regimes
+    # d) model regimes
     for k, (label, colour) in REGIMES.items():
         in_text = label[0].lower() + label[1:]
         fig.add_trace(
             go.Scatter(
-                x=regimes["week"], y=100 * regimes[f"regime_{k}"], yaxis="y5", name=label,
+                x=regimes["week"], y=100 * regimes[f"regime_{k}"], yaxis="y4", name=label,
                 stackgroup="regime", line={"width": 0, "color": colour}, fillcolor=colour,
-                legend="legend3",
+                legend="legend2",
                 hovertemplate=f"Modell, {in_text}: %{{y:.0f}} %<extra></extra>",
             )
         )  # fmt: skip
@@ -284,7 +242,7 @@ def main_chart(d: dict) -> go.Figure:
     first, last = weeks["week"].min(), weeks["week"].max()
     layout = {
         "xaxis": {
-            "type": "date", "range": [first, last], "showgrid": False, "anchor": "y5",
+            "type": "date", "range": [first, last], "showgrid": False, "anchor": "y4",
             "tickformat": "%Y", "dtick": "M12", "ticks": "outside",
             "hoverformat": "Uka som starter %d.%m.%Y",
             "rangeselector": {
@@ -300,7 +258,6 @@ def main_chart(d: dict) -> go.Figure:
     axis_extra = {
         "price": {"rangemode": "tozero"},
         "ratio": {"ticksuffix": " %", "rangemode": "tozero"},
-        "same": {"ticksuffix": " %", "range": [0, 100]},
         "filling": {"ticksuffix": " pp", "zeroline": True, "zerolinecolor": "#999999"},
         "regime": {"range": [0, 100], "showticklabels": False, "showgrid": False},
     }
@@ -319,11 +276,10 @@ def main_chart(d: dict) -> go.Figure:
     fig.update_layout(
         **layout,
         legend={**legend_common, "y": PANELS["price"][1]},
-        legend2={**legend_common, "y": PANELS["same"][1]},
-        legend3={**legend_common, "y": PANELS["regime"][1]},
+        legend2={**legend_common, "y": PANELS["regime"][1]},
         template="simple_white",
         separators=", ",
-        height=1100,
+        height=900,
         margin={"l": 60, "r": 20, "t": 120, "b": 40},
         font={"family": "system-ui, -apple-system, Segoe UI, sans-serif", "size": 13},
         hovermode="x unified",

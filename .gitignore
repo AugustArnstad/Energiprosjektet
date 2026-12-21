@@ -36,6 +36,7 @@ redaksjon/*/skjermbilder/
 # Descriptive analyses: rebuilt by `uv run python -m analysis` (Pages workflow runs it)
 results/coupling/
 results/filling_normal/
+results/daily_profile/
 
 # World Bank Pink Sheet: licence not confirmed yet, keep local (see ingest/worldbank.py)
 data/raw/worldbank/
