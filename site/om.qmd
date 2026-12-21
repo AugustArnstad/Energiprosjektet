@@ -28,7 +28,9 @@ og ikke enkelttall.
   Bundesnetzagentur | [SMARD.de](https://www.smard.de/) (CC BY 4.0): day-ahead-priser
   for NO2 og nabolandene
 - [NVE](https://www.nve.no/): fyllingsgrad i vannmagasinene
-- [SSB](https://www.ssb.no/elektrisitet): produksjon, forbruk, import og eksport per år (CC BY 4.0)
+- [SSB](https://www.ssb.no/elektrisitet): produksjon, forbruk, import og eksport per år, og
+  forbruk per gruppe (CC BY 4.0)
+- [Elhub](https://elhub.no/data/apnedata/): forbruk i datasentre, og Norgespris (CC BY 4.0)
 - [Open-Meteo](https://open-meteo.com/) (CC BY 4.0): vind og temperatur, basert på ERA5 fra
   Copernicus/ECMWF
 - Statnett, regjeringen og Stortinget: vedtak og hendelser
