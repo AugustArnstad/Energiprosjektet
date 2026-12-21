@@ -117,8 +117,9 @@ gjennom døgnet · [Kontinentet](kontinentet.qmd): vind, temperatur og pris ·
 
 ## Flere temaer
 
-Disse sidene er under arbeid: [Kjernekraft eller havvind](kjernekraft-havvind.qmd) ·
-[Kraftbalansen](kraftbalansen.qmd) · [Verden](verden.qmd) ·
+[Kraftbalansen](kraftbalansen.qmd): Har Norge fortsatt strøm til overs?
+
+Under arbeid: [Kjernekraft eller havvind](kjernekraft-havvind.qmd) · [Verden](verden.qmd) ·
 [Politikk og vedtak](politikk.qmd)
 
 ::: {.small .text-muted}
