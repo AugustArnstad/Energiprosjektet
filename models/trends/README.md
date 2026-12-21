@@ -9,23 +9,23 @@ Two kinds of target, one model:
 
 | target | y_t | continental driver | water |
 |---|---|---|---|
-| `level <zone>` | asinh(weekly mean price) | DE price (not for DE itself) | NO2 filling (NO2 only) |
+| `level <zone>` | asinh(weekly mean price) | DE price (not for DE itself) | filling and snow in the zone (Norwegian zones only) |
 | `coupling NO2-<n>` | empirical logit of the share of the week with the same price | – | NO2 filling |
 
 Zones: NO2, DE, NL, DK1, SE4 (openly licensed prices, results in `results/trends/`). NO1 and
 NO3–NO5 use their own filling and prices that may not be published: fetch them with
 `uv run python -m ingest.local_prices`; results go to `results/local/trends/` (git-ignored).
 
-Optional terms, off by default and awaiting August's decision
-([proposal](../../docs/modell-v4-flyt-og-sno.md), `extensions.py`): snow and soil water
-(`snow=True`, needs `data/processed/nve_hydrology.parquet`) and net export (`flow="same"` or
-`"lagged"`).
+**Snow** (snow, soil and ground water, `snow=True`) is part of the model for the Norwegian price
+levels, approved by August 2026-12-21 ([background](../../docs/modell-v4-flyt-og-sno.md)). It is
+not tested for the coupling targets, which are unchanged. **Net export** (`flow="same"` or
+`"lagged"`) stays out: price and flow are set in the same auction. `extensions.py` compares both.
 
 ## Model
 
 $$
 \begin{aligned}
-y_t &= \mu_t + \beta_t x_t + \theta f_t + \gamma^\top c_t + \textstyle\sum_e \delta_e S_{et} + u_t \\
+y_t &= \mu_t + \beta_t x_t + \theta f_t + \zeta s_t + \gamma^\top c_t + \textstyle\sum_e \delta_e S_{et} + u_t \\
 \mu_t &= \mu_{t-1} + \nu_t, \quad \nu_t \sim \mathcal N(0, \tau_\mu^2) && \text{trend} \\
 \beta_t &= b_t + \textstyle\sum_e \kappa_e S_{et}, \quad b_t = b_{t-1} + w_t,\ w_t \sim \mathcal N(0, \tau_\beta^2) && \text{coupling to the continent} \\
 u_t &= \phi u_{t-1} + \varepsilon_t, \quad \varepsilon_t \sim \mathcal N(0, \sigma^2 \lambda_t),\ \lambda_t \sim \text{InvGamma}(2, 2) && \text{short run, Student-}t_4
@@ -33,9 +33,11 @@ u_t &= \phi u_{t-1} + \varepsilon_t, \quad \varepsilon_t \sim \mathcal N(0, \sig
 $$
 
 $S_{et}$ = 1 from the week of event $e$ (events need ≥ 26 weeks after them). $x_t$ = centred
-asinh(DE price); $f_t$ = NO2 filling minus its moving normal × 10; $c_t$ = Fourier ($k=1,2$).
+asinh(DE price); $f_t$ = filling minus its moving normal × 10; $s_t$ = snow, soil and ground water
+minus NVE's normal, in the same energy unit as $f_t$; $c_t$ = Fourier ($k=1,2$).
 
 **Priors** (`model.PRIORS`): $\gamma \sim \mathcal N(0, 0.5^2)$, $\theta \sim \mathcal N(0, 0.5^2)$,
+$\zeta \sim \mathcal N(0, 0.5^2)$,
 $\phi \sim U(-1,1)$, $\sigma \sim HN(0.5)$ (coupling $HN(1)$), $\tau_\mu \sim HN(0.03)$ per week
 (coupling $HN(0.1)$), $\tau_\beta \sim HN(0.02)$, $\mu_0 \sim \mathcal N(\bar y_{1:13}, 1)$ (coupling
 $1.5^2$), $b_0 \sim \mathcal N(0.5, 0.5^2)$. Event steps: $\delta_e, \kappa_e \sim t_3(0, 0.25)$
@@ -45,7 +47,7 @@ $1.5^2$), $b_0 \sim \mathcal N(0.5, 0.5^2)$. Event steps: $\delta_e, \kappa_e \s
 Joseph form, float64) sums out $(\mu, b, u)$; NUTS samples the fixed parameters and the
 $\lambda_t$. Joint state paths per draw by forward filtering, backward sampling, so every
 component and every difference between periods has a proper posterior.
-`model.components` gives trend, continent ($\beta_t x_t$), filling, season and noise; they
+`model.components` gives trend, continent ($\beta_t x_t$), filling, snow, season and noise; they
 add up to $y_t$ exactly in every draw. "Underlying" = trend + continent.
 
 ## Tuning (what was tried, and why the current choices)
@@ -63,6 +65,9 @@ events after the training period left out). `uv run python -m models.trends.chec
 | **asinh(p), Student-t noise (chosen)** | **−622.3** |
 | Student-t, fixed β / no events | −620.3 / −622.3 |
 | random walk | −687.6 |
+
+The table is from before snow. With snow, on the same weeks: chosen model **−617.1** (gain 5.6 ± 2.1),
+Gaussian noise −626.2, fixed β −615.7, no events −616.8 (`checks_level_NO2.json`).
 
 - **Event prior**: a horseshoe (λ ~ HalfCauchy) gave 17–25 divergences on synthetic data;
   Student-t(3) on the effect directly gives 0 and the same shrinkage. Scale 0.1 vs 0.25
@@ -83,10 +88,11 @@ events after the training period left out). `uv run python -m models.trends.chec
   coverage 0.80 / 0.95 / 0.90 for a step that coincides with a β step, a zero step, and a
   separate step; posterior median ≈ 0.9 × truth (mild shrinkage); 0 divergences.
 - **Placebo events** on real data (10 fake dates ≥ 20 weeks from real events, one at a time):
-  for `level NO2`, 2 of 20 intervals exclude zero (level step at 2025-04, β step at 2016-02),
-  as expected for 90 % intervals. `coupling NO2-DK1` 1 of 8 with the old dates, see below.
-- Residuals (standardised innovations, Student-t model): lag-1 autocorrelation 0.005,
-  excess kurtosis −0.2, 3 % beyond ±2.
+  for `level NO2` with snow, 3 of 20 intervals exclude zero (level step at 2025-04, β steps at
+  2016-02 and 2016-06). Without snow it was 2 of 20, and 2 are expected for 90 % intervals. The two
+  dates in 2016 are four months apart and probably pick up the same change in β. `coupling NO2-DK1` 1 of 8 with the old dates, see below.
+- Residuals (standardised innovations, Student-t model with snow): lag-1 autocorrelation −0.01,
+  excess kurtosis −0.1, 3 % beyond ±2.
 - All 9 real fits: 0 divergences, R-hat ≤ 1.004, bulk ESS ≥ 1 400, 11–19 s each.
 
 ## Results (2015 – 2026-12, figures in `results/trends/figures/`)
@@ -113,8 +119,11 @@ must be rerun before any coupling step is published (experiment E2026-12-21-1, p
 
 **Price level.** NO2's underlying level was below the continent's until 2020 and has
 followed it more closely since, still lower. The NO2 trend is stiff ($\tau_\mu$ ≈ 0.007) and
-the long-run rise shows up as steps at NordLink (+0.32 [0.13, 0.50], ≈ +38 %) and, weaker, at
-NSL. Water: 10 pp more water than normal ≈ 18 % lower NO2 price ($\theta$ = −0.20 ± 0.02).
+the long-run rise shows up as steps at NordLink (+0.31 [0.11, 0.48], ≈ +36 %) and, weaker, at
+NSL. Water: 10 pp more water than normal ≈ 19 % lower NO2 price ($\theta$ = −0.21 ± 0.02). Snow: the
+same energy in snow and soil water ≈ 12 % lower ($\zeta$ = −0.12 ± 0.02), about 60 % as much. $\theta$
+and the event steps hardly change when snow is added, so the two measure different things
+(correlation 0.03).
 
 **How to read the event steps (important).** A step measures how much the level changed
 around that date, *not* the effect of the event. The built-in control shows this: Germany
@@ -144,7 +153,7 @@ text must say "samtidig med", never "på grunn av".
 fixed coefficient $\eta \sim \mathcal N(0, 1)$: the elasticity of the target to the gas price.
 Fetch with `uv run python -m ingest.worldbank`. The licence of the Pink Sheet is not stated
 (see `ingest/worldbank.py`), so the raw data is gitignored and no result using it is
-committed. Local comparison (2026-12-20, all 0 divergences):
+committed. Local comparison (2026-12-20, before snow, all 0 divergences):
 
 | target | η | event steps that changed | test log score without → with gas |
 |---|---|---|---|

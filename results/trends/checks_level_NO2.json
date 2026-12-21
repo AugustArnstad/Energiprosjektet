@@ -4,43 +4,44 @@
   "build": {
     "kind": "level",
     "zone": "NO2",
+    "snow": true,
     "price_scale": 1.0
   },
   "variants": {
     "asinh(p)": {
-      "test_log_score": -630.9,
+      "test_log_score": -626.2,
       "random_walk": -687.6,
       "divergences": 0,
-      "max_r_hat": 1.0079
+      "max_r_hat": 1.0065
     },
     "asinh(p), robust": {
-      "test_log_score": -622.7,
+      "test_log_score": -617.1,
       "random_walk": -687.6,
       "divergences": 0,
-      "max_r_hat": 1.005
+      "max_r_hat": 1.0062
     },
     "asinh(p), robust, no events": {
-      "test_log_score": -622.4,
+      "test_log_score": -616.8,
       "random_walk": -687.6,
       "divergences": 0,
-      "max_r_hat": 1.0045
+      "max_r_hat": 1.0032
     },
     "asinh(p), robust, fixed beta": {
-      "test_log_score": -622.0,
+      "test_log_score": -615.7,
       "random_walk": -687.6,
       "divergences": 0,
-      "max_r_hat": 1.0052
+      "max_r_hat": 1.0047
     }
   },
   "residuals": {
-    "lag1_autocorrelation": 0.007,
-    "sd": 0.934,
-    "excess_kurtosis": -0.19,
-    "share_beyond_2sd": 0.028,
+    "lag1_autocorrelation": -0.012,
+    "sd": 0.933,
+    "excess_kurtosis": -0.13,
+    "share_beyond_2sd": 0.031,
     "largest": [
       [
         "2022-12-26",
-        3.0
+        3.2
       ],
       [
         "2023-01-02",
@@ -61,135 +62,135 @@
     ]
   },
   "placebo": {
-    "share_excluding_zero": 0.1,
+    "share_excluding_zero": 0.15,
     "runs": [
       {
         "date": "2016-06-01",
         "delta": [
-          -0.387,
-          0.077
+          -0.458,
+          0.006
         ],
         "delta_excludes_0": false,
         "kappa": [
-          -0.482,
-          0.013
+          -0.476,
+          -0.01
         ],
-        "kappa_excludes_0": false
+        "kappa_excludes_0": true
       },
       {
         "date": "2017-09-01",
         "delta": [
-          -0.2,
-          0.172
+          -0.189,
+          0.188
         ],
         "delta_excludes_0": false,
         "kappa": [
-          -0.2,
-          0.233
+          -0.184,
+          0.238
         ],
         "kappa_excludes_0": false
       },
       {
         "date": "2018-11-01",
         "delta": [
-          -0.207,
-          0.16
+          -0.213,
+          0.15
         ],
         "delta_excludes_0": false,
         "kappa": [
-          -0.254,
-          0.227
+          -0.243,
+          0.237
         ],
         "kappa_excludes_0": false
       },
       {
         "date": "2019-09-01",
         "delta": [
-          -0.28,
-          0.136
+          -0.269,
+          0.125
         ],
         "delta_excludes_0": false,
         "kappa": [
-          -0.33,
-          0.182
+          -0.334,
+          0.166
         ],
         "kappa_excludes_0": false
       },
       {
         "date": "2016-02-01",
         "delta": [
-          -0.432,
-          0.106
+          -0.447,
+          0.064
         ],
         "delta_excludes_0": false,
         "kappa": [
-          -0.466,
-          -0.013
+          -0.485,
+          -0.057
         ],
         "kappa_excludes_0": true
       },
       {
         "date": "2018-03-01",
         "delta": [
-          -0.217,
-          0.161
+          -0.24,
+          0.132
         ],
         "delta_excludes_0": false,
         "kappa": [
-          -0.257,
-          0.172
+          -0.241,
+          0.181
         ],
         "kappa_excludes_0": false
       },
       {
         "date": "2021-05-01",
         "delta": [
-          -0.114,
-          0.24
+          -0.103,
+          0.243
         ],
         "delta_excludes_0": false,
         "kappa": [
           -0.396,
-          0.147
+          0.135
         ],
         "kappa_excludes_0": false
       },
       {
         "date": "2024-06-01",
         "delta": [
-          -0.305,
-          0.106
+          -0.307,
+          0.089
         ],
         "delta_excludes_0": false,
         "kappa": [
-          -0.503,
-          0.085
+          -0.439,
+          0.127
         ],
         "kappa_excludes_0": false
       },
       {
         "date": "2025-04-01",
         "delta": [
-          0.097,
-          0.559
+          0.076,
+          0.512
         ],
         "delta_excludes_0": true,
         "kappa": [
-          -0.356,
-          0.267
+          -0.367,
+          0.251
         ],
         "kappa_excludes_0": false
       },
       {
         "date": "2026-05-01",
         "delta": [
-          -0.266,
-          0.128
+          -0.24,
+          0.155
         ],
         "delta_excludes_0": false,
         "kappa": [
-          -0.158,
-          0.304
+          -0.163,
+          0.266
         ],
         "kappa_excludes_0": false
       }

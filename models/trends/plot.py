@@ -121,6 +121,7 @@ def decomposition() -> go.Figure:
         ("underlying", "Underliggende (trend + kontinent)", COLOURS["NO2"]),
         ("trend", "Trend alene (tysk pris på snittnivå)", "#0f4a96"),
         ("filling", "Vann: bidrag fra fylling mot normal", "#00b894"),
+        ("snow", "Snø: bidrag fra snø, mark- og grunnvann mot normal", "#a991d4"),
     ]
     for key, name, colour in parts:
         _band(fig, c["week"], c[f"{key}_q05"], c[f"{key}_q50"], c[f"{key}_q95"], colour, name)

@@ -10,7 +10,8 @@ For one target (a zone's price level, or the coupling between two zones), week t
 - x_t: continental price (centred asinh, Germany for now); beta_t is how strongly the target
   follows it. Left out for the continent itself and for coupling targets.
 - f_t: NO2 filling minus its moving normal, x 10. theta = effect of 10 pp more water.
-- s_t: snow, soil and ground water minus normal, in the same energy unit as f_t. Optional.
+- s_t: snow, soil and ground water minus normal, in the same energy unit as f_t. Used for the
+  Norwegian price levels.
 - n_t: net export of the zone in GW, centred. Optional; left out, the model is v4 as before.
 - c_t: Fourier terms in the week of the year (k = 1, 2).
 - S_et: 0 before event e, 1 after. delta_e is a step in the level at the event, kappa_e a
