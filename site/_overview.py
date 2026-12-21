@@ -42,6 +42,8 @@ SHORT_EVENT_LABELS = {
     "nordlink-provedrift": "NordLink",
     "nsl-provedrift": "NSL",
     "russland-invaderer-ukraina": "Ukraina",
+    "nord-stream-stans": "Nord Stream",
+    "tysk-kjernekraft-slutt": "Kjernekraft DE",
     "flytbasert-norden": "Flytbasert",
     "norgespris-innfort": "Norgespris",
     "nsl-eksport-1100mw": "NSL 1 100 MW",
@@ -127,12 +129,15 @@ def card_coupling(d: dict) -> str:
     weeks = d["weeks"]
     early = _share(weeks, "DK1", dt.date(EARLY[0], 1, 1), dt.date(EARLY[1], 12, 31))
     early_se = _share(weeks, "SE4", dt.date(EARLY[0], 1, 1), dt.date(EARLY[1], 12, 31))
+    mid = _share(weeks, "DK1", dt.date(2021, 1, 1), FLOW_BASED - dt.timedelta(days=1))
     now = _share(weeks, "DK1", FLOW_BASED, dt.date.today())
+    mid_se = _share(weeks, "SE4", dt.date(2021, 1, 1), FLOW_BASED - dt.timedelta(days=1))
     now_se = _share(weeks, "SE4", FLOW_BASED, dt.date.today())
     return (
         f"I {EARLY[0]}–{EARLY[1]} hadde NO2 samme pris som Vest-Danmark {_pct(early)} av tiden "
-        f"og som Sør-Sverige {_pct(early_se)}. Etter at flytbasert kapasitetsberegning ble "
-        f"innført 30. oktober 2024, er andelene **{_pct(now)} og {_pct(now_se)}**."
+        f"og som Sør-Sverige {_pct(early_se)}. Fra 2021 til flytbasert kapasitetsberegning ble "
+        f"innført 30. oktober 2024, var andelene {_pct(mid)} og {_pct(mid_se)}. Etterpå er de "
+        f"**{_pct(now)} og {_pct(now_se)}**."
     )
 
 

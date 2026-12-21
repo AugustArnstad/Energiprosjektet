@@ -86,11 +86,25 @@ events after the training period left out). `uv run python -m models.trends.chec
 
 ## Results (2015 – 2026-12, figures in `results/trends/figures/`)
 
-**Coupling (same price as NO2).** The share fell gradually against DK1 and SE4 from
-~60–75 % (2015–16) to ~10 % (2021); the model puts this in the trend, not in the events.
-At flow-based market coupling (Oct 2024) all four pairs fall abruptly: logit step −2.9 (DE),
-−2.3 (NL), −1.8 (DK1), −1.1 (SE4), all 90 % intervals below zero. Water has no detectable
-effect on the share (θ ≈ 0.005 ± 0.09 for DK1).
+**Coupling (same price as NO2).** "Same price" allows for cable losses since 2026-12-21: gaps
+below 0.5 EUR/MWh, or equal to the loss on the direct cable (`analysis/coupling.py`; 2.9 % on
+Skagerrak from 18 Feb 2021, 3.2 % on NorNed from 18 Nov 2015, 3.1 % on NordLink). Before that
+fix, hours with spare cable capacity counted as different prices.
+
+- The share against DK1 fell from 66 % (2015) to 24 % (2020), stayed near 30 % from 2021 until
+  October 2024, and is 6 % since. SE4 (no cable to NO2, no loss rule): 66 %, 29 %, 17 %, 6 %.
+- At flow-based market coupling (Oct 2024) all four pairs fall abruptly: logit step −1.5 (DE),
+  −1.8 (NL), −1.4 (DK1), −1.1 (SE4), all 90 % intervals below zero.
+- The steps at the Nord Stream stop (+1.1 to +1.2 for DE and DK1) were an artefact of the old
+  measure: now +0.1, intervals around zero. NL (+0.8) includes zero as before; SE4 (+1.3) is
+  unaffected by the fix and still excludes zero.
+- New: steps at NordLink for DE (+1.8 [0.5, 3.2]) and NL (+2.2 [0.9, 3.6]). They follow the wet
+  year 2020, when NO2 was decoupled from everyone, so they are not evidence of a cable effect.
+- Water: 10 pp more than normal goes with a lower share against DE (θ = −0.20 ± 0.09) and NL
+  (−0.36 ± 0.09); nothing detectable for DK1 (0.01 ± 0.08) and SE4 (−0.02 ± 0.09).
+
+The placebo test for the coupling targets (`checks_coupling_NO2-DK1.json`) predates the fix and
+must be rerun before any coupling step is published (experiment E2026-12-21-1, part B).
 
 **Price level.** NO2's underlying level was below the continent's until 2020 and has
 followed it more closely since, still lower. The NO2 trend is stiff ($\tau_\mu$ ≈ 0.007) and
