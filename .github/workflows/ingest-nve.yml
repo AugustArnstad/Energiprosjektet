@@ -31,6 +31,12 @@ jobs:
         run: uv sync --locked
       - name: Fetch, validate and save NVE data
         run: uv run python -m ingest.nve
+      # The snow table comes from a report without a documented API. If it fails, the
+      # reservoir data are still saved, and the last step below reports the failure.
+      - name: Fetch, validate and save NVE snow and hydrology data
+        id: hydrology
+        continue-on-error: true
+        run: uv run python -m ingest.nve_hydrology
       - name: Commit new data
         run: |
           git config user.name "github-actions[bot]"
@@ -40,7 +46,7 @@ jobs:
             echo "No new data."
             exit 0
           fi
-          git commit -m "Update NVE reservoir data"
+          git commit -m "Update NVE reservoir and snow data"
           git pull --rebase
           git push
           # A push made by a workflow does not trigger other workflows, so start the
@@ -48,6 +54,11 @@ jobs:
           gh workflow run pages.yml --ref main
         env:
           GH_TOKEN: ${{ github.token }}
+      - name: Fail the job if the snow data failed
+        if: steps.hydrology.outcome == 'failure'
+        run: |
+          echo "ingest.nve_hydrology failed, see the step above. Reservoir data were saved."
+          exit 1
       - name: Open or update an issue on failure
         if: failure()
         env:

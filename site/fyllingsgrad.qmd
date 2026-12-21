@@ -1,6 +1,6 @@
 ---
 title: "Fyllingsgrad i vannmagasinene"
-description: "Hvor mye vann står i magasinene nå, sammenlignet med de siste 20 årene?"
+description: "Hvor mye vann står i magasinene nå, og hvor mye ligger som snø i fjellet?"
 execute:
   echo: false
 ---
@@ -11,6 +11,9 @@ import _filling as f
 
 df = f.load()
 nat = f.latest_row(df, "NO")
+snow = f.load_snow(df)
+snow_now = f.snow_now(snow)
+peaks = f.snow_peaks(snow)
 ```
 
 **Kort fortalt:** Rundt 90 prosent av strømmen som ble produsert i Norge i 2025, kom fra
@@ -21,7 +24,15 @@ det er plass til.
 
 I uke `{python} nat["iso_week"]` (til og med `{python} f.date(nat["week_end"])`) var
 fyllingsgraden for hele landet **`{python} f.percent(nat["filling_ratio"])`**. Normalt
-for denne uka er `{python} f.percent(nat["median_ratio_20y"])`.
+for denne uka er `{python} f.percent(nat["median_ratio_20y"])`. I fjellet lå det snø
+tilsvarende **`{python} f.number(snow_now["snow_twh"])` TWh**, mot normalt
+`{python} f.number(snow_now["median_twh"])` TWh.
+
+Legger man sammen vann, snø og grunnvann, var det
+**`{python} f.under_or_over(snow_now["balance_twh"])` normalen** for uka:
+`{python} f.under_or_over(snow_now["reservoir_deviation_twh"])` i magasinene og
+`{python} f.under_or_over(snow_now["snow_ground_deviation_twh"])` i snø, mark og grunnvann.
+Hele landet bruker `{python} f.number(f.CONSUMPTION_TWH, 0)` TWh i året.
 
 ## Status per område
 
@@ -32,13 +43,20 @@ print(f.status_table(df))
 
 «Normalt» er medianen for samme uke de siste 20 årene, beregnet av NVE.
 
-## I år mot de siste 20 årene
+## Vannet i magasinene og snøen som skal fylle dem
 
-Det grå båndet viser spennet fra laveste til høyeste fyllingsgrad i hver uke de siste 20
-årene. Den stiplede linjen viser medianen. Velg område i menyen.
+Øverst står vannet i magasinene, og under ligger snøen i fjellet over dem. Snøen er på sitt
+høyeste i april, når magasinene er på sitt laveste. Så smelter den, og magasinene fylles.
+Det grå båndet viser spennet i hver uke de siste 20 årene, og den stiplede linjen viser
+medianen. Velg område i menyen.
 
 ```{python}
-f.season_chart(df).show(config=f.PLOTLY_CONFIG)
+f.season_chart(df, snow).show(config=f.PLOTLY_CONFIG)
+```
+
+```{python}
+#| output: asis
+print(f.snow_peak_text(peaks))
 ```
 
 ## Avvik fra normalen siden 1995
@@ -78,6 +96,13 @@ gjennomsnittlige strømforbruk (`{python} f.number(f.CONSUMPTION_TWH)` TWh i
 - **Kilde:** [NVEs magasinstatistikk](https://biapi.nve.no/magasinstatistikk/swagger/index.html).
   NVE publiserer nye tall hver onsdag, og siden oppdateres automatisk etterpå.
   Forbrukstall er fra [SSB](https://www.ssb.no/elektrisitet).
+- **Snø, mark- og grunnvann:** [NVEs hydrologiske data til
+  kraftsituasjonsrapporten](https://www.nve.no/energi/analyser-og-statistikk/hydrologiske-data-til-kraftsituasjonsrapporten/).
+  Tallene er beregnet av NVE med en modell for nedbør og temperatur, ikke målt direkte, og
+  regnet om til hvor mye strøm vannet kan gi i dagens kraftverk. Båndet og medianen for snø
+  er regnet ut her, fra de siste 20 hele årene.
+- **Vann, snø og grunnvann samlet** er det NVE kaller hydrologisk balanse. Der er normalen
+  gjennomsnittet for uka, ikke medianen.
 - **Ukentlige tall:** Hver verdi gjelder slutten av uka (søndag).
 - **«Normalt» bruker dagens 20-årsvindu:** NVE beregner median, laveste og høyeste
   verdi over de siste 20 årene. For eldre år i grafen over sammenlignes det derfor med
@@ -87,5 +112,6 @@ gjennomsnittlige strømforbruk (`{python} f.number(f.CONSUMPTION_TWH)` TWh i
   trolig fordi magasinene kan fylles noe over registrert kapasitet.
 - **Prisområdene** følger dagens inndeling. Tall fra før dagens områder ble innført er
   slik NVE har regnet dem om.
-- Koden som henter og sjekker dataene, ligger åpent på
-  [GitHub](https://github.com/AugustArnstad/Energiprosjektet/blob/main/ingest/nve.py).
+- Koden som henter og sjekker dataene, ligger åpent på GitHub:
+  [magasiner](https://github.com/AugustArnstad/Energiprosjektet/blob/main/ingest/nve.py) og
+  [snø](https://github.com/AugustArnstad/Energiprosjektet/blob/main/ingest/nve_hydrology.py).
