@@ -121,6 +121,21 @@ link data to sources (strength A/B/C). August owns both: never edit them without
 7. Keep it simple. New infrastructure (database, server, framework) must be justified and
    approved first.
 
+## Git workflow (decided by August, 2026-12-21)
+
+August merges pull requests on GitHub, often several a day. His folder must follow along.
+
+1. **The main folder always stands on `main`.** Never switch branch or commit there.
+2. **Start every session and every meeting command with** `git pull --ff-only`. If the folder is not
+   on `main`, or the pull stops, sort that out before reading code, data or pages.
+3. **Do changes in a worktree**, one per branch, made from the newest `main`:
+   `git fetch && git worktree add -b <branch> .claude/worktrees/<branch> origin/main`.
+   Push from there and open a PR. `.env`, `data/local/` and other ignored files exist only in the
+   main folder. Remove the worktree (`git worktree remove`) when the PR is merged.
+4. **Meeting files** (`design/`, `redaksjon/`, `forskning/`) are written in the main folder and copied
+   to a worktree for the PR. After the merge they stop `git pull` as untracked files. Delete a local
+   copy only if it is identical to `origin/main:<path>`, then pull. If it differs, ask August.
+
 ## Commands
 
 ```bash

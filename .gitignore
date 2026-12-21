@@ -30,8 +30,12 @@ library/raw/
 # Claude Code: personal settings stay local, agents and commands are shared
 .claude/settings.local.json
 
+# Working folders for branches (git worktrees), see CLAUDE.md
+.claude/worktrees/
+
 # Editorial meetings: screenshots stay local, text files (oppdrag, pitches, beslutning) are committed
 redaksjon/*/skjermbilder/
+design/*/skjermbilder/
 
 # Descriptive analyses: rebuilt by `uv run python -m analysis` (Pages workflow runs it)
 results/coupling/
