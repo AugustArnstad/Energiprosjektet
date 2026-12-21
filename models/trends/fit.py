@@ -1,8 +1,11 @@
 """Fit the weekly trend models (v4) with NUTS and write results/trends/.
 
-    uv run python -m models.trends.fit                # all targets
+    uv run python -m models.trends.fit                # all targets with open prices
     uv run python -m models.trends.fit --only "level NO2"
     uv run python -m models.trends.fit --check        # also out-of-sample + placebo checks
+
+NO1, NO3, NO4 and NO5 need the local prices (ingest/local_prices.py) and write to
+results/local/trends/ instead.
 
 Per target, in results/trends/<slug>/:
 - summary.csv       fixed parameters and event effects (ArviZ), diagnostics in meta.json
@@ -31,6 +34,8 @@ from models.trends import data as tdata  # noqa: E402
 from models.trends.model import Arrays, Config, components, model  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parents[2] / "results" / "trends"
+LOCAL_RESULTS = RESULTS.parent / "local" / "trends"  # git-ignored: not openly licensed prices
+LOCAL_ZONES = ("NO1", "NO3", "NO4", "NO5")
 NEIGHBOURS = ("DE", "NL", "DK1", "SE4")
 TARGETS = {
     "level NO2": dict(kind="level", zone="NO2"),
@@ -39,11 +44,30 @@ TARGETS = {
     "level NL": dict(kind="level", zone="NL", filling=None),
     "level DE": dict(kind="level", zone="DE", filling=None),
 } | {f"coupling NO2-{n}": dict(kind="coupling", zone="NO2", neighbour=n) for n in NEIGHBOURS}
-KEEP = ("gamma", "phi", "sigma", "tau_level", "tau_beta", "theta", "eta", "delta", "kappa")
+TARGETS |= {f"level {z}": dict(kind="level", zone=z, filling=z) for z in LOCAL_ZONES}
+KEEP = (
+    "gamma",
+    "phi",
+    "sigma",
+    "tau_level",
+    "tau_beta",
+    "theta",
+    "eta",
+    "psi",
+    "zeta",
+    "delta",
+    "kappa",
+)
 
 
 def slug(target: str) -> str:
     return target.replace(" ", "_")
+
+
+def results_dir(target: str) -> Path:
+    """Where a target's results go: git-ignored when the price may not be published."""
+    local = TARGETS[target]["zone"] in LOCAL_ZONES
+    return (LOCAL_RESULTS if local else RESULTS) / slug(target)
 
 
 def run_nuts(arr: Arrays, cfg: Config, warmup=1000, samples=1000, chains=4, seed=0):
@@ -106,7 +130,7 @@ def fit_target(target: str, args) -> dict:
     started = time.perf_counter()
     samples, diag = run_nuts(arr, cfg, args.warmup, args.samples, args.chains, args.seed)
     runtime = time.perf_counter() - started
-    out = RESULTS / slug(target)
+    out = results_dir(target)
     out.mkdir(parents=True, exist_ok=True)
     summary = samples.pop("_summary")
     summary.reset_index(names="parameter").to_csv(out / "summary.csv", index=False)
@@ -138,7 +162,8 @@ def main() -> None:
     parser.add_argument("--chains", type=int, default=4)
     parser.add_argument("--seed", type=int, default=0)
     args = parser.parse_args()
-    for target in args.only or TARGETS:
+    open_targets = [t for t in TARGETS if TARGETS[t]["zone"] not in LOCAL_ZONES]
+    for target in args.only or open_targets:
         fit_target(target, args)
 
 
