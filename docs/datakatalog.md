@@ -11,7 +11,8 @@ committet på origin/main.
 | Data | Kilde | Kan vises? |
 |---|---|---|
 | Day-ahead-priser NO2, DE, NL, DK1, SE4 | Energy-Charts (CC BY 4.0) | Ja |
-| Priser NO1, NO3, NO4, NO5, SE1–SE3, FI, GB | Energy-Charts privat / ENTSO-E | **Nei** |
+| Priser NO1–NO5 fra desember 2021 | Hva koster strømmen.no (fri bruk, krediteres) | Ja |
+| Priser NO1, NO3, NO4, NO5 før desember 2021, og SE1–SE3, FI, GB | Energy-Charts privat / ENTSO-E | **Nei** |
 | Fysisk flyt over alle grenser | ENTSO-E 12.1.G (CC BY 4.0) | Ja |
 | Last og produksjon fra ENTSO-E | ENTSO-E 6.1.A / 16.1 | **Nei** |
 | Fyllingsgrad | NVE | Ja |
@@ -23,7 +24,7 @@ Lisenser lest i modulene (ikke i tabellen over):
 
 | Kilde (modul) | Lisens ifølge modulen | Status |
 |---|---|---|
-| `ingest/hvakosterstrommen.py` | Siden: gratis for alle, til all bruk, ønsker kreditering. Prisene kommer fra ENTSO-E | Se spørsmål 1 |
+| `ingest/hvakosterstrommen.py` | Siden: gratis for alle, til all bruk, ønsker kreditering. Prisene kommer fra ENTSO-E | Ja, godkjent av August 2026-12-21 |
 | `ingest/nve_hydrology.py` | Ingen lisens nevnt. Hentes via Power BI-eksport uten dokumentert API | **uklar**, se spørsmål 2 |
 | `ingest/worldbank.py` (gass, månedlig) | Ikke bekreftet. Rådata gitignorert, ingenting publiseres | **uklar**, ikke på nettsiden |
 | `ingest/ssb.py`, `ingest/ssb_prices.py` | CC BY 4.0, kreditering SSB | Ja |
@@ -87,7 +88,8 @@ snitt per måned (`_daily`, `profile_chart`).
 
 ## Spørsmål til August
 
-1. **Lisensavvik, hvakosterstrommen (NO1–NO5).** Lisenstabellen sier **Nei** for NO1, NO3, NO4, NO5 (Energy-Charts privat /
+1. **Avklart 2026-12-21: August har godkjent kilden, og tabellen er rettet.** Opprinnelig spørsmål:
+   **Lisensavvik, hvakosterstrommen (NO1–NO5).** Lisenstabellen sier **Nei** for NO1, NO3, NO4, NO5 (Energy-Charts privat /
    ENTSO-E). `ingest/hvakosterstrommen.py` og siden hvakosterstrommen.no/strompris-api sier at API-et er åpent, gratis og
    til all bruk, med ønske om kreditering («Strømpriser levert av Hva koster strømmen.no»). Samme modul sier at prisene
    kommer fra ENTSO-E, og `ingest/entsoe.py` sier at ENTSO-E day-ahead (12.1.D) ikke står på listen for fri gjenbruk.
