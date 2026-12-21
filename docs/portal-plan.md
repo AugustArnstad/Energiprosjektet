@@ -89,6 +89,7 @@ eksempel til Politikk og vedtak, og virkningen på forbruket til Kraftbalansen.
 |---|---|---|---|
 | Fyllingsgrad | NVE magasinstatistikk | Åpent | **Ferdig**, ukentlig |
 | Produksjon, forbruk og handel per år | SSB, tabell 08307 | Åpent, CC BY 4.0 | **Ferdig**, sjekkes månedlig |
+| Strømpris, nettleie og avgifter per fylke | SSB, tabell 11011 | Åpent, CC BY 4.0 | **Ferdig**, årlig fra 2008 |
 | Forbruk per gruppe | SSB, tabell 14489 | Åpent, CC BY 4.0 | **Ferdig**, sjekkes månedlig |
 | Datasentre og antall med Norgespris | Elhub, åpne data | Åpent, CC BY 4.0 | **Ferdig**, månedlig |
 | Forbruk med og uten Norgespris | Elhub, åpne data | Åpent, CC BY 4.0 | **Ferdig**, engangsuttrekk til april 2026 |

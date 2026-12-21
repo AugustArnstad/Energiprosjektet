@@ -18,6 +18,8 @@ website:
         menu:
           - href: index.qmd
             text: Hva har endret seg?
+          - href: fylker.qmd
+            text: Strømprisen der du bor
           - href: pris.qmd
             text: Pris og regimer
           - href: fyllingsgrad.qmd
