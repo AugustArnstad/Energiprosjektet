@@ -1,8 +1,12 @@
-# Forslag: snø og flyt i ukemodellen v4
+# Snø og flyt i ukemodellen v4
+
+**Avgjort av August 2026-12-21:** Snø er med i modellen for prisnivået i de norske områdene. Flyten er
+ikke med, og brukes bare som beskrivelse. Målene for samme pris som nabolandene er uendret, for der er ikke
+snø prøvd. Resten av dokumentet er grunnlaget for avgjørelsen.
 
 **Anbefaling:** Ta inn snø som fast ledd i modellen. Bruk flyt som en egen beskrivelse, ikke i
-hovedmodellen. Begge ledd er kodet som valg i `tdata.build`, og er av til August bestemmer noe
-annet. Uten dem gir modellen nøyaktig samme svar som før.
+hovedmodellen. Begge ledd er kodet som valg i `tdata.build`. Uten dem gir modellen nøyaktig
+samme svar som før.
 
 ## Modellen
 
@@ -60,7 +64,8 @@ De er byttet ut, og det er lagt til datoer i 2021, 2024, 2025 og 2026. En test p
 minst 20 uker fra en ekte hendelse.
 
 Med de nye datoene utelukker 2 av 20 intervaller for NO2 null (én nivåendring i april 2025, én endring
-i koblingen i februar 2016). Med 90 %-intervaller venter vi omtrent 2 av 20 ved en tilfeldighet.
+i koblingen i februar 2016). Med snø i modellen er det 3 av 20: juni 2016 kommer i tillegg, trolig den
+samme endringen som februar 2016. Med 90 %-intervaller venter vi omtrent 2 av 20 ved en tilfeldighet.
 Modellen finner altså ikke hendelser oftere enn den skal der det ikke var noen.
 
 ## Svakheter

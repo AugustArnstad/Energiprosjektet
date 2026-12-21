@@ -5,11 +5,12 @@
 
 Variants of v4 for each zone, with the zone's own filling and Germany as reference:
 
-- base:    v4 as it is
+- base:    v4 without snow and net export
 - same:    + psi * net export in the same week. Price and flow come out of the same auction,
            so psi says how they move together, not what export does to the price.
 - lagged:  + psi * mean net export of the four weeks before, which is known in advance.
 - snow:    + zeta * snow, soil and ground water minus normal. Known in advance like the filling.
+           This is what fit.py uses for the Norwegian zones (approved by August 2026-12-21).
 
 Each variant is fitted up to ``--train-until`` and scored on the later weeks (one-step log
 score of the price in EUR/MWh, as in check.py), and then fitted on all weeks for psi, beta and
@@ -57,10 +58,10 @@ def score(data: tdata.WeeklyData, train_until: dt.date, args) -> np.ndarray:
 
 
 def compare(zone: str, table, args) -> dict:
-    build = TARGETS[f"level {zone}"]
+    build = TARGETS[f"level {zone}"] | {"snow": False}  # each variant adds its own terms
     out, scores = {}, {}
     for name in ["base", *args.variant]:
-        data = tdata.build(**build, table=table, **VARIANTS[name])
+        data = tdata.build(**build | VARIANTS[name], table=table)
         scores[name] = score(data, args.train_until, args)
         cfg, arr = Config.for_target(data), Arrays.of(data)
         samples, diag = run_nuts(arr, cfg, args.warmup, args.samples, args.chains)

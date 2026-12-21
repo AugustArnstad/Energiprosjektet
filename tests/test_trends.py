@@ -182,6 +182,14 @@ def test_flow_and_snow_are_optional_and_add_up():
     np.testing.assert_allclose(total, np.broadcast_to(data.y, total.shape), atol=1e-6)
 
 
+def test_snow_is_on_for_norwegian_price_levels_only():
+    from models.trends.fit import TARGETS
+
+    for target, build in TARGETS.items():
+        norwegian_level = build["kind"] == "level" and build["zone"] in tdata.NORWAY
+        assert build.get("snow", False) == norwegian_level, target
+
+
 def test_net_export_has_opposite_sign_on_the_two_sides():
     hours = pl.datetime_range(
         dt.datetime(2025, 1, 6), dt.datetime(2025, 1, 12, 22), "1h", time_zone="UTC", eager=True

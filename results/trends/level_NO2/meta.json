@@ -26,12 +26,14 @@
     ],
     "event_beta": 0.25,
     "gamma_sd": 0.5,
-    "theta_sd": 0.5
+    "theta_sd": 0.5,
+    "psi_sd": 0.2,
+    "zeta_sd": 0.5
   },
-  "runtime_seconds": 14.0,
+  "runtime_seconds": 15.3,
   "diagnostics": {
-    "max_r_hat": 1.0030407148808758,
-    "min_ess_bulk": 2092.240207810328,
+    "max_r_hat": 1.002846397207381,
+    "min_ess_bulk": 1983.024732524677,
     "divergences": 0
   }
 }

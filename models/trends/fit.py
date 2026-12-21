@@ -7,9 +7,12 @@
 NO1, NO3, NO4 and NO5 need the local prices (ingest/local_prices.py) and write to
 results/local/trends/ instead.
 
+The price level of the Norwegian zones includes snow (approved by August 2026-12-21). The
+coupling targets do not: snow has not been tested there.
+
 Per target, in results/trends/<slug>/:
 - summary.csv       fixed parameters and event effects (ArviZ), diagnostics in meta.json
-- components.parquet  week, y, and q05/q50/q95 of trend, continent, beta, filling, season
+- components.parquet  week, y, and q05/q50/q95 of trend, continent, beta, filling, snow, season
 - events.csv        posterior of each event's step in level (delta) and in beta (kappa)
 """
 
@@ -38,13 +41,13 @@ LOCAL_RESULTS = RESULTS.parent / "local" / "trends"  # git-ignored: not openly l
 LOCAL_ZONES = ("NO1", "NO3", "NO4", "NO5")
 NEIGHBOURS = ("DE", "NL", "DK1", "SE4")
 TARGETS = {
-    "level NO2": dict(kind="level", zone="NO2"),
+    "level NO2": dict(kind="level", zone="NO2", snow=True),
     "level DK1": dict(kind="level", zone="DK1", filling=None),
     "level SE4": dict(kind="level", zone="SE4", filling=None),
     "level NL": dict(kind="level", zone="NL", filling=None),
     "level DE": dict(kind="level", zone="DE", filling=None),
 } | {f"coupling NO2-{n}": dict(kind="coupling", zone="NO2", neighbour=n) for n in NEIGHBOURS}
-TARGETS |= {f"level {z}": dict(kind="level", zone=z, filling=z) for z in LOCAL_ZONES}
+TARGETS |= {f"level {z}": dict(kind="level", zone=z, filling=z, snow=True) for z in LOCAL_ZONES}
 KEEP = (
     "gamma",
     "phi",
