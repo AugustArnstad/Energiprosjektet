@@ -115,6 +115,12 @@ Gass- og CO2-priser kommer inn i figuren når vi har en åpen kilde for dem.
 gjennom døgnet · [Kontinentet](kontinentet.qmd): vind, temperatur og pris ·
 [Hendelser](hendelser.qmd)
 
+## Flere temaer
+
+Disse sidene er under arbeid: [Kjernekraft eller havvind](kjernekraft-havvind.qmd) ·
+[Kraftbalansen](kraftbalansen.qmd) · [Verden](verden.qmd) ·
+[Politikk og vedtak](politikk.qmd)
+
 ::: {.small .text-muted}
 Data: priser fra Bundesnetzagentur | SMARD.de via Energy-Charts (CC BY 4.0), fyllingsgrad
 fra NVE. Sist oppdatert med priser til `{python} o.fmt.date(o.dt.date.fromisoformat(d["meta"]["last_period_utc"][:10]))`.

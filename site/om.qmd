@@ -1,5 +1,5 @@
 ---
-title: "Om prosjektet"
+title: "Om og metode"
 ---
 
 ## Hva er dette?
@@ -33,15 +33,18 @@ og ikke enkelttall.
   Copernicus/ECMWF
 - Statnett, regjeringen og Stortinget: vedtak og hendelser
 
+## Modellene
+
+Modellene er beskrevet i sin helhet på GitHub, med antakelser, likninger og diagnostikk:
+
+- [Regimemodellen](https://github.com/AugustArnstad/Energiprosjektet/tree/main/models/price_regimes):
+  deler dagene inn i prisregimer. Vises på forsiden, og er et utkast.
+- [Trendmodellen](https://github.com/AugustArnstad/Energiprosjektet/tree/main/models/trends):
+  følger utviklingen uke for uke og ser den mot hendelser. Vises ikke på siden ennå.
+
 ## Planen videre
 
-Den fullstendige planen for portalen ligger i
+Siden er delt inn i fem temaer. Strømprisen er på plass, og de andre bygges ett om gangen:
+[Kjernekraft eller havvind](kjernekraft-havvind.qmd), [Kraftbalansen](kraftbalansen.qmd),
+[Verden](verden.qmd) og [Politikk og vedtak](politikk.qmd). Hele planen ligger i
 [docs/portal-plan.md](https://github.com/AugustArnstad/Energiprosjektet/blob/main/docs/portal-plan.md).
-
-1. **Grunnmur:** nettside og automatiske tester *(ferdig)*
-2. **Datapipeline:** innhenting av priser, flyt og fyllingsgrad *(fyllingsgrad, vær og
-   priser for NO2 og naboland er på plass)*
-3. **Første modell:** hva forklarer spotprisen, og er vi i et «normalt» eller «stresset»
-   prisregime?
-4. **Agenter:** automatisk oppfølging av nye rapporter og vedtak, alltid godkjent av et
-   menneske før publisering

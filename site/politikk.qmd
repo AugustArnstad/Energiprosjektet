@@ -1,0 +1,27 @@
+---
+title: "Hvilken retning har politikerne satt for kraftsystemet?"
+description-meta: "Energivedtakene gruppert etter hva de styrer mot, og hvem som stemte for hva."
+toc: false
+---
+
+::: {.hero-lead}
+Mer produksjon, mer forbruk, kabler til utlandet, strømstøtte og vern av natur: Vedtakene
+trekker i flere retninger. Hva er vedtatt, hva er tallfestet, og hvem har stemt for hva?
+:::
+
+::: {.callout-note appearance="simple" icon=false}
+**Under arbeid.** Siden har ingen data ennå. Under står det hva den skal vise.
+:::
+
+## Hva siden skal vise
+
+- **Et retningskart:** vedtakene siden rundt 2015, gruppert etter hva de styrer mot.
+- **Hva hvert vedtak betyr** for kraftbalansen, prisen og nettet, med kildens egne tall. Der
+  ingen har tallfestet virkningen, står det «ikke tallfestet».
+- **Et retningsregnskap:** vedtatt ny produksjon mot vedtatt nytt forbruk.
+- **Hvordan partiene har stemt** i de viktigste energisakene i Stortinget.
+- **Hva som er til behandling nå.**
+
+## Se også
+
+[Hendelser](hendelser.qmd): loggen over vedtak og hendelser som vises i prisgrafene.

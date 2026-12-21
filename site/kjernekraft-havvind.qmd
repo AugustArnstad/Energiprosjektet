@@ -1,0 +1,23 @@
+---
+title: "Hva koster kjernekraft og havvind, og hvorfor er ekspertene uenige?"
+description-meta: "Kostnadsanslagene for kjernekraft og havvind, med forutsetningene bak."
+toc: false
+---
+
+::: {.hero-lead}
+Anslagene for hva ny kjernekraft og havvind koster, spriker mye. Hvem sier hva, og hvilke
+forutsetninger avgjør svaret?
+:::
+
+::: {.callout-note appearance="simple" icon=false}
+**Under arbeid.** Siden har ingen data ennå. Under står det hva den skal vise.
+:::
+
+## Hva siden skal vise
+
+- **Anslagene over tid:** hvert publiserte kostnadsanslag, med hvem som står bak.
+- **Hva partene sier:** aktørenes egne tall og forutsetninger ved siden av hverandre, som
+  rente, byggetid, levetid og kostnader til nett og reservekraft.
+- **En kalkulator:** velg en aktørs forutsetninger eller dine egne, og se hva som betyr mest
+  for kostnaden.
+- **En tidslinje** over utlysninger, utredninger og vedtak.

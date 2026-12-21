@@ -9,16 +9,37 @@ Portalen skal samle kilder om det norske kraftmarkedet og sette dem i sammenheng
 hva man ser på. Sammenhengene skal man se selv, ved at grafene deler tidsakse, har de
 samme hendelsesmarkørene og bruker de samme visuelle konvensjonene.
 
-## Arkitektur: sider ordnet etter spørsmål
+## Arkitektur: fem temaer
 
-| Side | Spørsmål | Innhold nå | Innhold senere |
+Menyen har ett kort navn per tema. Selve siden har spørsmålet som overskrift.
+
+| Tema | Spørsmål | Første versjon | Status |
 |---|---|---|---|
-| **Situasjonen nå** (forside) | Hvordan står det til akkurat nå? | Små grafer: pris NO2 og Tyskland, fyllingsgrad, vind på kontinentet, temperatur | Pris per område, regimesannsynlighet, netto eksport |
-| **Vann** | Hvor mye vann har vi, og hvor kommer det fra? | Fyllingsgrad | Tilsig og snø mot normalen, massebalanse og prognose for fyllingsgraden |
-| **Pris og regimer** | Hva forklarer prisen, og er vi i et stresset regime? | NO2 og naboland (DE, NL, DK1, SE4) fra Energy-Charts: siste 30 dager, døgnprofil, sesong, siden 2015, forskjell NO2–Tyskland, pris mot fyllingsgrad | Priser NO1, NO3–NO5, regimestripe, bidrag til prisen, hva-om-verktøy |
-| **Kontinentet** | Hva skjer der vi er koblet til? | Vind i Nord-Tyskland og Nordsjøen, tysk pris mot vind | Vindproduksjon, gass- og CO₂-pris |
-| **Hendelser** | Hva har skjedd som kan ha betydning? | Hendelseslogg (`data/events.yaml`) | Forslag fra agentene (`innsamler` → `kildeleser` → PR) |
-| **Om prosjektet** | Hva er dette, og hvordan er det laget? | Prinsipper, kilder, plan | Metodesider per modell |
+| **Strømprisen** | Hva har endret seg i strømmarkedet? | Forsiden, med undersidene Pris og regimer, Fyllingsgrad, Kontinentet og Hendelser | På plass |
+| **Kjernekraft eller havvind** | Hva koster det, og hvorfor er ekspertene uenige? | Partenes tall i en tabell og kostnadsanslagene over tid | Bare innledning |
+| **Kraftbalansen** | Har Norge fortsatt strøm til overs? | Produksjon og forbruk per år (SSB) og én fremskriving (Statnett) | Bare innledning |
+| **Verden** | Hva bygger verden av energi, og hvor går pengene? | Strømproduksjon per kilde (Ember) og prognose mot fasit for sol | Bare innledning |
+| **Politikk og vedtak** | Hvilken retning har politikerne satt? | Retningskart med 15–20 vedtak og 5–8 voteringer | Bare innledning |
+
+Temasidene følger samme mal:
+
+1. Spørsmål og ingress.
+2. Hovedgraf som viser utvikling over tid, med hendelsesmarkører.
+3. «Hva sier partene»: hver aktør med egne tall og lenke til kilden.
+4. Ett lite, åpent analyseelement.
+5. Utforsk dataene.
+6. Kilder og når siden sist ble oppdatert.
+
+**Hvert faktum har én hjemmeside, og de andre lenker dit.** Vedtaket om Norgespris hører for
+eksempel til Politikk og vedtak, og virkningen på forbruket til Kraftbalansen.
+
+### Videre innhold under Strømprisen
+
+- **Forsiden:** pris per område og netto eksport.
+- **Fyllingsgrad:** tilsig og snø mot normalen, massebalanse og prognose.
+- **Pris og regimer:** priser for NO1 og NO3–NO5, regimestripe, bidrag til prisen.
+- **Kontinentet:** vindproduksjon, gass- og CO₂-pris.
+- **Hendelser:** forslag fra agentene (`innsamler` → `kildeleser` → PR).
 
 ### Felles visuelle byggeklosser
 
@@ -83,7 +104,7 @@ samme hendelsesmarkørene og bruker de samme visuelle konvensjonene.
 1. **Nå, uten nøkler:** sidearkitektur, Open-Meteo (vind på kontinentet, temperatur i
    Norge), hendelseslogg med side og markører, priser for NO2 og naboland fra
    Energy-Charts.
-2. **Når August har HydAPI-nøkkel:** tilsig og snø på Vann-siden.
+2. **Når August har HydAPI-nøkkel:** tilsig og snø på siden om fyllingsgrad.
 3. **Når ENTSO-E-token kommer:** priser for resten av Norge, flyt og produksjon; daglig
    datasett for modellen;
    modellen på ekte data; Pris og regimer-siden.

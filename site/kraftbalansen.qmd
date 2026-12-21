@@ -1,0 +1,27 @@
+---
+title: "Har Norge fortsatt strøm til overs?"
+description-meta: "Hvor mye strøm Norge lager og bruker, og hvordan det kan utvikle seg."
+toc: false
+---
+
+::: {.hero-lead}
+Norge lager mer strøm enn vi bruker i de fleste år, men hvor mye varierer med været. Hvor
+stort er overskuddet, hvem bruker strømmen, og hva venter Statnett og NVE fremover?
+:::
+
+::: {.callout-note appearance="simple" icon=false}
+**Under arbeid.** Siden har ingen data ennå. Under står det hva den skal vise.
+:::
+
+## Hva siden skal vise
+
+- **Produksjon og forbruk år for år**, med overskuddet mellom dem, og hvor mye det
+  svinger mellom våte og tørre år.
+- **Fremskrivinger side om side:** hva Statnett og NVE venter, og hvor de er uenige.
+- **Hvem som bruker strømmen:** husholdninger, industri, datasentre og petroleum.
+- **Køen til nettet:** hvor mye nytt forbruk som har bedt om plass, mot det som er bygd.
+- **Norgespris:** om husholdningene bruker mer strøm enn temperaturen skulle tilsi.
+
+## Se også
+
+[Fyllingsgrad](fyllingsgrad.qmd): hvor mye vann som står i magasinene nå.
