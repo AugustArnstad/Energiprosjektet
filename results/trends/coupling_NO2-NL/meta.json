@@ -28,10 +28,10 @@
     "gamma_sd": 0.5,
     "theta_sd": 0.5
   },
-  "runtime_seconds": 10.5,
+  "runtime_seconds": 38.3,
   "diagnostics": {
-    "max_r_hat": 1.003933823157317,
-    "min_ess_bulk": 1390.7500227402968,
+    "max_r_hat": 1.0043502607876704,
+    "min_ess_bulk": 2417.2277517936536,
     "divergences": 0
   }
 }

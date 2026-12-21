@@ -4,9 +4,10 @@ Four measures:
 
 - **Weekly mean price** per zone, weighted by time (hourly periods before October 2025,
   quarter-hourly after, so a week that spans the switch is not skewed).
-- **Share of time with the same price** as each neighbour: |NO2 - X| < ``TOLERANCE``,
-  counted at the market's own resolution. Averaging quarter-hours to hours first would make
-  zones look less coupled from October 2025 than they are.
+- **Share of time with the same price** as each neighbour, apart from cable losses:
+  the gap is below ``TOLERANCE``, or equals the loss on the direct cable (see "Cable losses"
+  below). Counted at the market's own resolution. Averaging quarter-hours to hours first
+  would make zones look less coupled from October 2025 than they are.
 - **Typical price gap** to each neighbour: the weekly median of |NO2 - X|. It does not depend
   on a tolerance, which matters after flow-based market coupling (October 2024), when zones
   are often a little apart instead of exactly equal.
@@ -20,6 +21,17 @@ two factors: the change in the German price and the change in the NO2/DE ratio,
 
 That is an identity, not a causal split: it says how much of the change came with a dearer
 Germany and how much with NO2 sitting closer to (or further from) the German level.
+
+Cable losses. On the sea cables the market algorithm accounts for the power lost on the way
+("implicit losses"): a flow from A to B only pays off when p_B * (1 - loss) >= p_A. With
+spare capacity on the cable, prices therefore settle exactly one loss apart (about 3 %), not
+equal. We count both cases as the same price. Without this, the share against DK1 drops in
+February 2021 because of a new market rule, not because the markets drifted apart.
+
+We do not count every gap *below* the loss: it would let in hours that are close by chance.
+In 2026 gaps just below 3 % are about as common as gaps just above, so most of them say
+nothing about the cable. The peak at the loss itself is sharp (prices have two decimals),
+hence the narrow ``LOSS_TOLERANCE``. The share without the rule is kept as ``equal_*``.
 """
 
 from __future__ import annotations
@@ -41,6 +53,21 @@ ZONES = ("NO2", "DE", "NL", "DK1", "SE4")
 PARTNERS = ("DE", "DK1", "NL", "SE4")
 TOLERANCE = 0.5  # EUR/MWh: "same price"
 TOLERANCES = (0.1, 0.5, 1.0)  # stored so the page can show the choice barely matters
+# Loss factor and first delivery day per direct cable from NO2. SE4 has no cable to NO2.
+# - DK1 (Skagerrak): in operation since February 2021 (Energinet, "Ex-post evaluation of implicit
+#   grid loss at Skagerrak interconnector", March 2024). The day is read from our prices: equal in
+#   24 of 24 hours on 17 February 2021, and 2.9 % apart from the 18th.
+# - NL (NorNed): 18 November 2015 (Energinet and Statnett, "Appendix 3: Arbitrage between the
+#   day-ahead and intraday market", Forsyningstilsynet).
+# - DE (NordLink): 2.9-3.2 % gaps are in our prices from the first weeks of trading.
+# Factors: Nord Pool, "Explanation document for Nordic line sets", March 2022. We assume that they
+# are unchanged since; Nord Pool still lists all three cables under "Loss functionality".
+LOSS_TOLERANCE = 0.1  # EUR/MWh around the loss gap
+LOSSES = {
+    "DK1": (0.029, dt.date(2021, 2, 18)),
+    "NL": (0.032, dt.date(2015, 11, 18)),
+    "DE": (0.031, dt.date(2020, 12, 9)),
+}
 REFERENCE = (2015, 2020)  # inclusive years for the yearly split
 RATIO_WINDOW = 52  # weeks
 SHARE_WINDOW = 13  # weeks
@@ -69,15 +96,35 @@ def to_wide(native: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def loss_gap(partner: str) -> pl.Expr:
+    """The price gap at which a flow just pays for its losses (0 without a cable or before then).
+
+    Zero when the higher price is negative: then no loss makes the flow worthwhile.
+    """
+    if partner not in LOSSES:
+        return pl.lit(0.0)
+    factor, start = LOSSES[partner]
+    day = pl.col("time_utc").dt.convert_time_zone("Europe/Oslo").dt.date()
+    higher = pl.max_horizontal("NO2", partner).clip(lower_bound=0)
+    return pl.when(day >= start).then(factor * higher).otherwise(0.0)
+
+
 def _same_price(wide: pl.DataFrame) -> list[pl.Expr]:
-    """Minutes with the same price and minutes compared, per partner and tolerance."""
+    """Minutes with the same price and minutes compared, per partner and tolerance.
+
+    ``same_*`` allows for cable losses, ``equal_*`` (at ``TOLERANCE``) does not.
+    """
     exprs = []
     for partner in PARTNERS:
         both = pl.col("NO2").is_not_null() & pl.col(partner).is_not_null()
         exprs.append(pl.col("minutes").filter(both).sum().alias(f"minutes_{partner}"))
         gap = (pl.col("NO2") - pl.col(partner)).abs()
+        loss = loss_gap(partner)
+        at_loss = (loss > 0) & ((gap - loss).abs() < LOSS_TOLERANCE)
+        equal = both & (gap < TOLERANCE)
+        exprs.append(pl.col("minutes").filter(equal).sum().alias(f"equal_{partner}"))
         for tol in TOLERANCES:
-            same = both & (gap < tol)
+            same = both & ((gap < tol) | at_loss)
             exprs.append(
                 pl.col("minutes").filter(same).sum().alias(f"same_{partner}_{tol_name(tol)}")
             )
@@ -205,6 +252,8 @@ def main() -> tuple[pl.DataFrame, pl.DataFrame]:
         "last_period_utc": wide["time_utc"].max().isoformat(),
         "tolerance": TOLERANCE,
         "tolerances": TOLERANCES,
+        "loss_tolerance": LOSS_TOLERANCE,
+        "cable_losses": {p: [f, start.isoformat()] for p, (f, start) in LOSSES.items()},
         "reference_years": REFERENCE,
         "ratio_window_weeks": RATIO_WINDOW,
         "share_window_weeks": SHARE_WINDOW,

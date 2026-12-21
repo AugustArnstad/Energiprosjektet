@@ -98,6 +98,31 @@ def test_same_price_share_is_time_weighted_at_native_resolution() -> None:
     assert row["share_SE4"] == pytest.approx(0.0)
 
 
+def _one_hour(no2: float, dk1: float, day: dt.date) -> dict:
+    row = {"NO2": no2, "DE": None, "NL": None, "DK1": dk1, "SE4": dk1}
+    wide = pl.DataFrame(
+        {
+            "time_utc": [dt.datetime(day.year, day.month, day.day, 12, tzinfo=dt.UTC)],
+            "minutes": [60],
+        }
+        | {k: pl.Series([v], dtype=pl.Float64) for k, v in row.items()}
+    )
+    return wide.select(coupling._same_price(wide)).row(0, named=True)
+
+
+def test_a_gap_of_one_cable_loss_counts_as_the_same_price() -> None:
+    before, after = dt.date(2021, 2, 17), dt.date(2021, 2, 18)
+    # NO2 exports: DK1 pays 100, NO2 gets 97.1.
+    hour = _one_hour(97.1, 100.0, after)
+    assert hour["same_DK1_0_1"] == 60 and hour["equal_DK1"] == 0
+    assert _one_hour(100.0, 97.1, after)["same_DK1_0_1"] == 60  # and the other way
+    assert _one_hour(97.1, 100.0, before)["same_DK1_0_1"] == 0  # not before the rule
+    assert _one_hour(95.0, 100.0, after)["same_DK1_0_5"] == 0  # more than the loss
+    assert _one_hour(98.5, 100.0, after)["same_DK1_0_5"] == 0  # close, but not at the loss
+    assert _one_hour(97.1, 100.0, after)["same_SE4_0_5"] == 0  # no cable, no loss
+    assert _one_hour(-100.0, -98.0, after)["same_DK1_0_5"] == 0  # negative prices
+
+
 def test_yearly_factors_multiply_to_the_total_change() -> None:
     years = coupling.yearly(coupling.to_wide(_native()), reference=(2025, 2025))
     assert years["factor_total"].is_not_nan().all()

@@ -51,9 +51,12 @@ o.main_chart(d).show(config=o.charts.PLOTLY_CONFIG)
   til nivået før.
 - **NO2 i prosent av tysk pris:** Holder forholdet seg stabilt, endrer prisen i NO2 seg med
   like mange prosent som den tyske. Båndet viser usikkerheten i forholdet over 52 uker.
-- **Samme pris som naboen:** Andelen av tiden prisene er like (innenfor 0,5 EUR/MWh). Den
-  falt gradvis fra 2015 og brått høsten 2024, samtidig som flytbasert kapasitetsberegning ble
-  innført i Norden. Hold musen over for den typiske prisforskjellen.
+- **Samme pris som naboen:** Andelen av tiden prisene er like. Mot Vest-Danmark falt den fra
+  2015 til 2020, holdt seg på et lavere nivå til høsten 2024, og falt så brått, samtidig som
+  flytbasert kapasitetsberegning ble innført i Norden. Vi regner prisene som like når de skiller
+  seg med under 0,5 EUR/MWh, eller med nøyaktig det som går tapt i kabelen (rundt 3 %). Børsen
+  tar hensyn til det tapet, så da er det fortsatt ledig plass på kabelen. Hold musen over for
+  den typiske prisforskjellen.
 - **Fyllingsgrad:** Normalen for en uke er medianen for samme uke de fire årene før og
   etter, uten året selv. De siste årene har kortere vindu.
 - **Modell:** [Regimemodellen](https://github.com/AugustArnstad/Energiprosjektet/tree/main/models/price_regimes)
