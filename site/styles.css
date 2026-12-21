@@ -1,22 +1,64 @@
-/* Insight cards on the front page: equal height, no extra callout margin. */
+/* Insight cards on the front page: one number, one sentence, one label. */
 .insight-cards {
-  row-gap: 1rem;
-  margin-bottom: 2rem;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin: 0.5rem 0 2.5rem;
 }
-.insight-cards .callout {
-  margin: 0;
-  height: 100%;
+@media (max-width: 1100px) {
+  .insight-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 575px) {
+  .insight-cards {
+    grid-template-columns: 1fr;
+  }
+}
+.insight-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.2rem 1rem;
+  border: 1px solid rgba(128, 128, 128, 0.22);
+  border-top: 3px solid #593196;
   border-radius: 0.6rem;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  color: inherit;
+  text-decoration: none;
   transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
-.insight-cards .callout:hover {
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+.insight-card:hover {
+  color: inherit;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
   transform: translateY(-2px);
 }
-.insight-cards .badge {
-  margin-right: 0.35rem;
-  vertical-align: 0.1em;
+.insight-card .number {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 2.6rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #593196;
+  margin-bottom: 0.5rem;
+}
+.insight-card .text {
+  flex: 1;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.insight-card .kind {
+  margin-top: 0.8rem;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+.insight-card.model {
+  border-top-style: dashed;
+}
+.quarto-dark .insight-card {
+  background: rgba(255, 255, 255, 0.03);
+  border-top-color: #a991d4;
+}
+.quarto-dark .insight-card .number {
+  color: #c4b2e8;
 }
 
 /* Smooth view and breathing room */
@@ -30,15 +72,21 @@ h1, h2, h3 {
   letter-spacing: -0.01em;
 }
 
-/* Subtle purple left border on insight cards */
-.insight-cards .callout {
-  border-left: 3px solid #a991d4;
+/* Notes: the site's purple instead of the default blue */
+div.callout-note.callout {
+  border-left-color: #a991d4;
 }
 
-/* Dark mode: soften card shadows (they look like halos on dark bg) */
-[data-bs-theme="dark"] .insight-cards .callout {
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-  border-left-color: #593196;
+/* Chart menus and buttons on a dark page: the hover and active colours are fixed in Plotly */
+.quarto-dark .js-plotly-plot .updatemenu-item-rect,
+.quarto-dark .js-plotly-plot .selector-rect {
+  fill: #35323f !important;
+}
+
+/* Chart toolbar at the bottom, so that it never covers the menus at the top */
+.js-plotly-plot .modebar-container {
+  top: auto !important;
+  bottom: 1.8rem;
 }
 
 /* Footer: subtle separation, smaller text */
@@ -54,4 +102,7 @@ h1, h2, h3 {
   color: #593196;
   margin-bottom: 1.5rem;
   max-width: 46rem;
+}
+.quarto-dark .hero-lead {
+  color: #c4b2e8;
 }

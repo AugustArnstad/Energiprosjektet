@@ -27,3 +27,15 @@ def test_site_renderer_is_default_and_emits_bare_chart() -> None:
     assert "Plotly.newPlot" in html
     assert "cdn.plot.ly" not in html
     assert "mathjax" not in html.lower()
+
+
+def test_dark_theme_covers_the_dark_accents_in_the_charts() -> None:
+    """The theme script swaps colours by exact value, so a changed accent must be changed there."""
+    theme = (SITE / "_chart_theme.html").read_text()
+    assert f'"{charts.THIS_YEAR}":' in theme
+    config = (SITE / "_quarto.yml").read_text()
+    assert "include-in-header: [_plotly.html, _chart_theme.html]" in config
+    for name in ("_daily.py", "_water.py"):  # light-to-dark scales, reversed on a dark page
+        darkest = {"_daily.py": "#0a2f63", "_water.py": "#0f4a96"}[name]
+        assert darkest in (SITE / name).read_text()
+        assert f'"{darkest}":' in theme

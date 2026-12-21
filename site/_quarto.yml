@@ -63,7 +63,7 @@ format:
     css: styles.css
     toc: true
     html-math-method: katex
-    include-in-header: _plotly.html
+    include-in-header: [_plotly.html, _chart_theme.html]
 
 
 # format:
