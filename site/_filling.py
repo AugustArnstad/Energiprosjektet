@@ -14,7 +14,9 @@ import polars as pl
 
 import _charts as charts
 
-DATA_PATH = Path(__file__).resolve().parent.parent / "data" / "processed" / "nve_reservoir.parquet"
+PROCESSED = Path(__file__).resolve().parent.parent / "data" / "processed"
+DATA_PATH = PROCESSED / "nve_reservoir.parquet"
+HYDROLOGY_PATH = PROCESSED / "nve_hydrology.parquet"
 
 AREAS = {
     "NO": "Hele landet",
@@ -44,6 +46,14 @@ MONTHS = [
 
 def load() -> pl.DataFrame:
     return pl.read_parquet(DATA_PATH).filter(pl.col("area").is_in(list(AREAS)))
+
+
+def load_snow(filling: pl.DataFrame) -> pl.DataFrame:
+    """NVE's weekly snow and hydrological balance, up to the newest week in ``filling``.
+
+    NVE also publishes a forecast for the current week, which is left out here.
+    """
+    return pl.read_parquet(HYDROLOGY_PATH).filter(pl.col("week_end") <= filling["week_end"].max())
 
 
 def number(x: float, decimals: int = 1) -> str:
@@ -131,32 +141,96 @@ def point_in_households(df: pl.DataFrame) -> float:
     return national_point_twh(df) * 1e9 / HOUSEHOLD_KWH
 
 
+def snow_stats(snow: pl.DataFrame) -> pl.DataFrame:
+    """Lowest, median and highest snow per area and week over the last 20 complete years."""
+    this_year = snow["iso_year"].max()
+    return (
+        snow.filter(pl.col("iso_year").is_between(this_year - 20, this_year - 1))
+        .group_by("area", "iso_week")
+        .agg(
+            low=pl.col("snow_twh").min(),
+            median=pl.col("snow_twh").median(),
+            high=pl.col("snow_twh").max(),
+        )
+        .sort("area", "iso_week")
+    )
+
+
+def snow_now(snow: pl.DataFrame, area: str = DEFAULT_AREA) -> dict:
+    """The newest week for one area: snow, the median for the week, and NVE's balance."""
+    row = snow.filter(pl.col("area") == area).sort("week_end").row(-1, named=True)
+    median = snow_stats(snow).filter(area=area, iso_week=row["iso_week"])["median"].item()
+    return row | {"median_twh": median}
+
+
+def snow_peaks(snow: pl.DataFrame, area: str = DEFAULT_AREA) -> pl.DataFrame:
+    """The most snow there was in each year, lowest year first.
+
+    The first year of the series and the current year before June are left out, since
+    their peak may be missing.
+    """
+    return (
+        snow.filter(pl.col("area") == area)
+        .group_by("iso_year")
+        .agg(
+            pl.col("snow_twh").max(), first=pl.col("iso_week").min(), last=pl.col("iso_week").max()
+        )
+        .filter((pl.col("first") == 1) & (pl.col("last") >= 23))
+        .select("iso_year", "snow_twh")
+        .sort("snow_twh")
+    )
+
+
+def snow_peak_text(peaks: pl.DataFrame) -> str:
+    """How much snow there was at the most in the newest year, against all other years."""
+    newest = peaks.sort("iso_year").row(-1, named=True)
+    others = peaks.filter(pl.col("iso_year") < newest["iso_year"])
+    normal = others.filter(pl.col("iso_year") >= newest["iso_year"] - 20)["snow_twh"].median()
+    text = (
+        f"I {newest['iso_year']} lå det på det meste snø tilsvarende "
+        f"{number(newest['snow_twh'])} TWh i fjellet. Normalt er toppen "
+        f"{number(normal, 0)} TWh."
+    )
+    # Differences below 0.1 TWh are far smaller than the uncertainty in the snow model.
+    lower = others.filter(pl.col("snow_twh") < newest["snow_twh"] - 0.1)
+    equal = others.filter((pl.col("snow_twh") - newest["snow_twh"]).abs() <= 0.1)
+    if lower.is_empty():
+        text += f" Ingen år siden {others['iso_year'].min()} har hatt en lavere topp"
+        years = " og ".join(str(y) for y in equal["iso_year"].sort())
+        text += f", men {years} var på samme nivå." if years else "."
+    return text
+
+
+def under_or_over(twh: float) -> str:
+    """'11 TWh under' or '3 TWh over'."""
+    return f"{number(abs(twh), 0)} TWh {'under' if twh < 0 else 'over'}"
+
+
 # --- Charts --------------------------------------------------------------------------
 
 PLOTLY_CONFIG = charts.PLOTLY_CONFIG
 
 
-def season_chart(
-    df: pl.DataFrame, areas: list[str] | None = None, compact: bool = False
-) -> go.Figure:
-    """Filling this year and last year by ISO week, against the 20-year min/median/max.
+def season_chart(df: pl.DataFrame, snow: pl.DataFrame) -> go.Figure:
+    """Reservoir filling and the snow above it, by ISO week, on a shared week axis.
 
-    With several areas, a dropdown picks which one is shown.
+    Both panels show this year and last year against the last 20 years. The dropdown
+    switches the area in both panels.
     """
-    areas = areas or list(AREAS)
     this_year = latest(df)["iso_year"].max()
+    all_snow_stats = snow_stats(snow)
     fig = go.Figure()
-    for area in areas:
+    for area in AREAS:
+        visible = area == DEFAULT_AREA
         a = df.filter(pl.col("area") == area)
         stats = a.unique("iso_week").sort("iso_week")
-        visible = area == (DEFAULT_AREA if DEFAULT_AREA in areas else areas[0])
         charts.add_season_band(
             fig,
             x=stats["iso_week"].to_list(),
             low=stats["min_ratio_20y"].to_list(),
             median=stats["median_ratio_20y"].to_list(),
             high=stats["max_ratio_20y"].to_list(),
-            band_label="Spenn, 20 år" if compact else "Laveste–høyeste, siste 20 år",
+            band_label="Laveste–høyeste, siste 20 år",
             hover_format="%{y:.1%}",
             visible=visible,
         )
@@ -172,21 +246,50 @@ def season_chart(
                 visible=visible,
             )
 
-    if len(areas) > 1:
-        labels = [AREAS[a] for a in areas]
-        fig.update_layout(
-            updatemenus=charts.option_menu(labels, 5, active=areas.index(DEFAULT_AREA))
+        first_snow_trace = len(fig.data)
+        a = snow.filter(pl.col("area") == area)
+        stats = all_snow_stats.filter(pl.col("area") == area)
+        charts.add_season_band(
+            fig,
+            x=stats["iso_week"].to_list(),
+            low=stats["low"].to_list(),
+            median=stats["median"].to_list(),
+            high=stats["high"].to_list(),
+            band_label="Laveste–høyeste, siste 20 år",
+            hover_format="%{y:.1f} TWh",
+            visible=visible,
         )
-    return charts.style(
-        fig,
-        yaxis={
-            "title": None if compact else "Fyllingsgrad",
-            "tickformat": ".0%",
-            "range": [0, 1.02],
-        },
-        xaxis={"title": "Uke", "range": [1, 53], "dtick": 4},
-        compact=compact,
+        for year in (this_year - 1, this_year):
+            y = a.filter(pl.col("iso_year") == year).sort("iso_week")
+            charts.add_year_line(
+                fig,
+                x=y["iso_week"].to_list(),
+                y=y["snow_twh"].to_list(),
+                year=year,
+                this_year=year == this_year,
+                hover_format="%{y:.1f} TWh",
+                visible=visible,
+            )
+        for trace in fig.data[first_snow_trace:]:
+            trace.update(yaxis="y2", showlegend=False, name=f"Snø, {trace.name}")
+
+    fig.update_layout(
+        updatemenus=charts.option_menu(
+            list(AREAS.values()), 10, active=list(AREAS).index(DEFAULT_AREA)
+        )
     )
+    charts.style(
+        fig,
+        yaxis={"title": "Fyllingsgrad", "tickformat": ".0%", "range": [0, 1.02],
+               "domain": [0.45, 1]},
+        xaxis={"title": "Uke", "range": [1, 53], "dtick": 4, "anchor": "y2"},
+    )  # fmt: skip
+    return fig.update_layout(
+        height=640,
+        hoversubplots="axis",
+        yaxis2={"title": "Snø (TWh)", "domain": [0, 0.38], "rangemode": "tozero",
+                "showgrid": True, "gridcolor": charts.GRID},
+    )  # fmt: skip
 
 
 def deviation_chart(df: pl.DataFrame) -> go.Figure:
