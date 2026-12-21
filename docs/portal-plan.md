@@ -96,7 +96,7 @@ eksempel til Politikk og vedtak, og virkningen på forbruket til Kraftbalansen.
 | Produksjon, forbruk og nettap per område | Elhub, åpne data | Åpent, CC BY 4.0 | **Ferdig**, månedlig, fra 2021 |
 | Vind og temperatur | Open-Meteo (ERA5 og værmodeller) | Åpent, ikke-kommersiell bruk, krever kreditering | **Nå** |
 | Hendelser | Manuell YAML, senere forslag fra agentene | | **Nå** |
-| Snø, tilsig og hydrologisk balanse | NVE, hydrologiske data til kraftsituasjonsrapporten | Åpent, uten dokumentert API | **Snø ferdig**, ukentlig |
+| Tilsig og snø | NVE HydAPI | Gratis nøkkel | Nøkkelen er på plass |
 | Priser NO2, DE, NL, DK1, SE4 | Energy-Charts (data fra Bundesnetzagentur / SMARD.de) | Åpent, CC BY 4.0, krever kreditering | **Ferdig**, daglig, fra 2015 |
 | Priser NO1, NO3, NO4, NO5 | ENTSO-E og Energy-Charts har dem | Kan **ikke** publiseres: spotpriser (12.1.D) står ikke på ENTSO-Es [liste over data til fri gjenbruk](https://transparencyplatform.zendesk.com/hc/en-us/articles/40921911218961-Legal-Terms-and-Conditions) | Bare lokalt, til modellene |
 | Pris Storbritannia (NSL) | Ingen åpen kilde funnet ennå | | Uavklart |
@@ -110,7 +110,7 @@ eksempel til Politikk og vedtak, og virkningen på forbruket til Kraftbalansen.
 1. **Nå, uten nøkler:** sidearkitektur, Open-Meteo (vind på kontinentet, temperatur i
    Norge), hendelseslogg med side og markører, priser for NO2 og naboland fra
    Energy-Charts.
-2. **Tilsig** på siden om fyllingsgrad. Snøen er på plass, og tilsiget ligger i samme tabell.
+2. **Når August har HydAPI-nøkkel:** tilsig og snø på siden om fyllingsgrad.
 3. **Nå som ENTSO-E-nøkkelen er her:** flyten på siden; priser for resten av Norge bare
    lokalt, i datasettet til modellen;
    modellen på ekte data; Pris og regimer-siden.
