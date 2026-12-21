@@ -1,6 +1,6 @@
-# Scenario tool (DRAFT, awaiting August's review)
+# Scenario tool
 
-Computes the numbers behind the draft page `site/utkast/scenario.qmd`: what the price in the five
+Computes the numbers behind the page `site/scenario.qmd`: what the price in the five
 Norwegian areas would have been with a cable closed, more or less water, more or less use, or
 another amount of German wind. It is a calculation from the observed year, not a forecast, and it
 does not compete with the weekly model in `models/trends`.
@@ -47,7 +47,7 @@ The equations are on the page and in `model.py`. In short:
 from ENTSO-E. Swedish prices come from `ingest/local_prices.py`, also git-ignored. The files on the
 site hold only open observed prices (Norwegian areas), exchange, and the changes from the model.
 **Unresolved:** we have found no terms that clearly allow publishing results derived from the
-closed series.
+closed series. August chose on 2026-12-21 to publish for now and settle this later.
 
 ## Running
 
