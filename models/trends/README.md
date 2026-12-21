@@ -12,9 +12,14 @@ Two kinds of target, one model:
 | `level <zone>` | asinh(weekly mean price) | DE price (not for DE itself) | NO2 filling (NO2 only) |
 | `coupling NO2-<n>` | empirical logit of the share of the week with the same price | – | NO2 filling |
 
-Zones now: NO2, DE, NL, DK1, SE4 (the openly licensed ones). NO1, NO3–NO5 and more
-neighbours need ENTSO-E (API key, not set up yet); `TARGETS` in `fit.py` then gains rows,
-and the continental driver can become a cable-weighted neighbour index in `data.build`.
+Zones: NO2, DE, NL, DK1, SE4 (openly licensed prices, results in `results/trends/`). NO1 and
+NO3–NO5 use their own filling and prices that may not be published: fetch them with
+`uv run python -m ingest.local_prices`; results go to `results/local/trends/` (git-ignored).
+
+Optional terms, off by default and awaiting August's decision
+([proposal](../../docs/modell-v4-flyt-og-sno.md), `extensions.py`): snow and soil water
+(`snow=True`, needs `data/processed/nve_hydrology.parquet`) and net export (`flow="same"` or
+`"lagged"`).
 
 ## Model
 
@@ -77,9 +82,9 @@ events after the training period left out). `uv run python -m models.trends.chec
 - Synthetic recovery (slow test, and 20 extra simulations with random true steps): 90 %
   coverage 0.80 / 0.95 / 0.90 for a step that coincides with a β step, a zero step, and a
   separate step; posterior median ≈ 0.9 × truth (mild shrinkage); 0 divergences.
-- **Placebo events** on real data (8 fake dates ≥ 6 months from real events, one at a time):
-  `level NO2` 0 of 16 intervals exclude zero, `coupling NO2-DK1` 1 of 8. Calibrated or
-  conservative.
+- **Placebo events** on real data (10 fake dates ≥ 20 weeks from real events, one at a time):
+  for `level NO2`, 2 of 20 intervals exclude zero (level step at 2025-04, β step at 2016-02),
+  as expected for 90 % intervals. `coupling NO2-DK1` 1 of 8 with the old dates, see below.
 - Residuals (standardised innovations, Student-t model): lag-1 autocorrelation 0.005,
   excess kurtosis −0.2, 3 % beyond ±2.
 - All 9 real fits: 0 divergences, R-hat ≤ 1.004, bulk ESS ≥ 1 400, 11–19 s each.

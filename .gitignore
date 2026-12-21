@@ -45,3 +45,7 @@ data/raw/worldbank/
 forskning/**/*.parquet
 forskning/**/*.nc
 forskning/**/.cache/
+
+# Data that may not be published (e.g. ENTSO-E day-ahead prices), and results that use it
+data/local/
+results/local/

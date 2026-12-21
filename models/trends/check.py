@@ -8,7 +8,7 @@
    a forecaster could not have known their effect.
 2. Residuals of the chosen variant on all weeks: standardised one-step innovations should be
    roughly iid N(0, 1); we report lag-1 autocorrelation, kurtosis and the share beyond +-2.
-3. Placebo events: fake dates at least half a year from every real event, added one at a
+3. Placebo events: fake dates at least 20 weeks from every real event, added one at a
    time. With a calibrated model about 10 % of them get a 90 % interval excluding zero.
 
 Writes results/trends/checks_<slug>.json.
@@ -41,10 +41,12 @@ PLACEBO_DATES = [
         (2017, 9),
         (2018, 11),
         (2019, 9),
-        (2023, 5),
-        (2023, 12),
         (2016, 2),
         (2018, 3),
+        (2021, 5),
+        (2024, 6),
+        (2025, 4),
+        (2026, 5),
     ]
 ]
 
