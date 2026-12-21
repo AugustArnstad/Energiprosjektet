@@ -34,6 +34,8 @@ website:
             text: Har vi strøm til overs?
           - href: forbruk.qmd
             text: Hvem bruker strømmen?
+          - href: nettet.qmd
+            text: Er nettet flaskehalsen?
       - href: verden.qmd
         text: Verden
       - href: politikk.qmd

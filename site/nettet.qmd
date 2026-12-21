@@ -1,0 +1,136 @@
+---
+title: "Er nettet flaskehalsen?"
+description-meta: "Hvor i Norge det er strøm til overs, hva flaskehalser i nettet betyr for prisen, og køen for å koble seg til."
+toc: false
+execute:
+  echo: false
+---
+
+```{python}
+import _grid as g
+
+balance, proj = g.grid.load()
+years = g.surplus(balance)
+last = years["year"].max()
+now = dict(years.filter(year=last).select("area", "surplus").iter_rows())
+gap = g.grid.price_gap(proj)
+n = g.number
+
+use, make = g.queue(proj), g.queue(proj, purpose="produksjon")
+waiting = sum(use.values())
+ssb = g.net_export(last)
+average_mw = years.filter(year=last)["consumption"].sum() * 1e6 / 8760
+```
+
+::: {.hero-lead}
+Ofte, ja. Norge har strøm til overs, men mye av den lages langt fra der den brukes. I 2025 var
+strømmen `{python} n(gap["high"] - gap["low"])` øre dyrere i Sør-Norge enn i Nord-Norge. NVEs tall
+fordeler forskjellen på flaskehalser i nettet, og to tredeler av den ligger i Sverige.
+:::
+
+## Overskuddet er på den andre siden av landet {#omraader}
+
+Strømmen hvert område lager, minus det som brukes og går tapt i nettet. Søylene er
+`{python} last`, og prikkene er årene før.
+
+```{python}
+#| column: page
+g.surplus_chart(years).show(config=g.charts.PLOTLY_CONFIG)
+```
+
+- **Øst-Norge mangler `{python} n(-now["NO1"])`&nbsp;TWh** og har brukt mer enn det lager
+  alle årene i figuren.
+- **Sør-Norge og Vest-Norge har mest til overs,** med `{python} n(now["NO2"] + now["NO5"])`&nbsp;TWh
+  til sammen.
+- **Nord-Norge har `{python} n(now["NO4"])`&nbsp;TWh til overs,** men nettet ut av området er svakt.
+
+## Derfor var strømmen dyrere i sør {#pris}
+
+Når en ledning er full, får områdene på hver side ulik pris. NVE har regnet ut hvor mye hver
+flaskehals flyttet prisen i 2025. Her er forskjellen mellom Nord-Norge og Sør-Norge delt opp.
+
+```{python}
+#| column: page
+g.gap_chart(gap).show(config=g.charts.PLOTLY_CONFIG)
+```
+
+- **Det svenske nettet betyr mest.** NVE skriver at flaskehalser i Sverige trakk prisen i Nord-Norge
+  ned med rundt 50&nbsp;øre, og flaskehalser i Norge med rundt 10&nbsp;øre
+  ([s. 40](https://publikasjoner.nve.no/rapport/2026/rapport2026_17.pdf#page=40)).
+- **I Norge er det Vestlandet som skiller seg ut.** Svakt nett der løftet prisen i Sør-Norge med
+  6&nbsp;øre og i Øst-Norge med 2&nbsp;øre, og senket den i Vest-Norge og Midt-Norge med 11&nbsp;øre.
+- **Nettet er ikke hele forklaringen.** Prisen var lav i nord også fordi området hadde mye strøm til
+  overs, og høyere i sør blant annet fordi prisene var høye i landene rundt
+  ([s. 8](https://publikasjoner.nve.no/rapport/2026/rapport2026_17.pdf#page=8)).
+- **Flaskehalser har to sider.** De holdt prisen nede i nord. Et sterkere nett kan derfor gjøre
+  strømmen dyrere der.
+
+## Hjelper det å bygge mer nett? {#utbygging}
+
+Statnett har regnet på 2031 med tre ulike nett. Alt annet er likt.
+
+```{python}
+#| column: page
+g.planned_chart(proj).show(config=g.charts.PLOTLY_CONFIG)
+```
+
+- **Uten nye ledninger blir prisforskjellene større** på fem av seks strekninger enn med nettet som er
+  planlagt.
+- **Med hele målnettet er forskjellene mye mindre,** og nesten borte sør i landet. Det er et
+  tankeeksperiment, for målnettet er ikke ferdig i 2031.
+- **Mer forbruk i nord hjelper også.** Forskjellen mellom Midt-Norge og Nord-Norge faller fra 26 i
+  2026 til 12&nbsp;€/MWh i 2031, selv med dagens nett. Statnett forklarer det med at forbruket i nord
+  øker ([s. 80](https://www.statnett.no/globalassets/for-aktorer-i-kraftsystemet/planer-og-analyser/lma/langsiktig-markedsanalyse_2026-2060.pdf#page=80)).
+
+## Køen for å koble seg til {#koe}
+
+Nettet kan også være flaskehalsen for dem som vil bruke strømmen.
+
+```{python}
+#| column: page
+g.queue_chart(proj).show(config=g.charts.PLOTLY_CONFIG)
+```
+
+- **`{python} n(waiting)`&nbsp;MW forbruk venter på å koble seg til.** Hele Norge bruker i snitt rundt
+  `{python} n(round(average_mw, -3))`&nbsp;MW. Rundt halvparten av det som venter, er datasentre.
+- **Ikke alt blir bygget.** For hydrogen og ammoniakk har det som venter, falt fra 5&nbsp;100 til
+  3&nbsp;400&nbsp;MW på ett år ([s. 31](https://publikasjoner.nve.no/rapport/2026/rapport2026_17.pdf#page=31)).
+- **Ny produksjon venter også,** med `{python} n(sum(make.values()))`&nbsp;MW
+  ([s. 32](https://publikasjoner.nve.no/rapport/2026/rapport2026_17.pdf#page=32)).
+- **Nord for Svartisen er det stopp.** I april 2026 sluttet Statnett midlertidig å gi plass til nytt,
+  stort industriforbruk der.
+
+## Hva sier NVE og Statnett? {#partene}
+
+| | |
+|---|---|
+| **NVE** | Flaskehalser i nettet økte prisforskjellene mellom nord og sør i 2025 ([s. 8](https://publikasjoner.nve.no/rapport/2026/rapport2026_17.pdf#page=8)). For datasentrene vil nettet trolig bety mer enn strømprisen for hvor mye de kan vokse ([s. 4](https://publikasjoner.nve.no/rapport/2026/rapport2026_17.pdf#page=4)). |
+| **Statnett** | Som regel er det nye ledninger som betyr mest for å få ned prisforskjellene. I Nord-Norge betyr det også mye at overskuddet blir mindre ([s. 80](https://www.statnett.no/globalassets/for-aktorer-i-kraftsystemet/planer-og-analyser/lma/langsiktig-markedsanalyse_2026-2060.pdf#page=80)). |
+
+: {tbl-colwidths="[15,85]"}
+
+::: {.callout-note collapse="true"}
+## Slik har vi regnet
+
+- **Overskudd per område** er produksjon minus forbruk minus nettap, fra timesdata hos Elhub.
+  Summen for hele landet i `{python} last` er `{python} n(sum(now.values()), 1)`&nbsp;TWh. SSB har
+  `{python} n(ssb, 1)`.
+- **Prisforskjellen:** NVE deler prisen i hvert område i en felles pris (Øst-Danmark) og et bidrag fra
+  hver gruppe flaskehalser. Den felles prisen er lik for begge områdene. Vi har trukket bidragene i
+  nord fra bidragene i sør og summert dem per land.
+- **Hvor flaskehalsen er, er omtrentlig.** Én flaskehals kan bestå av flere ledninger i flere områder.
+  NVE skriver at inndelingen bare er en indikasjon på plassering.
+- **Statnetts tall** gjelder scenarioet Medium. Så vidt vi forstår, er de snittet av forskjellen time
+  for time, og kan derfor ikke sammenlignes direkte med NVEs snittpriser.
+- **Køen per område** er lest av en figur og avrundet til nærmeste 50&nbsp;MW. Totalen er fra teksten.
+:::
+
+## Kilder
+
+- **Produksjon, forbruk og nettap:** [Elhub](https://elhub.no/data/apnedata/) (CC BY 4.0).
+- **NVE:** [Status og utvikling i kraftsystemet 2025–2030](https://publikasjoner.nve.no/rapport/2026/rapport2026_17.pdf),
+  mai 2026. Køen er fra Statnetts register i mai 2026.
+- **Statnett:** [Langsiktig markedsanalyse 2026–2060](https://www.statnett.no/globalassets/for-aktorer-i-kraftsystemet/planer-og-analyser/lma/langsiktig-markedsanalyse_2026-2060.pdf),
+  oktober 2026.
+
+[Alle tallene fra rapportene, med sidetall](https://github.com/AugustArnstad/Energiprosjektet/blob/main/data/projections/grid.csv).

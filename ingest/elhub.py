@@ -1,12 +1,16 @@
-"""Elhub open data: electricity use in data centres, and Norgespris (the fixed-price scheme).
+"""Elhub open data: data centres, Norgespris (the fixed-price scheme) and balance per area.
 
 Open files, no key: https://elhub.no/data/apnedata/. Licence CC BY 4.0, credit "Elhub".
 
-Two datasets are fetched by the monthly job (``uv run python -m ingest.elhub``):
+These datasets are fetched by the monthly job (``uv run python -m ingest.elhub``):
 - ``consumption_datacenter_per_mba_day``: kWh per day and price area, for metering points
   registered with industry codes 63.100 and 63.110 (SN2025).
 - ``norgespris_count_per_mba_consumption_group``: metering points with Norgespris, and all
   metering points, per day and price area, for homes and holiday homes.
+- ``production_per_group_mba_hour``, ``consumption_per_group_mba_hour`` and
+  ``gridloss_per_hour_mba``: hourly and large (up to 120 MB), so they are summed to GWh per
+  month and price area before they are stored. Production minus use minus losses is what the
+  area sends to its neighbours. Summed over Norway it matches SSB's net export.
 
 One dataset is a closed extract (1 October 2023 to 30 April 2026) and is never updated:
 hourly use for homes in NO1, NO2 and NO5, split by yearly use and by when, if at all, the
@@ -22,6 +26,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import io
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
@@ -132,6 +137,85 @@ def update() -> None:
         print(f"Elhub {name}: {added} new raw rows, to {df['date'].max()}")
 
 
+# Balance per price area --------------------------------------------------------------
+
+# kind -> (dataset, value column, number of values per GWh)
+BALANCE = {
+    "production": ("production_per_group_mba_hour", "VOLUME_KWH", 1e6),
+    "consumption": ("consumption_per_group_mba_hour", "VOLUME_KWH", 1e6),
+    "loss": ("gridloss_per_hour_mba", "GRIDLOSS_MWH", 1e3),
+}
+BALANCE_NAME = "balance.parquet"
+BALANCE_KEY = ["month", "area", "kind"]
+
+
+def sum_months(csv: bytes, kind: str) -> pl.DataFrame:
+    """GWh per month and area, with the number of hours that have data."""
+    _, column, per_gwh = BALANCE[kind]
+    return (
+        pl.scan_csv(csv, infer_schema_length=None)
+        .group_by(
+            month=(pl.col("START_TIME").str.slice(0, 7) + "-01").str.to_date(),
+            area="PRICE_AREA",
+        )
+        .agg(gwh=pl.col(column).sum() / per_gwh, hours=pl.col("START_TIME").n_unique())
+        .select("month", "area", pl.lit(kind).alias("kind"), "gwh", "hours")
+        .sort("month", "area")
+        .collect()
+    )
+
+
+def fetch_balance() -> pl.DataFrame:
+    def one(kind: str) -> pl.DataFrame:
+        response = httpx.get(_url(BALANCE[kind][0]), timeout=600, follow_redirects=True)
+        response.raise_for_status()
+        return sum_months(response.content, kind)
+
+    # The server is slow, so fetch the three files at the same time.
+    with ThreadPoolExecutor() as pool:
+        return pl.concat(pool.map(one, BALANCE))
+
+
+def process_balance(raw: pl.DataFrame) -> pl.DataFrame:
+    """One row per month and area, only months where all three series are complete."""
+    days = pl.col("month").dt.month_end().dt.day().cast(pl.Int64)
+    # One hour less in March and one more in October, because of daylight saving time.
+    complete = (pl.col("hours").cast(pl.Int64) - 24 * days).abs() <= 1
+    return (
+        latest(raw, BALANCE_KEY)
+        .filter(complete)
+        .pivot(on="kind", index=["month", "area"], values="gwh")
+        .drop_nulls()
+        .select("month", "area", *BALANCE)
+        .with_columns(surplus=pl.col("production") - pl.col("consumption") - pl.col("loss"))
+        .sort("month", "area")
+    )
+
+
+def validate_balance(df: pl.DataFrame) -> None:
+    problems = []
+    months = df["month"].unique().sort()
+    expected = pl.date_range(months.min(), months.max(), "1mo", eager=True)
+    if len(months) != len(expected) or df.height != len(months) * len(AREAS):
+        problems.append("missing months or areas")
+    if (df.select("production", "consumption", "loss").min_horizontal() < 0).any():
+        problems.append("negative values")
+    share = df["loss"].sum() / df["consumption"].sum()
+    if not 0.03 < share < 0.10:
+        problems.append(f"grid losses are {share:.0%} of use")
+    if problems:
+        raise ValueError("Elhub balance failed validation:\n- " + "\n- ".join(problems))
+
+
+def update_balance() -> None:
+    fetched_at = dt.datetime.now(dt.UTC).replace(tzinfo=None)
+    added = append_raw(fetch_balance(), RAW_DIR / BALANCE_NAME, BALANCE_KEY, fetched_at)
+    df = process_balance(pl.read_parquet(RAW_DIR / BALANCE_NAME))
+    validate_balance(df)
+    df.write_parquet(PROCESSED_DIR / BALANCE_NAME)
+    print(f"Elhub {BALANCE_NAME}: {added} new raw rows, to {df['month'].max()}")
+
+
 # The Norgespris extract -----------------------------------------------------------------
 
 STATUS = {"Not ordered": "none", "Ordered early": "early", "Ordered late": "late"}
@@ -184,3 +268,4 @@ if __name__ == "__main__":
         save_norgespris(args.norgespris)
     else:
         update()
+        update_balance()

@@ -98,9 +98,9 @@ b.production_chart(balance).show(config=b.charts.PLOTLY_CONFIG)
 - **Forbruket vokser sakte.** Det økte fra `{python} f"{use[2015]:.0f}"` TWh i 2015 til
   `{python} f"{use[2025]:.0f}"` TWh i 2025. Se [hvem som bruker strømmen](forbruk.qmd).
 
-## Kommer senere
+## Les videre
 
-Om nettet er flaskehalsen: køen for å koble seg til, og forskjellene mellom landsdelene.
+[Hvem bruker strømmen?](forbruk.qmd) · [Er nettet flaskehalsen?](nettet.qmd)
 
 ## Kilder
 
