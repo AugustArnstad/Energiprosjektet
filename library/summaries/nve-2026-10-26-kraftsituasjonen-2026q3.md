@@ -8,6 +8,7 @@ dokumenttype: kvartalsrapport
 periode_dekket: 2026-06-29 til 2026-09-27
 prisområder: [NO1, NO2, NO3, NO4, NO5, SE1, SE2, SE3, SE4, DK1, DK2]
 temaer: [spotpris, fyllingsgrad, tilsig, import-eksport, utenlandskabler, nett-kapasitet, vindkraft, kjernekraft, forbruk, gass, kostnader]
+flaggskip: [strømpris, kraftbalanse]
 lest_av: kildeleser
 lest_dato: 2026-12-19
 ---

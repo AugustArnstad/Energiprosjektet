@@ -8,6 +8,7 @@ dokumenttype: rapport
 periode_dekket: 2026-01-01 til 2060-12-31
 prisområder: [NO1, NO2, NO3, NO4, NO5]
 temaer: [spotpris, import-eksport, utenlandskabler, nett-kapasitet, vindkraft, havvind, kjernekraft, forbruk, vannkraft, gass, politikk, prognose]
+flaggskip: [kraftbalanse, strømpris, kjernekraft-havvind]
 lest_av: kildeleser
 lest_dato: 2026-12-19
 ---

@@ -35,8 +35,8 @@ Du er innsamler for Energiprosjektet. Jobben din er å finne ut **hva som er nyt
 # Kø <ÅÅÅÅ-MM-DD>
 
 ## Les (relevante)
-| Prioritet | Utgiver | Publisert | Tittel | URL | Hvorfor relevant (én setning) |
-|---|---|---|---|---|---|
+| Prioritet | Flaggskip | Utgiver | Publisert | Tittel | URL | Hvorfor relevant (én setning) |
+|---|---|---|---|---|---|---|
 
 ## Hoppet over
 | Utgiver | Tittel | URL | Grunn |
@@ -52,6 +52,7 @@ Kilder som ikke kunne leses, sider som har flyttet, osv.
 ## Regler
 - Ta bare med dokumenter fra kildene i `sources.yaml`. Finner du en relevant kilde som ikke står der, foreslå den under «Problemer». Ikke legg den til selv.
 - Ikke ta med noe som allerede finnes i `summaries/` eller `seen.csv`.
+- Merk hvert dokument med flaggskip fra bibliotekprinsippene, hjemmesiden først. Ber August om bare ett flaggskip, let bare etter dokumenter til det.
 - Er du i tvil om relevans, ta det med på lav prioritet heller enn å hoppe over det.
 - Sjekk kildelista mot «Balanse i kildelista». Mangler en gruppe, foreslå konkrete kilder under «Problemer».
 - Maks 15 dokumenter i «Les» per kjøring. Prioriter etter `prioritet` og så nyhet.

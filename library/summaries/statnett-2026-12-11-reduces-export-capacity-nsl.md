@@ -8,6 +8,7 @@ dokumenttype: pressemelding
 periode_dekket: 2026-12-13 til ikke angitt (kapasiteten skal vurderes månedlig)
 prisområder: []   # dokumentet nevner ingen prisområder (NO1–NO5); omtaler bare forbindelsen Norge–Storbritannia
 temaer: [import-eksport, utenlandskabler, nett-kapasitet, politikk]
+flaggskip: [strømpris, politikk]
 lest_av: kildeleser
 lest_dato: 2026-12-19
 ---
