@@ -20,7 +20,7 @@ import polars as pl
 from scenarios import data
 from scenarios.model import WATER, Base, Scenario, prepare, run
 
-OUT = data.ROOT / "site" / "utkast" / "scenario"
+OUT = data.ROOT / "site" / "scenario"
 PERIODS = {"2025": dt.date(2024, 12, 30), "siste52": dt.date(2025, 12, 15)}
 AXES = {
     "nordlink": (1400, 700, 0),

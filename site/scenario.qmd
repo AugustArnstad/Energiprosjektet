@@ -2,7 +2,6 @@
 title: "Hva om året hadde vært annerledes?"
 description-meta: "Steng en kabel, tøm magasinene eller øk forbruket, og se hva en modell gir for strømprisen i de fem prisområdene."
 toc: false
-draft: true
 resources:
   - scenario/*.json
 page-layout: full
@@ -46,7 +45,7 @@ Modellen starter med det som faktisk skjedde, time for time, og regner bare ut *
 
 - **Strømmen går dit prisen er høyest**, så langt linjene og kablene rekker.
 - **Vannet forsvinner ikke.** Det som ikke brukes, blir liggende i magasinene og gir lavere pris i ukene
-  etter. Hvor mye, er hentet fra [ukemodellen vår](../om.qmd), som er tilpasset prisene siden 2015.
+  etter. Hvor mye, er hentet fra [ukemodellen vår](om.qmd), som er tilpasset prisene siden 2015.
 - **Tysk pris** følger vind, sol og forbruk slik den har gjort i samme periode. Britisk og finsk pris er
   holdt fast.
 

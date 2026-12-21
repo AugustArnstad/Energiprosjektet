@@ -26,6 +26,8 @@ website:
             text: Fyllingsgrad
           - href: kontinentet.qmd
             text: Kontinentet
+          - href: scenario.qmd
+            text: Hva om året hadde vært annerledes?
           - href: hendelser.qmd
             text: Hendelser
       - href: kjernekraft-havvind.qmd
