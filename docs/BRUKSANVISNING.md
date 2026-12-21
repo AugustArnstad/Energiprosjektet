@@ -171,6 +171,7 @@ Utforsking med MCP er til å finne ut hva som er interessant. Det som skal på s
 
 | Når | Hva |
 |---|---|
+| **Når du setter deg ned** | `git pull` i prosjektmappen, som alltid står på `main`. Claude gjør det samme først i hver økt, og lager grener i egne mapper under `.claude/worktrees/`. |
 | **Hver dag** (automatisk) | Nattjobben henter data. Du gjør ingenting, med mindre det kommer en feil-issue. |
 | **Mandag** | `/oppdater-bibliotek`, og les gjennom køen (10 min). |
 | **Ukentlig** | Modellen refittes automatisk. Se på resultatoversikten. |
@@ -180,6 +181,7 @@ Utforsking med MCP er til å finne ut hva som er interessant. Det som skal på s
 ---
 
 ## 8. Når noe går galt
+- **`git pull` stopper med «untracked working tree files»:** filene fra et møte ligger løst i mappen og kommer også inn fra GitHub. Be Claude rydde: like kopier slettes, og er noe ulikt, blir du spurt.
 - **Agenten eller kommandoen finnes ikke:** start en ny samtale, og sjekk `/agents`. Sjekk at filen ligger i en mappe under `.claude/agents/`, eller rett i `.claude/commands/` (med punktum foran `claude`).
 - **MCP-server er ikke tilkoblet:** `/mcp`. Sjekk at `node -v` virker, og prøv `claude mcp remove <navn>` og legg den til på nytt.
 - **Agenten gjør for mye på én gang:** avbryt med `Esc`, og bruk planmodus.
