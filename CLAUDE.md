@@ -63,7 +63,7 @@ models/            August's models (price_regimes/, wind_vs_nuclear/)
 results/           model output (JSON/Parquet) read by the site
 site/              Quarto project; shared chart helpers in site/_charts.py
 docs/              plans, design notes and the two principle documents (see below)
-library/           report library: sources.yaml, queue/, summaries/ (raw/ is gitignored)
+library/           report library: sources.yaml, queue/, summaries/, tall/ (raw/ is gitignored)
 reports/kontekst/  background drafts from the kobler agent (status: utkast until approved)
 redaksjon/<date>/  editorial meetings: screenshots, pitches, beslutning.md
 .claude/agents/    subagents, one folder per team: bibliotek/, redaksjon/, forskning/

@@ -1,0 +1,17 @@
+aktør,scenario,størrelse,verdi,enhet,år,forutsetning,kilde,side,avlest_fra
+NVE,Historikk,kraftbalanse,12,TWh,2020,normalår,nve-2026-05-19-status-kraftsystemet-2025-2030,14,"figur 10, avlest"
+NVE,Historikk,kraftbalanse,14,TWh,2021,normalår,nve-2026-05-19-status-kraftsystemet-2025-2030,14,"figur 10, avlest"
+NVE,Historikk,kraftbalanse,20,TWh,2022,normalår,nve-2026-05-19-status-kraftsystemet-2025-2030,14,"figur 10, avlest"
+NVE,Historikk,kraftbalanse,22,TWh,2023,normalår,nve-2026-05-19-status-kraftsystemet-2025-2030,14,"figur 10, avlest"
+NVE,Historikk,kraftbalanse,18,TWh,2024,normalår,nve-2026-05-19-status-kraftsystemet-2025-2030,14,"figur 10, avlest"
+NVE,Framskriving 2026,kraftbalanse,15,TWh,2025,normalår,nve-2026-05-19-status-kraftsystemet-2025-2030,14,tekst
+NVE,Framskriving 2026,kraftbalanse,14,TWh,2026,normalår,nve-2026-05-19-status-kraftsystemet-2025-2030,14,"figur 10, avlest"
+NVE,Framskriving 2026,kraftbalanse,12,TWh,2027,normalår,nve-2026-05-19-status-kraftsystemet-2025-2030,14,"figur 10, avlest"
+NVE,Framskriving 2026,kraftbalanse,9,TWh,2028,normalår,nve-2026-05-19-status-kraftsystemet-2025-2030,14,"figur 10, avlest"
+NVE,Framskriving 2026,kraftbalanse,7,TWh,2029,normalår,nve-2026-05-19-status-kraftsystemet-2025-2030,14,"figur 10, avlest"
+NVE,Framskriving 2026,kraftbalanse,4,TWh,2030,normalår,nve-2026-05-19-status-kraftsystemet-2025-2030,14,tekst
+NVE,Framskriving 2026,forbruk,157,TWh,2030,temperaturkorrigert,nve-2026-05-19-status-kraftsystemet-2025-2030,21,tekst
+NVE,Framskriving 2026,produksjon,158,TWh,2025,normalår,nve-2026-05-19-status-kraftsystemet-2025-2030,27,tekst
+NVE,Framskriving 2026,produksjon,161,TWh,2030,normalår,nve-2026-05-19-status-kraftsystemet-2025-2030,27,tekst
+NVE,Framskriving 2026,forbruk datasentre,3,TWh,2025,,nve-2026-05-19-status-kraftsystemet-2025-2030,23,tekst
+NVE,Framskriving 2026,forbruk datasentre,8,TWh,2030,,nve-2026-05-19-status-kraftsystemet-2025-2030,23,tekst

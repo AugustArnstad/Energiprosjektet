@@ -8,6 +8,7 @@ dokumenttype: rapport
 periode_dekket: 2025-01-01 til 2030-12-31
 prisområder: [NO1, NO2, NO3, NO4, NO5]
 temaer: [spotpris, kraftbalanse, forbruk, vannkraft, solkraft, vindkraft, havvind, nett-kapasitet, flytbasert, fyllingsgrad, import-eksport, utenlandskabler, politikk]
+flaggskip: [kraftbalanse, strømpris]
 lest_av: kildeleser
 lest_dato: 2026-12-19
 ---

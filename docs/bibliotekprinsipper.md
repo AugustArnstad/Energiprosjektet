@@ -12,7 +12,8 @@ library/
 ├── seen.csv          # alle URL-er innsamler har vurdert
 ├── queue/            # køfiler fra innsamler, én per kjøring
 ├── raw/              # originaldokumenter (i .gitignore)
-└── summaries/        # sammendrag fra kildeleser (i git)
+├── summaries/        # sammendrag fra kildeleser (i git)
+└── tall/             # tallrader fra kildeleser, én CSV per dokument (i git)
 reports/kontekst/     # utkast fra kobler
 data/events.yaml      # hendelsesloggen
 ```
@@ -47,11 +48,37 @@ Eksempel: `nve-2026-10-15-kvartalsrapport-q3`. Datoen er publiseringsdatoen.
 | `periode_dekket` | to datoer | perioden dokumentet handler om |
 | `prisområder` | liste | bare de som faktisk omtales: `NO1`–`NO5`, `DE`, `GB`, `NL`, `DK1`, `SE3`, ... |
 | `temaer` | liste | bare fra listen under |
+| `flaggskip` | liste | hvilke sider dokumentet hører til, se under. Den første er hjemmesiden. |
 | `lest_av`, `lest_dato` | tekst, dato | |
 
 ## Faste temaer
 `spotpris`, `prisområder`, `fyllingsgrad`, `tilsig`, `snø`, `import-eksport`, `utenlandskabler`, `nett-kapasitet`, `flytbasert`, `kraftbalanse`, `forbruk`, `vindkraft`, `havvind`, `solkraft`, `kjernekraft`, `vannkraft`, `gass`, `co2`, `kontinentet`, `politikk`, `strømstøtte`, `kostnader`, `prognose`.
 Nye temaer foreslås til August, og legges ikke til fritt.
+
+## Flaggskip
+Hvert dokument merkes med de temasidene det er relevant for: `strømpris`, `kjernekraft-havvind`, `kraftbalanse`, `verden`, `politikk`. Den første i listen er dokumentets **hjemmeside**. Et faktum forklares bare på hjemmesiden sin, og de andre sidene lenker dit.
+
+## Tallrader
+Tall som kan sammenlignes mellom aktører, lagres også som rader i `library/tall/<id>.csv`. Det gjør tabellene «Hva sier partene» mulige.
+
+| Kolonne | Innhold |
+|---|---|
+| `aktør` | den som står bak tallet, ikke den som siterer det |
+| `scenario` | navnet kilden selv bruker, f.eks. `Medium`. Har kilden bare ett anslag, skriv `Hovedanslag`. |
+| `størrelse` | fast navn, se under |
+| `verdi` | ett tall. Et spenn blir to rader, med `(lav)` og `(høy)` etter scenarioet. |
+| `enhet` | som i kilden, f.eks. `TWh`, `MW`, `øre/kWh` |
+| `år` | året tallet gjelder |
+| `forutsetning` | det som må være likt for at tall kan sammenlignes, f.eks. `normalår`, `2025-kroner`, `rente 6 %` |
+| `kilde` | dokumentets `id` |
+| `side` | sidetall |
+| `avlest_fra` | `tekst`, `tabell`, `figur, tall i figuren` eller `figur, avlest`. Det siste betyr omtrentlig verdi. |
+
+**Faste størrelser:** `kraftbalanse`, `produksjon`, `forbruk`, `forbruk datasentre`, `reservert nettkapasitet`, `kapasitetskø`, `kostnad per kWh`, `investeringskostnad`, `byggetid`, `levetid`, `brukstid`. Trengs en ny, bruk den og skriv den opp i Lesernotater, så August kan godkjenne den.
+
+To tall er bare **uenige** når størrelse, enhet, år og forutsetning er like. Ellers måler de ulike ting.
+
+Tall som vises på nettsiden, hentes fra egne filer i `data/projections/` som August har godkjent i en PR.
 
 ## Sitering
 - Hver påstand og hvert tall i et sammendrag har **sidetall eller seksjon**. Uten kilde i dokumentet skal det ikke med.

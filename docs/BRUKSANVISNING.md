@@ -75,6 +75,7 @@ Innsamler finner nye dokumenter, du godkjenner køen, og kildeleser leser dem pa
 Kobler gir bakgrunn med kildehenvisninger.
 ```
 /bakgrunn Statnett reduserte NSL-kapasiteten til 1 100 MW i desember 2026
+/bakgrunn uenighet kraftbalanse        (hvor er kildene enige og uenige om tallene?)
 /bakgrunn Hvorfor falt korrelasjonen mellom fyllingsgrad og prisforskjell NO2–DE etter 2021?
 ```
 

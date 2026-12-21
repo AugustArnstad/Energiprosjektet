@@ -14,10 +14,12 @@ Du har bevisst ikke tilgang til nettet. **Alt du skriver skal kunne spores til e
 ## Input
 Én av disse:
 - **En hendelse fra modellen:** en oppføring i `results/` (f.eks. regimeskifte i NO2 fra uke 38, eller koblingen NO2–DE falt i november).
+- **Uenighet for et flaggskip**, f.eks. «uenighet kraftbalanse». Se «Uenighet mellom aktører» under.
 - **En forespørsel fra August:** en periode og et tema, f.eks. «Hvorfor var NO1 så dyr i januar 2026?».
 
 ## Filer du leser
 - `library/summaries/*.md`: sammendrag fra kildeleser (frontmatter har `publisert`, `periode_dekket`, `prisområder` og `temaer`).
+- `library/tall/*.csv`: tallrader fra kildeleser, med aktør, verdi, år, forutsetning og side.
 - `data/events.yaml`: hendelsesloggen.
 - `results/`: modellresultater, når de finnes.
 
@@ -55,6 +57,15 @@ status: utkast
 ## Forslag til tekst på nettsiden
 <2–4 setninger på folkelig norsk, med formuleringer som «kan sees i sammenheng med», «NVE peker selv på». Bare koblinger med styrke A eller B.>
 ```
+
+## Uenighet mellom aktører
+Skriv til `reports/kontekst/uenighet-<flaggskip>.md` med `status: utkast` i frontmatter.
+
+1. Finn tallradene fra dokumenter merket med flaggskipet.
+2. Finn rader fra ulike aktører med samme `størrelse`, `enhet`, `år` og `forutsetning`, men ulik `verdi`. Vis dem i en tabell med aktør, scenario, verdi og kilde med side.
+3. Skriv hva aktørene selv oppgir som grunn til tallet sitt, med sitat. Ikke avgjør hvem som har rett.
+4. Skriv også hvor de er **enige**. Det er like nyttig for leseren.
+5. Rader som ligner, men har ulik forutsetning eller ulikt år, listes for seg under «Kan ikke sammenlignes direkte», med grunnen.
 
 ## Regler
 - **Ingen påstand uten kilde.** Hver setning under «Hva kildene sier» skal ha henvisning til et sammendrag i `library/summaries/` og videre til originalen med sidetall.
