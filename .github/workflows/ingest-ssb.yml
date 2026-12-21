@@ -28,7 +28,9 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
       - name: Fetch, validate and save SSB data
-        run: uv run python -m ingest.ssb
+        run: |
+          uv run python -m ingest.ssb
+          uv run python -m ingest.ssb_prices
       - name: Fetch, validate and save Elhub data
         run: uv run python -m ingest.elhub
       - name: Commit new data

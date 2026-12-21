@@ -29,7 +29,7 @@ og ikke enkelttall.
   for NO2 og nabolandene
 - [NVE](https://www.nve.no/): fyllingsgrad i vannmagasinene
 - [SSB](https://www.ssb.no/elektrisitet): produksjon, forbruk, import og eksport per år, og
-  forbruk per gruppe (CC BY 4.0)
+  forbruk per gruppe. Strømpris, nettleie og avgifter per fylke (CC BY 4.0)
 - [Elhub](https://elhub.no/data/apnedata/): produksjon, forbruk og nettap per område,
   datasentre og Norgespris (CC BY 4.0)
 - [Open-Meteo](https://open-meteo.com/) (CC BY 4.0): vind og temperatur, basert på ERA5 fra
