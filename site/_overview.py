@@ -42,6 +42,8 @@ SHORT_EVENT_LABELS = {
     "nordlink-provedrift": "NordLink",
     "nsl-provedrift": "NSL",
     "russland-invaderer-ukraina": "Ukraina",
+    "nord-stream-stans": "Nord Stream",
+    "tysk-kjernekraft-slutt": "Kjernekraft DE",
     "flytbasert-norden": "Flytbasert",
     "norgespris-innfort": "Norgespris",
     "nsl-eksport-1100mw": "NSL 1 100 MW",
