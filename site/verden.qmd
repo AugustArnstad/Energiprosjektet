@@ -1,0 +1,24 @@
+---
+title: "Hva bygger verden av energi, og hvor går pengene?"
+description-meta: "Strømproduksjon, investeringer og prosjekter i verden."
+toc: false
+---
+
+::: {.hero-lead}
+Hva lager verden strøm av, hvor fort endrer det seg, og hvor treffsikre har prognosene vært?
+:::
+
+::: {.callout-note appearance="simple" icon=false}
+**Under arbeid.** Siden har ingen data ennå. Under står det hva den skal vise.
+:::
+
+## Hva siden skal vise
+
+- **Strømproduksjonen per kilde over tid**, for verden, EU, Kina, USA, India og Norden.
+- **Investeringene:** hvor mye som går til fornybar energi og til fossil energi.
+- **Store prosjekter under bygging:** kjernekraft, havvind og kabler.
+- **Prognose mot fasit:** hva som ble spådd om solkraft, og hva som faktisk ble bygd.
+
+## Se også
+
+[Kontinentet](kontinentet.qmd): vind, temperatur og pris i landene Norge er koblet til.

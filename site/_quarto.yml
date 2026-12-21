@@ -13,20 +13,29 @@ website:
     logo: favicon.svg        # small icon next to the title in the navbar
     pinned: true             # try true; change to false (or delete the line) if you prefer scrolling navbar
     left:
-      - href: index.qmd
-        text: Hva har endret seg?
-      - text: Vann
+      # One entry per theme (docs/portal-plan.md)
+      - text: Strømprisen
         menu:
+          - href: index.qmd
+            text: Hva har endret seg?
+          - href: pris.qmd
+            text: Pris og regimer
           - href: fyllingsgrad.qmd
             text: Fyllingsgrad
-      - href: pris.qmd
-        text: Pris og regimer
-      - href: kontinentet.qmd
-        text: Kontinentet
-      - href: hendelser.qmd
-        text: Hendelser
+          - href: kontinentet.qmd
+            text: Kontinentet
+          - href: hendelser.qmd
+            text: Hendelser
+      - href: kjernekraft-havvind.qmd
+        text: Kjernekraft eller havvind
+      - href: kraftbalansen.qmd
+        text: Kraftbalansen
+      - href: verden.qmd
+        text: Verden
+      - href: politikk.qmd
+        text: Politikk og vedtak
       - href: om.qmd
-        text: Om prosjektet
+        text: Om og metode
     right:
       - icon: github
         href: https://github.com/AugustArnstad/Energiprosjektet
