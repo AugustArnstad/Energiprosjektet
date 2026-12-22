@@ -1,8 +1,8 @@
 """Figures for «Hvor mye vann har vi?» (fyllingsgrad.qmd).
 
-``year_chart`` (vannaar): one row per year, one column per week, coloured by how far the water
-was from normal. Left: reservoirs against the moving normal (analysis/filling_normal.py). Right:
-water, snow and ground water together against NVE's normal (nve_hydrology, balance_twh).
+``year_chart`` (vannaar): one row per year, one column per month, coloured by how far the water
+was from normal: reservoirs against the moving normal (analysis/filling_normal.py), or water,
+snow and ground water together against NVE's normal (nve_hydrology, balance_twh).
 Data only.
 """
 
@@ -12,7 +12,6 @@ from pathlib import Path
 
 import plotly.graph_objects as go
 import polars as pl
-from plotly.subplots import make_subplots
 
 import _charts as charts
 import _filling as f
@@ -30,60 +29,82 @@ def load() -> tuple[pl.DataFrame, pl.DataFrame]:
     return filling, hydro
 
 
-def _grid(df: pl.DataFrame, value: str) -> tuple[list, list, list]:
-    df = df.filter(pl.col("iso_week") <= 52)
-    wide = df.pivot(on="iso_week", index="iso_year", values=value, sort_columns=True).sort(
-        "iso_year"
+MONTHS = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"]
+MEASURES = {
+    "reservoir": ("Magasinene", "prosentpoeng fra normalen", " pp", 30.0, 0),
+    "balance": ("Vann, snø og grunnvann samlet", "TWh fra normalen", " TWh", None, 1),
+}
+
+
+def monthly(filling: pl.DataFrame, hydro: pl.DataFrame) -> pl.DataFrame:
+    """Per area, year and month: reservoirs in pp from the normal, and the balance in TWh."""
+    res = (
+        filling.with_columns(year=pl.col("week_end").dt.year(), month=pl.col("week_end").dt.month())
+        .group_by("area", "year", "month")
+        .agg(reservoir=100 * pl.col("deviation").mean())
     )
-    weeks = [c for c in wide.columns if c != "iso_year"]
+    bal = (
+        hydro.with_columns(year=pl.col("week_end").dt.year(), month=pl.col("week_end").dt.month())
+        .group_by("area", "year", "month")
+        .agg(balance=pl.col("balance_twh").mean())
+    )
     return (
-        [int(w) for w in weeks],
-        wide["iso_year"].to_list(),
-        wide.select(weeks).to_numpy().round(2).tolist(),
+        res.join(bal, on=["area", "year", "month"], how="full", coalesce=True)
+        .filter(pl.col("year") >= 1995)
+        .with_columns(pl.col("reservoir").round(1), pl.col("balance").round(2))
+        .sort("area", "year", "month")
     )
 
 
-def year_chart(filling: pl.DataFrame, hydro: pl.DataFrame) -> go.Figure:
-    fig = make_subplots(
-        rows=1, cols=2, shared_yaxes=True, horizontal_spacing=0.08,
-        subplot_titles=["Magasinene, prosentpoeng fra normalen",
-                        "Vann, snø og grunnvann samlet, TWh fra normalen"],
-    )  # fmt: skip
+def _grid(df: pl.DataFrame, value: str) -> tuple[list, list]:
+    """Rows of years, 12 columns of months (None where there is no data)."""
+    years = list(range(int(df["year"].min()), int(df["year"].max()) + 1))
+    cells = {(r["year"], r["month"]): r[value] for r in df.iter_rows(named=True)}
+    return years, [[cells.get((y, m)) for m in range(1, 13)] for y in years]
+
+
+def year_chart(m: pl.DataFrame) -> go.Figure:
+    """One heat map, years down and months across. Menus: area, and reservoirs or all water."""
+    fig = go.Figure()
+    grids = {}
     for i, area in enumerate(AREAS):
-        part = filling.filter(pl.col("area") == area).with_columns(pp=100 * pl.col("deviation"))
-        x, y, z = _grid(part, "pp")
+        part = m.filter(pl.col("area") == area)
+        for key in MEASURES:
+            grids[area, key] = _grid(part.drop_nulls(key), key)
+        years, z = grids[area, "reservoir"]
         fig.add_trace(
             go.Heatmap(
-                x=x, y=y, z=z, zmin=-30, zmax=30, zmid=0, colorscale=DRY_WET, visible=i == 0,
-                colorbar={"x": 0.44, "len": 0.8, "thickness": 10, "ticksuffix": " pp"},
-                hovertemplate="%{y}, uke %{x}: %{z:+.0f} prosentpoeng fra normalen<extra></extra>",
-                xgap=0.5, ygap=0.5,
-            ),
-            row=1, col=1,
+                x=MONTHS, y=years, z=z, zmin=-30, zmax=30, zmid=0, colorscale=DRY_WET,
+                visible=i == 0, xgap=2, ygap=2,
+                colorbar={"len": 0.85, "thickness": 12, "ticksuffix": " pp"},
+                hovertemplate="%{x} %{y}: %{z:+.0f} prosentpoeng fra normalen<extra></extra>",
+            )
         )  # fmt: skip
-        h = hydro.filter(pl.col("area") == area)
-        x, y, z = _grid(h, "balance_twh")
-        lim = float(h["balance_twh"].abs().quantile(0.98))
-        fig.add_trace(
-            go.Heatmap(
-                x=x, y=y, z=z, zmin=-lim, zmax=lim, zmid=0, colorscale=DRY_WET, visible=i == 0,
-                colorbar={"x": 1.0, "len": 0.8, "thickness": 10, "ticksuffix": " TWh"},
-                hovertemplate="%{y}, uke %{x}: %{z:+.1f} TWh fra normalen<extra></extra>",
-                xgap=0.5, ygap=0.5,
-            ),
-            row=1, col=2,
+    # The balance in TWh differs a lot in size between the areas, so each gets its own scale.
+    lim = {a: float(m.filter(pl.col("area") == a)["balance"].abs().quantile(0.98)) for a in AREAS}
+    measure_buttons = []
+    for key, (label, unit, suffix, cap, dec) in MEASURES.items():
+        c = [cap or lim[a] for a in AREAS]
+        measure_buttons.append(
+            {"label": label, "method": "restyle", "args": [{
+                "y": [grids[a, key][0] for a in AREAS], "z": [grids[a, key][1] for a in AREAS],
+                "zmin": [-v for v in c], "zmax": c, "colorbar.ticksuffix": suffix,
+                "hovertemplate": f"%{{x}} %{{y}}: %{{z:+.{dec}f}} {unit}<extra></extra>",
+            }]}
         )  # fmt: skip
     labels = [f.AREAS[a] for a in AREAS]
     charts.style(fig, yaxis={}, xaxis={}, legend=False)
-    weeks = {"tickvals": [1, 9, 18, 27, 36, 45], "showgrid": False,
-             "ticktext": ["jan", "mar", "mai", "jul", "sep", "nov"]}  # fmt: skip
     fig.update_layout(
-        height=620, hovermode="closest", margin={"t": 90, "l": 50, "r": 40},
-        xaxis=weeks, xaxis2=weeks,
-        yaxis={"autorange": "reversed", "dtick": 5, "showgrid": False},
-        updatemenus=charts.option_menu(labels, 2),
+        height=640, hovermode="closest", margin={"t": 60, "l": 50, "r": 20},
+        xaxis={"side": "top", "showgrid": False, "ticks": ""},
+        yaxis={"autorange": "reversed", "dtick": 5, "showgrid": False, "ticks": ""},
+        updatemenus=[
+            {**charts.option_menu(labels, 1)[0], "x": 0, "xanchor": "left", "y": 1.08,
+             "yanchor": "bottom"},
+            {"type": "buttons", "direction": "right", "buttons": measure_buttons, "active": 0,
+             "showactive": True, "x": 1, "xanchor": "right", "y": 1.08, "yanchor": "bottom"},
+        ],
     )  # fmt: skip
-    fig.layout.updatemenus[0].update(x=0, xanchor="left", y=1.16, yanchor="bottom")
     return fig
 
 

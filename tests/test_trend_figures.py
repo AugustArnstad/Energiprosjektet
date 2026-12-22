@@ -42,10 +42,13 @@ def test_underlying_has_all_zones_and_a_proper_interval():
     assert (u["lo"] <= u["mid"]).all() and (u["mid"] <= u["hi"]).all()
 
 
-def test_water_year_chart_has_two_heatmaps_per_area():
+def test_water_year_chart_has_one_heatmap_per_area():
     filling, hydro = v.load()
-    fig = v.year_chart(filling, hydro)
-    assert len(fig.data) == 2 * len(v.AREAS)
+    m = v.monthly(filling, hydro)
+    assert m["month"].is_between(1, 12).all()
+    fig = v.year_chart(m)
+    assert len(fig.data) == len(v.AREAS)
+    assert all(len(row) == 12 for row in fig.data[0].z)
     week, deviation, drier = v.driest(filling)
     assert 1 <= week <= 53 and all(1995 <= y < 2100 for y in drier)
 

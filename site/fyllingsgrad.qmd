@@ -44,13 +44,12 @@ print('```{=html}\n<div class="insight-cards six">' + "".join(cards) + "</div>\n
 
 ## Er i år et tørt år? {#vannaar}
 
-Hver rad er ett år, og hver rute er én uke. Brunt er mindre vann enn normalt for uka, og blått er
-mer. Til venstre står magasinene. Til høyre er vann, snø og grunnvann lagt sammen, slik NVE regner det.
-Velg område i menyen.
+Hver rad er ett år, og hver rute er én måned. Brunt er mindre vann enn normalt, blått er mer. Velg
+område til venstre, og til høyre om du vil se magasinene alene eller vann, snø og grunnvann samlet,
+slik NVE regner det.
 
 ```{python}
-#| column: page
-v.year_chart(filling, hydro).show(config=f.PLOTLY_CONFIG)
+v.year_chart(v.monthly(filling, hydro)).show(config=f.PLOTLY_CONFIG)
 ```
 
 - **NO2 er `{python} f.number(abs(dev_no2), 0)` prosentpoeng under normalen i uke `{python} week`.**
