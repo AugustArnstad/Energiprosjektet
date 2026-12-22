@@ -1,7 +1,6 @@
 """Trend figures for «Hva har endret seg?» (endret.qmd).
 
 - ``fingerprint_chart``: when in the day power is dear, month by month (heat maps).
-- ``distribution_chart``: how often the price is negative, ordinary or very high, month by month.
 - ``underlying_chart``: Model. The underlying price level from the trend model (models/trends),
   with season, water and short-run noise taken out.
 
@@ -116,61 +115,6 @@ def evening_vs_midday(fp: pl.DataFrame, zone: str = "NO2") -> tuple[float, float
 
 
 # --- how often ------------------------------------------------------------------------------
-
-BANDS = [
-    ("Under 0", None, 0, "#2a9d8f"),
-    ("0–20", 0, 20, "#ece8f3"),
-    ("20–50", 20, 50, "#cbbfe0"),
-    ("50–100", 50, 100, "#a991d4"),
-    ("100–200", 100, 200, "#7a4fb5"),
-    ("Over 200", 200, None, "#3d1f6e"),
-]
-
-
-def distribution(h: pl.DataFrame) -> pl.DataFrame:
-    """Share of hours per zone and month in each price band, in percent."""
-    exprs = []
-    for label, lo, hi, _ in BANDS:
-        cond = pl.lit(True)
-        if lo is not None:
-            cond = cond & (pl.col("ore") >= lo)
-        if hi is not None:
-            cond = cond & (pl.col("ore") < hi)
-        exprs.append((100 * cond.mean()).alias(label))
-    return (
-        h.group_by("zone", "month")
-        .agg(*exprs, n=pl.len())
-        .filter(pl.col("n") > 300)
-        .sort("zone", "month")
-    )
-
-
-def distribution_chart(dist: pl.DataFrame, events: pl.DataFrame) -> go.Figure:
-    fig = go.Figure()
-    for i, zone in enumerate(ZONES):
-        part = dist.filter(pl.col("zone") == zone)
-        for label, _, _, colour in BANDS:
-            fig.add_trace(
-                go.Scatter(
-                    x=part["month"], y=part[label], name=f"{label} øre", stackgroup="one",
-                    mode="lines", line={"width": 0.3, "color": colour}, fillcolor=colour,
-                    visible=i == 0, legendgroup=label, showlegend=True,
-                    hovertemplate=f"{label} øre: %{{y:.0f}} %<extra></extra>",
-                )
-            )  # fmt: skip
-    first, last = dist["month"].min(), dist["month"].max() + dt.timedelta(days=31)
-    charts.style(
-        fig, yaxis={"title": {"text": "Andel av timene"}, "ticksuffix": " %", "range": [0, 100]},
-        xaxis={"range": [first, last], "hoverformat": "%B %Y"},
-    )  # fmt: skip
-    fig.update_layout(
-        height=520, margin={"t": 20, "r": 20},
-        legend={"orientation": "h", "y": -0.1, "yanchor": "top", "x": 0, "traceorder": "normal"},
-        updatemenus=charts.option_menu([zone_label(zz) for zz in ZONES], len(BANDS)),
-    )  # fmt: skip
-    fig.layout.updatemenus[0].update(y=1.0, x=0, xanchor="left", yanchor="top")
-    ev.add_lane(fig, events, x_range=(first, last), top=0.88)
-    return fig
 
 
 def share_above(h: pl.DataFrame, limit: float, years: tuple[int, int], zone: str = "NO2") -> float:

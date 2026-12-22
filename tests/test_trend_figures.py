@@ -36,12 +36,6 @@ def test_fingerprint_averages_one_hundred_percent_each_month(hourly):
     assert (mean["pct"] - 100).abs().max() < 0.5
 
 
-def test_distribution_shares_add_up_to_one_hundred(hourly):
-    dist = e.distribution(hourly)
-    total = dist.select(pl.sum_horizontal([b[0] for b in e.BANDS])).to_series()
-    assert (total - 100).abs().max() < 1e-6
-
-
 def test_underlying_has_all_zones_and_a_proper_interval():
     u = e.underlying()
     assert set(u["zone"].unique()) == set(e.TREND_ZONES)

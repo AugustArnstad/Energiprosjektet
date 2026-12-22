@@ -16,7 +16,6 @@ d = o.load()
 events = ev.shown(ev.load())
 h = e.hourly()
 fp = e.fingerprint(h)
-dist = e.distribution(h)
 u = e.underlying()
 bills = c.load()
 spread = dict(c.spread(bills).iter_rows())
@@ -34,7 +33,7 @@ n = c.number
 #| output: asis
 #| column: page
 cards = [
-    o.card_price(d).replace("#figur-1", "#hvor-ofte"),
+    o.card_price(d).replace("#figur-1", "#dognet"),
     o.card(
         f"+{n(gap_recent)}",
         f"Så mange prosentpoeng dyrere var strømmen i NO2 klokka 19 enn klokka 13 de siste 12 "
@@ -45,7 +44,7 @@ cards = [
         f"{n(above_now)}&nbsp;%",
         f"Så stor del av timene i {this_year} har strømmen i NO2 kostet over 100 øre/kWh. "
         f"I 2015–2019 var det {'under 1' if above_early < 1 else n(above_early)}&nbsp;%.",
-        "#hvor-ofte",
+        "#dognet",
     ),
     o.card(
         f"{n(level_now)}",
@@ -92,21 +91,9 @@ e.fingerprint_chart(fp, events).show(config=c.charts.PLOTLY_CONFIG)
 - **Før var døgnet nesten flatt.** I 2015–2019 var klokka 19 i snitt `{python} n(gap_early)`
   prosentpoeng dyrere enn klokka 13 i NO2. De siste 12 månedene var forskjellen
   **`{python} n(gap_recent)` prosentpoeng**.
+- **Dyre timer er blitt vanlige.** I 2015–2019 kostet nesten ingen timer i NO2 over 100 øre/kWh
+  (`{python} n(above_early, 2)` %). I `{python} this_year` har det vært `{python} n(above_now)` %.
 - Figuren viser *når* mønsteret endret seg, ikke hvorfor.
-
-## Hvor ofte er strømmen svært dyr, eller nesten gratis? {#hvor-ofte}
-
-Andelen av timene hver måned i hvert prisbånd, i øre/kWh uten mva. Grønt er timer med negativ pris.
-
-```{python}
-#| column: page
-e.distribution_chart(dist, events).show(config=c.charts.PLOTLY_CONFIG)
-```
-
-- I 2015–2019 kostet nesten ingen timer i NO2 over 100 øre/kWh (`{python} n(above_early, 2)` %). I
-  `{python} this_year` har det vært **`{python} n(above_now)` %**.
-- Negative priser fantes nesten ikke før 2023. Velg NO3 eller NO4 for å se hvor ulikt nord og sør har
-  utviklet seg.
 
 ## Modell: Hva er prisnivået når sesong og vær er tatt ut? {#underliggende}
 
