@@ -115,3 +115,31 @@ div.callout-note.callout {
 .quarto-dark .hero-lead {
   color: #c4b2e8;
 }
+
+/* Kontinentet: the German production chart with a box for Norway beside it. */
+.production-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  gap: 1.5rem;
+  align-items: start;
+}
+.production-grid > .cell { min-width: 0; }
+.norway-box {
+  border: 1px solid rgba(128, 128, 128, 0.3);
+  border-radius: 0.6rem;
+  padding: 0.9rem 1rem;
+  margin-top: 1.5rem;
+  font-size: 0.93rem;
+}
+.norway-box h4 { margin: 0; font-size: 1.15rem; }
+.norway-box .sub { color: var(--bs-secondary-color, #6c757d); font-size: 0.85rem; margin: 0.15rem 0 0.6rem; }
+.norway-box .mix { display: flex; height: 18px; border-radius: 4px; overflow: hidden; margin-bottom: 0.6rem; }
+.norway-box .mix i { display: block; height: 100%; }
+.norway-box ul { list-style: none; padding: 0; margin: 0 0 0.6rem; }
+.norway-box li { display: flex; align-items: center; gap: 0.45rem; padding: 0.1rem 0; }
+.norway-box li span { width: 0.8rem; height: 0.8rem; border-radius: 2px; flex: none; }
+.norway-box li b { margin-left: auto; font-weight: 600; }
+@media (max-width: 900px) {
+  .production-grid { grid-template-columns: minmax(0, 1fr); }
+  .norway-box { margin-top: 0; }
+}

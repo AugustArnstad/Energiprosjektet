@@ -1,7 +1,7 @@
 """Figures for «Hvordan henger vi sammen med Europa?» (kontinentet.qmd). Data only.
 
 - ``production_chart`` (produksjon-naboer): what makes the power, month by month, in Germany
-  (SMARD, CC BY 4.0, from 2015) and Norway (Elhub, CC BY 4.0, from 2021).
+  (SMARD, CC BY 4.0, from 2015), with ``norway_box`` beside it (Elhub, CC BY 4.0, from 2021).
 - ``coupling_chart`` (sammenkobling): net flow per neighbour per month (ENTSO-E physical flows,
   CC BY 4.0), above the share of the time NO2 had the same price as each neighbour with open
   prices (Energy-Charts, CC BY 4.0; analysis/coupling.py).
@@ -66,41 +66,65 @@ def share(df: pl.DataFrame, country: str, sources: list[str], years: tuple[int, 
 
 
 def production_chart(df: pl.DataFrame, events: pl.DataFrame) -> go.Figure:
-    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.1)
-    order = [s for s in SOURCES if s in set(df["source"])]
-    for row, country in ((1, "DE"), (2, "NO")):
-        part = df.filter(pl.col("country") == country)
-        for source in order:
-            rows = part.filter(pl.col("source") == source).sort("month")
-            if rows.is_empty() or rows["gwh"].sum() <= 0:
-                continue
-            name, colour = SOURCES[source]
-            fig.add_trace(
-                go.Scatter(
-                    x=rows["month"], y=rows["gwh"].clip(lower_bound=0), name=name,
-                    stackgroup=country, groupnorm="percent", mode="lines",
-                    line={"width": 0.4, "color": colour}, fillcolor=colour, legendgroup=source,
-                    showlegend=row == 1 or source in {"varme"},
-                    hovertemplate=f"{name}: %{{y:.0f}} %<extra></extra>",
-                ),
-                row=row, col=1,
-            )  # fmt: skip
-    first, last = df["month"].min(), df["month"].max()
+    """Germany: the share of each source, month by month, since 2015."""
+    fig = go.Figure()
+    part = df.filter(pl.col("country") == "DE")
+    for source in [s for s in SOURCES if s in set(part["source"])]:
+        rows = part.filter(pl.col("source") == source).sort("month")
+        if rows["gwh"].sum() <= 0:
+            continue
+        name, colour = SOURCES[source]
+        fig.add_trace(
+            go.Scatter(
+                x=rows["month"], y=rows["gwh"].clip(lower_bound=0), name=name,
+                stackgroup="DE", groupnorm="percent", mode="lines",
+                line={"width": 0.4, "color": colour}, fillcolor=colour,
+                hovertemplate=f"{name}: %{{y:.0f}} %<extra></extra>",
+            )
+        )  # fmt: skip
+    first, last = part["month"].min(), part["month"].max()
     charts.style(fig, yaxis={}, xaxis={}, legend=True)
-    pct = {"ticksuffix": " %", "range": [0, 100], "showgrid": True, "gridcolor": charts.GRID}
     fig.update_layout(
-        height=640, margin={"t": 20, "r": 20}, hovermode="x unified",
-        yaxis={**pct, "domain": [0.5, 0.94], "title": {"text": "Tyskland"}},
-        yaxis2={**pct, "domain": [0, 0.4], "title": {"text": "Norge"}},
-        xaxis2={"range": [first, last], "hoverformat": "%B %Y"},
-        legend={"orientation": "h", "y": -0.08, "yanchor": "top", "x": 0, "traceorder": "normal"},
+        height=460, margin={"t": 30, "r": 10}, hovermode="x unified",
+        yaxis={"ticksuffix": " %", "range": [0, 100], "showgrid": True, "gridcolor": charts.GRID},
+        xaxis={"range": [first, last], "hoverformat": "%B %Y"},
+        legend={"orientation": "h", "y": -0.1, "yanchor": "top", "x": 0, "traceorder": "normal"},
     )  # fmt: skip
-    fig.add_annotation(
-        x="2021-01-01", y=0.18, xref="x2", yref="paper", text="Elhub har tall fra 2021 ▶",
-        showarrow=False, xanchor="right", font={"size": 12, "color": "#777777"},
-    )  # fmt: skip
-    ev.add_lane(fig, events, x_range=(first, last), top=0.94, yaxes=())
+    ev.add_lane(fig, events, x_range=(first, last), top=0.93)
     return fig
+
+
+def norway_box(df: pl.DataFrame, years: tuple[int, int]) -> str:
+    """HTML box beside the German chart: Norway's mix in one bar, and both countries' totals."""
+    no = df.filter(pl.col("country") == "NO", pl.col("month").dt.year().is_between(*years))
+    de = df.filter(pl.col("country") == "DE", pl.col("month").dt.year() == years[1])
+    total = no["gwh"].sum()
+    mix = (
+        no.group_by("source").agg(pl.col("gwh").sum()).with_columns(pct=100 * pl.col("gwh") / total)
+    )
+    order = [s for s in SOURCES if s in set(mix["source"])]
+    pct = {r["source"]: r["pct"] for r in mix.iter_rows(named=True)}
+    bar = "".join(
+        f'<i style="width:{pct[s]:.2f}%;background:{SOURCES[s][1]}" title="{SOURCES[s][0]}"></i>'
+        for s in order
+    )
+    big = [s for s in order if pct[s] >= 1]
+    small = 100 - sum(pct[s] for s in big)
+    rows = "".join(
+        f'<li><span style="background:{SOURCES[s][1]}"></span>{SOURCES[s][0]}'
+        f"<b>{number(pct[s])} %</b></li>"
+        for s in big
+    )
+    if small >= 0.5:
+        rows += f'<li><span style="background:#c8c8c8"></span>Resten<b>{number(small)} %</b></li>'
+    no_last = df.filter(pl.col("country") == "NO", pl.col("month").dt.year() == years[1])
+    return (
+        '<div class="norway-box">'
+        f"<h4>Norge</h4><p class='sub'>Snitt {years[0]}–{years[1]}, fra Elhub</p>"
+        f'<div class="mix">{bar}</div><ul>{rows}</ul>'
+        f"<p class='sub'>Produksjon i {years[1]}: Norge {number(no_last['gwh'].sum() / 1000)} TWh, "
+        f"Tyskland {number(de['gwh'].sum() / 1000)} TWh.</p></div>"
+    )
 
 
 # --- how we are connected ---------------------------------------------------------------

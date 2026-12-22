@@ -26,13 +26,22 @@ Kablene binder systemene sammen: strømmen går dit prisen er høyest, så langt
 
 ## Hva lager strømmen, hos oss og i Tyskland? {#produksjon}
 
-Andelen av strømmen hver måned som kommer fra hver kilde. Øverst Tyskland fra 2015, nederst Norge fra
-2021, som er så langt tilbake Elhub har åpne tall per kilde.
+Andelen av strømmen i Tyskland hver måned som kommer fra hver kilde, fra 2015. Norge står i boksen til
+høyre: nesten alt er vannkraft, og det har knapt endret seg siden 2021, som er så langt tilbake Elhub
+har åpne tall per kilde.
+
+::: {.production-grid .column-page}
 
 ```{python}
-#| column: page
 e.production_chart(prod, events).show(config=e.charts.PLOTLY_CONFIG)
 ```
+
+```{python}
+#| output: asis
+print("```{=html}\n" + e.norway_box(prod, (2021, full_year)) + "\n```")
+```
+
+:::
 
 - **I Tyskland kom `{python} n(e.share(prod, "DE", ["vind", "sol"], (2015, 2015)))` % av strømmen fra
   vind og sol i 2015.** I `{python} full_year` var det
