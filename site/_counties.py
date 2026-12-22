@@ -170,109 +170,113 @@ BILL_PARTS = (
 )
 
 
-def bill_chart(df: pl.DataFrame) -> go.Figure:
-    """The bill per county: power, grid and taxes, a tick for 2015-2019 and the change, by year.
+BILL_MEASURES = (
+    ("total", "Hele regningen"),
+    ("power", "Strøm"),
+    ("grid", "Nettleie"),
+    ("taxes", "Avgifter"),
+)
 
-    Rows are grouped by price area and stay in place while the year slider moves.
+
+def bill_chart(df: pl.DataFrame) -> go.Figure:
+    """What households pay per county: 2015-2019 on average against the last year.
+
+    One row per county, sorted by the whole bill in the last year. A hollow dot for 2015-2019, a
+    dot in the colour of the price area for the last year. A menu picks the part of the bill.
     """
     import _zones
 
     last = df["year"].max()
-    years = list(range(df["year"].min(), last + 1))
     counties = df.filter(pl.col("county") != "Norge")
+    cols = [f"{m}_real" for m, _ in BILL_MEASURES]
     before = (
         counties.filter(pl.col("year").is_between(*BEFORE))
         .group_by("county")
-        .agg(before=pl.col("total_real").mean())
+        .agg(pl.col(cols).mean().name.suffix("_before"))
     )
-    order, labels = [], []
-    for i, zone in enumerate(ZONE_ORDER):
-        group = (
-            counties.filter(pl.col("year") == last, pl.col("county").is_in(
-                [c for c, z in COUNTY_ZONE.items() if z == zone]))
-            .sort("total_real", descending=True)["county"].to_list()
-        )  # fmt: skip
-        if i:
-            order.append(" " * i)  # empty row between the areas
-            labels.append("")
-        colour = _zones.ZONES[zone][1]
-        for county in group:
-            order.append(county)
-            labels.append(f"<span style='color:{colour}'>■</span> {county}")
-    xmax = counties["total_real"].max() * 1.02
-    text_x = xmax * 1.03
+    rows = (
+        counties.filter(pl.col("year") == last)
+        .join(before, on="county")
+        .with_columns(zone=pl.col("county").replace_strict(COUNTY_ZONE, default="NO1"))
+        .sort("total_real")
+    )
+    names = rows["county"].to_list()
+    colours = [_zones.ZONES[z][1] for z in rows["zone"]]
+    hover = [
+        f"<b>{r['county']}</b> ({_zones.ZONES[r['zone']][0]}, {r['zone']})<br>"
+        f"{last}: {number(r['total_real'])} øre<br>"
+        f"Strøm {number(r['power_real'])}, nettleie {number(r['grid_real'])}, "
+        f"avgifter {number(r['taxes_real'])}<br>"
+        f"2015–2019: {number(r['total_real_before'])} øre"
+        for r in rows.iter_rows(named=True)
+    ]
 
-    def year_rows(year: int) -> pl.DataFrame:
-        rows = counties.filter(pl.col("year") == year).join(before, on="county")
-        rows = rows.with_columns(change=100 * (pl.col("total_real") / pl.col("before") - 1))
-        return pl.DataFrame({"county": [c for c in order if c.strip()]}).join(
-            rows, on="county", how="left"
-        )
-
-    def year_traces(year: int) -> list:
-        rows = year_rows(year)
-        out = [
-            go.Bar(x=rows[f"{col}_real"], y=rows["county"],
-                   hovertemplate=f"{label}: %{{x:.0f}} øre<extra>%{{y}}, {year}</extra>")
-            for col, label, _ in BILL_PARTS
-        ]  # fmt: skip
-        text = [
-            f"<b>{number(t)}</b>  <span style='color:{UP if c > 0 else DOWN}'>"
-            f"{'+' if c > 0 else ''}{number(c)} %</span>"
-            for t, c in zip(rows["total_real"], rows["change"], strict=True)
+    def traces(measure: str) -> tuple[list, list, list, list]:
+        now, then = rows[f"{measure}_real"], rows[f"{measure}_real_before"]
+        line_x, line_y = [], []
+        for a, b, name in zip(then, now, names, strict=True):
+            line_x += [a, b, None]
+            line_y += [name, name, None]
+        change = [
+            f"   {'+' if b > a else ''}{number(100 * (b / a - 1))} %"
+            for a, b in zip(then, now, strict=True)
         ]
-        out.append(go.Scatter(x=[text_x] * rows.height, y=rows["county"], text=text))
-        return out
+        right = [max(a, b) for a, b in zip(then, now, strict=True)]
+        return line_x, line_y, list(then), list(now), change, right
 
+    top = max(rows["total_real"].max(), rows["total_real_before"].max())
     fig = go.Figure()
-    for (_, label, colour), trace in zip(BILL_PARTS, year_traces(last)[:3], strict=True):
-        trace.update(orientation="h", name=label, marker={"color": colour, "line": {"width": 0}})
-        fig.add_trace(trace)
-    base = year_rows(last)
+    first = BILL_MEASURES[0][0]
+    lx, ly, then, now, change, right = traces(first)
+    fig.add_trace(
+        go.Scatter(x=lx, y=ly, mode="lines", line={"color": "rgba(128,128,128,0.45)", "width": 2},
+                   hoverinfo="skip", showlegend=False)
+    )  # fmt: skip
     fig.add_trace(
         go.Scatter(
-            x=base["before"], y=base["county"], mode="markers", name="Snitt 2015–2019",
-            marker={"symbol": "line-ns", "size": 16, "line": {"width": 2.5, "color": "#222222"}},
-            hovertemplate="Hele regningen i snitt 2015–2019: %{x:.0f} øre<extra>%{y}</extra>",
+            x=then, y=names, mode="markers", name="2015–2019",
+            marker={"size": 10, "color": "rgba(0,0,0,0)", "line": {"width": 2, "color": "#8a8f98"}},
+            hovertemplate="2015–2019: %{x:.0f} øre<extra>%{y}</extra>",
         )
     )  # fmt: skip
-    label = year_traces(last)[3]
-    label.update(mode="text", textposition="middle right", hoverinfo="skip", showlegend=False)
-    fig.add_trace(label)
-
-    fig.frames = [
-        go.Frame(name=str(y), data=[*year_traces(y)[:3], year_traces(y)[3]], traces=[0, 1, 2, 4])
-        for y in years
-    ]
-    steps = [
-        {"method": "animate", "label": str(y),
-         "args": [[str(y)], {"mode": "immediate", "frame": {"duration": 350, "redraw": False},
-                             "transition": {"duration": 300}}]}
-        for y in years
-    ]  # fmt: skip
+    fig.add_trace(
+        go.Scatter(
+            x=now, y=names, mode="markers", showlegend=False,
+            marker={"size": 12, "color": colours, "line": {"width": 0}},
+            customdata=hover, hovertemplate="%{customdata}<extra></extra>",
+        )
+    )  # fmt: skip
+    fig.add_trace(
+        go.Scatter(
+            x=right, y=names, mode="text", text=change, textposition="middle right",
+            textfont={"size": 12, "color": "#8a8f98"}, hoverinfo="skip", showlegend=False,
+        )
+    )  # fmt: skip
+    for zone in ZONE_ORDER:
+        name, colour = _zones.ZONES[zone]
+        fig.add_trace(
+            go.Scatter(x=[None], y=[None], mode="markers", name=name,
+                       marker={"size": 11, "color": colour})
+        )  # fmt: skip
+    menu = []
+    for measure, label in BILL_MEASURES:
+        lx, ly, then, now, change, right = traces(measure)
+        hi = max(max(then), max(now))
+        menu.append(
+            {"label": label, "method": "update",
+             "args": [{"x": [lx, then, now, right], "text": [None, None, None, change]},
+                      {"xaxis.range": [0, hi * 1.15]}, [0, 1, 2, 3]]}
+        )  # fmt: skip
     charts.style(
         fig,
-        xaxis={"title": {"text": f"Øre/kWh, {last}-kroner"}, "range": [0, text_x * 1.17],
-               "tickvals": list(range(0, int(xmax) + 1, 50))},
-        yaxis={"categoryorder": "array", "categoryarray": order[::-1], "tickvals": order,
-               "ticktext": labels, "showgrid": False, "ticks": "", "showline": False},
+        xaxis={"title": {"text": f"Øre/kWh, {last}-kroner"}, "range": [0, top * 1.15],
+               "showgrid": True, "gridcolor": charts.GRID, "zeroline": False},
+        yaxis={"showgrid": False, "ticks": "", "showline": False},
     )  # fmt: skip
     fig.update_layout(
-        barmode="stack", height=470, hovermode="closest", bargap=0.25,
-        margin={"l": 150, "r": 20, "t": 30, "b": 95},
-        legend={"orientation": "h", "y": 1.0, "yanchor": "bottom", "x": 0, "traceorder": "normal"},
-        sliders=[{
-            "active": len(years) - 1, "steps": steps, "x": 0.08, "len": 0.92, "y": -0.12,
-            "currentvalue": {"prefix": "År: ", "font": {"size": 14}}, "pad": {"t": 30},
-        }],
-        updatemenus=[{
-            "type": "buttons", "showactive": False, "x": 0, "y": -0.12, "xanchor": "left",
-            "yanchor": "top", "pad": {"t": 42},
-            "buttons": [{"label": "▶", "method": "animate", "args": [
-                [str(y) for y in years],
-                {"mode": "immediate", "fromcurrent": False,
-                 "frame": {"duration": 700, "redraw": False}, "transition": {"duration": 400}},
-            ]}],
-        }],
+        height=560, hovermode="closest", margin={"l": 120, "r": 20, "t": 50, "b": 50},
+        legend={"orientation": "h", "y": 1.0, "yanchor": "bottom", "x": 0.2},
+        updatemenus=[{"buttons": menu, "x": 0, "xanchor": "left", "y": 1.0, "yanchor": "bottom",
+                      "showactive": True, "pad": {"b": 4}}],
     )  # fmt: skip
     return fig

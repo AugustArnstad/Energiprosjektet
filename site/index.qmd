@@ -51,12 +51,11 @@ print(_spot.script_tag())
 
 ## Hva betaler du, og hvor mye mer enn før? {#regningen}
 
-Strømregningen per kWh for husholdningene i hvert fylke: strøm, nettleie og avgifter. Streken viser
-hele regningen i snitt for 2015–2019, og tallet til høyre er endringen siden da. Dra i slideren
-eller trykk ▶ for å se årene fra 2008.
+Hva husholdningene i hvert fylke betalte per kWh i `{python} last_year`, mot snittet for 2015–2019.
+Den hule prikken er snittet, den fylte er `{python} last_year`, i fargen til prisområdet. Velg strøm, nettleie eller avgifter i menyen, og hold over en prikk for
+hele regningen.
 
 ```{python}
-#| column: page
 c.bill_chart(bills).show(config=c.charts.PLOTLY_CONFIG)
 ```
 
