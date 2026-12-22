@@ -19,7 +19,6 @@ import _zones as z
 import numpy as np
 import plotly.graph_objects as go
 import polars as pl
-from plotly.subplots import make_subplots
 
 import _charts as charts
 import _events as ev
@@ -74,45 +73,32 @@ def _grid(df: pl.DataFrame, col: str) -> tuple[list, list, list]:
 
 
 def fingerprint_chart(fp: pl.DataFrame, events: pl.DataFrame) -> go.Figure:
-    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.09)
-    cap = float(fp["ore"].quantile(0.97))
+    fig = go.Figure()
     for i, zone in enumerate(ZONES):
         part = fp.filter(pl.col("zone") == zone)
         x, y, zpct = _grid(part, "pct")
-        _, _, zore = _grid(part, "ore")
         fig.add_trace(
             go.Heatmap(
                 x=x, y=y, z=zpct, zmin=60, zmax=140, visible=i == 0, name=zone,
                 colorscale=[[0, "#1d66bd"], [0.35, "#a8ccf4"], [0.5, "#e6e6e6"],
                             [0.65, "#f8b98f"], [1, "#c2410c"]],
-                colorbar={"title": {"text": "% av<br>snittet"}, "y": 0.62, "len": 0.36,
+                colorbar={"title": {"text": "% av<br>snittet"}, "len": 0.8, "y": 0.44,
                           "ticksuffix": " %", "thickness": 12},
                 hovertemplate="%{x|%b %Y}, kl. %{y}: %{z:.0f} % av snittet for måneden"
                 "<extra></extra>",
-            ),
-            row=1, col=1,
-        )  # fmt: skip
-        fig.add_trace(
-            go.Heatmap(
-                x=x, y=y, z=zore, zmin=0, zmax=cap, visible=i == 0, name=zone,
-                colorscale=[[0, "#f3f0f8"], [0.3, "#cbbfe0"], [0.6, "#8a63c6"], [1, "#2e1557"]],
-                colorbar={"title": {"text": "øre/kWh"}, "y": 0.18, "len": 0.36, "thickness": 12},
-                hovertemplate="%{x|%b %Y}, kl. %{y}: %{z:.0f} øre/kWh<extra></extra>",
-            ),
-            row=2, col=1,
+            )
         )  # fmt: skip
     first, last = fp["month"].min(), fp["month"].max() + dt.timedelta(days=31)
     charts.style(fig, yaxis={}, xaxis={}, legend=False)
-    hours = {"tickvals": [0, 6, 12, 18, 23], "ticktext": ["00", "06", "12", "18", "23"]}
     fig.update_layout(
-        height=640, hovermode="closest", margin={"t": 20, "r": 20, "l": 60},
-        yaxis={"domain": [0.45, 0.80], "title": {"text": "Klokka"}, "showgrid": False, **hours},
-        yaxis2={"domain": [0, 0.37], "title": {"text": "Klokka"}, "showgrid": False, **hours},
-        xaxis2={"range": [first, last]},
-        updatemenus=charts.option_menu([zone_label(zz) for zz in ZONES], 2),
+        height=420, hovermode="closest", margin={"t": 20, "r": 20, "l": 60},
+        yaxis={"title": {"text": "Klokka"}, "showgrid": False,
+               "tickvals": [0, 6, 12, 18, 23], "ticktext": ["00", "06", "12", "18", "23"]},
+        xaxis={"range": [first, last]},
+        updatemenus=charts.option_menu([zone_label(zz) for zz in ZONES], 1),
     )  # fmt: skip
     fig.layout.updatemenus[0].update(y=1.0, x=0, xanchor="left", yanchor="top")
-    ev.add_lane(fig, events, x_range=(first, last), top=0.80, yaxes=())
+    ev.add_lane(fig, events, x_range=(first, last), top=0.86)
     return fig
 
 
@@ -183,7 +169,7 @@ def distribution_chart(dist: pl.DataFrame, events: pl.DataFrame) -> go.Figure:
         updatemenus=charts.option_menu([zone_label(zz) for zz in ZONES], len(BANDS)),
     )  # fmt: skip
     fig.layout.updatemenus[0].update(y=1.0, x=0, xanchor="left", yanchor="top")
-    ev.add_lane(fig, events, x_range=(first, last), top=0.84)
+    ev.add_lane(fig, events, x_range=(first, last), top=0.88)
     return fig
 
 
@@ -256,7 +242,7 @@ def underlying_chart(u: pl.DataFrame, events: pl.DataFrame) -> go.Figure:
         updatemenus=charts.option_menu(list(TREND_ZONES.values()), 4),
     )  # fmt: skip
     fig.layout.updatemenus[0].update(y=1.0, x=0, xanchor="left", yanchor="top")
-    ev.add_lane(fig, events, x_range=(first, last), top=0.84)
+    ev.add_lane(fig, events, x_range=(first, last), top=0.88)
     return fig
 
 

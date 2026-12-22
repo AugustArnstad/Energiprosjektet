@@ -80,8 +80,8 @@ Hvorfor prisene er så ulike, handler mye om nettet. Se [Er nettet flaskehalsen?
 
 ## Når på døgnet er strømmen dyr? {#dognet}
 
-Hver stripe er én måned. Øverst: prisen hver time i prosent av snittet for måneden. Blått er billigere
-enn snittet, oransje dyrere. Nederst: selve prisen. Velg område i menyen. NO2 har åpne priser fra
+Hver stripe er én måned: prisen hver time i prosent av snittet for måneden. Blått er billigere enn
+snittet, oransje dyrere. Hold over et merke øverst for å se hendelsen. Velg område i menyen. NO2 har åpne priser fra
 2015, de andre områdene fra desember 2021.
 
 ```{python}

@@ -90,8 +90,8 @@ def production_chart(df: pl.DataFrame, events: pl.DataFrame) -> go.Figure:
     pct = {"ticksuffix": " %", "range": [0, 100], "showgrid": True, "gridcolor": charts.GRID}
     fig.update_layout(
         height=640, margin={"t": 20, "r": 20}, hovermode="x unified",
-        yaxis={**pct, "domain": [0.47, 0.82], "title": {"text": "Tyskland"}},
-        yaxis2={**pct, "domain": [0, 0.35], "title": {"text": "Norge"}},
+        yaxis={**pct, "domain": [0.5, 0.94], "title": {"text": "Tyskland"}},
+        yaxis2={**pct, "domain": [0, 0.4], "title": {"text": "Norge"}},
         xaxis2={"range": [first, last], "hoverformat": "%B %Y"},
         legend={"orientation": "h", "y": -0.08, "yanchor": "top", "x": 0, "traceorder": "normal"},
     )  # fmt: skip
@@ -99,7 +99,7 @@ def production_chart(df: pl.DataFrame, events: pl.DataFrame) -> go.Figure:
         x="2021-01-01", y=0.18, xref="x2", yref="paper", text="Elhub har tall fra 2021 ▶",
         showarrow=False, xanchor="right", font={"size": 12, "color": "#777777"},
     )  # fmt: skip
-    ev.add_lane(fig, events, x_range=(first, last), top=0.82, yaxes=())
+    ev.add_lane(fig, events, x_range=(first, last), top=0.94, yaxes=())
     return fig
 
 

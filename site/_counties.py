@@ -97,7 +97,7 @@ def power_chart(df: pl.DataFrame, events: pl.DataFrame | None = None) -> go.Figu
 
         first = df["year"].min()
         _events.add_lane(
-            fig, events, x_range=(first - 0.3, last + 0.3), top=0.85,
+            fig, events, x_range=(first - 0.3, last + 0.3), top=0.94,
             to_x=lambda d: d.year + (d.timetuple().tm_yday - 0.5) / 365,
         )  # fmt: skip
     return fig
