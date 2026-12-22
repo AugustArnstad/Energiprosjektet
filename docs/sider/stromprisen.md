@@ -24,10 +24,10 @@ Modelltung side: dette er siden der de bayesianske modellene (`models/price_regi
 ## Status nå
 | Underside | Fil | Innhold |
 |---|---|---|
-| Hva koster strømmen? | `index.qmd` | Landingssiden: `spotpris` (NO1–NO5 og Norge, 24 t til alle år, hendelser) og `regningen` (per fylke, årsslider) |
-| Hva har endret seg? | `endret.qmd` | Fire trendfigurer: `landet-delte-seg`, `prisfingeravtrykk`, `prisfordeling`, `underliggende-pris` (Modell, `results/trends/`) |
-| Hvor mye vann har vi? | `fyllingsgrad.qmd` | Seks tall for fylling per område, `vannaar` (varmekart år × uke, magasin og samlet med snø) og `vannet-og-prisen` (index-3 flyttet, mot nabolandene) |
-| Hvordan henger vi sammen med Europa? | `kontinentet.qmd` | `produksjon-naboer` (andel per kilde i Tyskland fra 2015 og Norge fra 2021) og `sammenkobling` (netto flyt per nabo og andel tid med samme pris som NO2) |
+| Hva koster strømmen? | `index.qmd` | Landingssiden: `spotpris` (NO1–NO5 og Norge, 24 t til alle år, hendelser) og `regningen` (prikk per fylke, 2015–19 mot siste år, meny for del av regningen) |
+| Hva har endret seg? | `endret.qmd` | Tre kort, `landet-delte-seg` og `prisfingeravtrykk` (ett panel). `underliggende-pris` (Modell) er skjult i kilden. `prisfordeling` er fjernet |
+| Hvor mye vann har vi? | `fyllingsgrad.qmd` | Seks tall for fylling per område, `vannaar` (varmekart år × måned, magasin eller samlet med snø) og `vannet-og-prisen` (to paneler over tid per sone, Theil–Sen-tall per sone i teksten) |
+| Hvordan henger vi sammen med Europa? | `kontinentet.qmd` | `produksjon-naboer` (Tyskland fra 2015, Norge i en boks) og `sammenkobling` (netto flyt per nabo og prisforskjell mot NO2 i øre, samme pris i menyen) |
 | Hva om året hadde vært annerledes? | `scenario.qmd` | PyPSA-scenario (PR #44), nytt oppsett (`scenario-design`): fast panel med snarveier og «Juster selv», fem resultatkort, større månedsgraf, teksten i faner |
 | Hendelsesloggen | `hendelser.qmd` | Lista i `data/events.yaml`, uten figur, ikke i menyen |
 
@@ -72,3 +72,4 @@ og gass bare lokalt, til modellene. Detaljer i `docs/datakatalog.md`.
 - 2026-12-22: bølge 2, fire trendfigurer på «Hva har endret seg?» (index-1 til index-3 og regimestripen ut), Fyllingsgrad bygget om til «Hvor mye vann har vi?».
 - 2026-12-22: bølge 3, Kontinentet bygget om til «Hvordan henger vi sammen med Europa?» med `produksjon-naboer` og `sammenkobling`. Vind og temperatur ut. Nye data: Elhub produksjon per kilde og SMARD.
 - 2026-12-22: `scenario-design`, nytt oppsett på scenariosiden. Samme tall og tekst, sjekket for alle seks snarveier og begge årene.
+- 2026-12-22: runde 2, figur for figur med August. Hendelser vises som diskrete merker med hover i alle Python-figurer. Regningen, vannet-og-prisen, vannår, produksjon og sammenkobling bygget om. Prisfordelingen fjernet. Modellseksjonen på «Hva har endret seg?» skjult fordi den leste for kausalt.
