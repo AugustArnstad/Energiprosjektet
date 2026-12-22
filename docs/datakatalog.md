@@ -1,10 +1,9 @@
 # Datakatalog
 
-Sist oppdatert: 2026-12-21, commit 60e0794 (origin/main). Lest fra eksport av origin/main, ikke fra arbeidskopien
-(den ligger 31 commits bak). Fokus: Strømprisen.
+Sist oppdatert: 2026-12-22, commit d8dac55. Lest fra arbeidskopen (på `main`, ren, à jour med origin). Fokus: Strømprisen
+(designmøte 22.12).
 
-Merking: **[lokal]** = finnes bare ucommittet i arbeidskopien eller genereres i bygget (gitignorert), ikke
-committet på origin/main.
+Merking: **[lokal]** = finnes bare i arbeidskopien eller genereres i bygget (gitignorert), ikke committet på origin/main.
 
 ## Lisens (eies av August)
 
@@ -30,80 +29,182 @@ Lisenser lest i modulene (ikke i tabellen over):
 | `ingest/ssb.py`, `ingest/ssb_prices.py` | CC BY 4.0, kreditering SSB | Ja |
 | `ingest/elhub.py` | CC BY 4.0, kreditering Elhub | Ja |
 | `ingest/entsoe.py` | Kun fysisk flyt (12.1.G). Priser, last, produksjon er ikke på ENTSO-Es frie liste | Flyt: ja |
+| `ingest/openmeteo.py` | CC BY 4.0 (modulen: gratis for ikke-kommersiell bruk med kreditering) | Ja |
+| `ingest/local_prices.py` | Energy-Charts «private/internal use only». Gitignorert, aldri på siden | **Nei** |
+| `scenarios/fetch.py` (tysk produksjon/last, Elexon GB, ECB kurs) | Tysk data: Energy-Charts CC BY 4.0 ifølge modulen. Elexon og ECB: ikke angitt | Tysk: ja. GB/ECB: **uklar** |
+
+## For designmøtet 22.12: de tre spørsmålene
+
+### 1. Spotpris NO1–NO5: hva kan publiseres, og hvor langt tilbake
+
+| Område | Åpen serie | Fra | Til | Oppløsning | Fil | Kilde |
+|---|---|---|---|---|---|---|
+| NO1, NO3, NO4, NO5 | ja | 2021-12-01 | 2026-12-23 (morgendagens priser er med) | time | `prices_no/YYYY.parquet` | hvakosterstrommen.no |
+| NO2 | ja, **to serier** | 2015-01-01 (Energy-Charts) / 2021-12-01 (hvakosterstrommen) | 2026-12-22 / 2026-12-23 | time | `prices/hourly`, `prices/daily`, `prices_no` | Energy-Charts / hvakosterstrommen |
+| NO1, NO3–NO5 før des. 2021 | **nei** | (finnes lokalt fra 2024-01-01 i `data/local/prices/`, ikke eldre) | | time | `data/local/prices/` | Energy-Charts privat |
+| «Norge samlet» | **finnes ikke** | | | | | ingen vekting (se under) |
+
+Funn:
+- `prices_no`: 44 351 timer per område, ingen manglende verdier, ett hull på 2 timer mellom to påfølgende rader (årsak ikke undersøkt). Prisene er
+  -62 til 898 EUR/MWh. Kolonner: `eur_mwh` og `ore_kwh` (uten mva).
+- Grenser per periode i forsiden: 24 t, uke, måned, år og 5 år kan alle vises for alle fem områder (5 år = fra des. 2021,
+  dekker nesten nøyaktig 5 år). **«Alle år» er bare for NO2 fra 2015** (og DE, NL, DK1, SE4). For NO1, NO3, NO4, NO5 er
+  «alle år» det samme som «siden des. 2021». Figuren må si det, ikke late som.
+- Siste 24 timer: `prices_no` har timer inn i morgendagen, `prices/hourly` (Energy-Charts) slutter samme dag.
+- Kvartersoppløsning (siden okt 2025) er snittet til time i begge filer. Kvarterspriser er ikke i `data/processed/`
+  (rådata finnes i `data/raw/`).
+- Filene committes, og er nye daglig. De er små nok til å legges som JSON for forsiden.
+- Hendelser: `data/events.yaml` har 11 hendelser, 3 med `vis: false` (stromstotte-innfort, viking-link-drift,
+  kvarterspriser-day-ahead). Feltene: `dato`, `tittel`, `kategori` (kabel/politikk/marked/annet), `prisområder`.
+  `add_markers` (`site/_events.py`) viser bare en liten ▾ med `tittel` i hover og ingen tekst på selve figuren. Alle har
+  `prisområder` (liste), så filtrering på region er mulig, men `"NO"` betyr «hele landet» og må tolkes av siden.
+  Titlene er kilde til dårlig label: kort tekst/«kort_tittel» finnes ikke som felt.
+- «Generelt» (hele Norge) som filter: ingen samlet Norge-pris finnes i dataene. Alternativer: enkelt snitt av
+  NO1–NO5 (enkelt, men misvisende), eller vektet etter forbruk. Vekter: `elhub/balance.parquet` (forbruk per område per
+  måned, publiserbar) kan brukes. ENTSO-E-last er ikke publiserbar. Valget er redaksjonelt, ikke tatt.
+
+### 2. Produksjon per kilde, forbruk og flyt mot kontinentet (Kontinentet-siden)
+
+| Spørsmål | Data som finnes (publiserbar) | Oppløsning | Periode | Hull |
+|---|---|---|---|---|
+| Hva produserer strømmen i Norge? | `power_balance.parquet`: vann, vind, sol, varme (TWh) | år | 1990 → 2025 | Ikke per time/måned, ikke per område |
+| Produksjon totalt per område | `elhub/balance.parquet`: production, consumption, loss, surplus (GWh) | måned | 2021-02 → 2026-11 | Ingen kilde-/gruppeoppdeling (se under) |
+| Forbruk | `consumption.parquet` (per gruppe, TWh), `elhub/balance.parquet` (per område, måned) | år / måned | 2010 → 2025 / 2021 → | Ikke time |
+| Flyt Norge ↔ kontinentet | `flows/YYYY.parquet`: 15 grenser, netto MW | time | 2015-01-01 → 2026-12-21 14:00 UTC | Ingen kapasitet per kabel i data (bare i `events.yaml`) |
+| Priser på den andre siden | `prices` DE, NL, DK1, SE4 (Energy-Charts) | time | 2015 → | Ingen GB, SE1–SE3, FI (ikke åpen) |
+| Hva produserer kontinentet? | **[lokal]** `data/local/scenario/public_power_de_*.json`: Tyskland per kilde (vind, sol, kull, gass, kjerne m.m.), 15 min | 15 min | 2024 → 2026 | Bare Tyskland, bare 2024–26, ikke i `processed/`, ikke i bygget |
+| Vind på kontinentet | `weather` `wind_de_north` (m/s i 100 m, daglig, ERA5) | dag | 1991 → 2026-12-19 | Vindstyrke, ikke produksjon (ifølge `openmeteo.py`) |
+| Norsk last og produksjon per time | `data/local/scenario/load_*.parquet` (ENTSO-E 6.1.A) | time | 2024 → | **Ikke publiserbar** |
+
+Funn:
+- Flytdataene er den sterkeste åpne dataen for «hvordan henger Norge sammen med kontinentet»: 15 grenser, time, 2015 →.
+  NO2-DE er bare fra 2020-12-09, NO2-GB fra 2021-10-01, NO2-NL og NO2-DK1 fra 2015. Eksporten ligger i `flows` og i
+  `power_balance` (import/eksport, år), men Kontinentet-siden bruker ingen av dem i dag (siden bruker `weather`, `prices`
+  og `filling`). Flyt vises i dag bare i `kablene.qmd` (Kraftbalansen).
+- Elhub-ingesten henter `production_per_group_mba_hour` (produksjon per gruppe, time, CC BY 4.0), men **summerer til
+  total per måned og område** før lagring. Gruppen (vann/vind/varme/sol) kastes. Hvis ingesten beholdt gruppene, ville
+  vi fått åpen produksjon per kilde per prisområde per måned fra 2021. Dette er en dataendring (ikke gjort, jeg endrer
+  ingen kode).
+- Tysk produksjon per kilde finnes bare lokalt og for 2024–26. Kan legges i `processed/` (Energy-Charts CC BY ifølge
+  `scenarios/fetch.py`), men lisensen må bekreftes for «public_power» (modulen sier kun CC BY 4.0).
+- Norsk produksjon per time per kilde: bare ENTSO-E 16.1, ikke publiserbar. Ingen åpen erstatning i repoet.
+
+### 3. Trendfigurer: fyllingsgrad, snø, tilsig, prisforskjeller
+
+| Størrelse | Fil | Oppløsning | Periode | Områder |
+|---|---|---|---|---|
+| Fyllingsgrad, TWh, normal (min/median/maks over 20 år) | `nve_reservoir.parquet` | uke | 1995 → 2026-12-13 | NO, NO1–NO5, VASS1–3 |
+| Fyllingsavvik mot glidende normal | `results/filling_normal/weekly.parquet` **[lokal/bygges]** | uke | 1995 → | samme |
+| Snø, markvann, tilsig, nedbør, balanse (TWh), avvik | `nve_hydrology.parquet` | uke | 1958 → 2026-12-20 (siste uke er prognose, `is_forecast`) | NO, NO1–NO5 |
+| Prisforskjell NO2 mot DE/NL/DK1/SE4, andel timer lik pris | `results/coupling/weekly.parquet`, `yearly.parquet` **[lokal/bygges]** | uke / år | 2015 → | NO2 mot fire |
+| Prisforskjell mellom NO1–NO5 | `prices_no` (beregnes) | time | 2021-12 → | NO1–NO5 |
+| Modellkomponenter (trend, sesong, fylling, kontinent, støy, «underliggende») | `results/trends/level_*`, `coupling_NO2-*` (**Modell**) | uke | 2015 → 2026-12-14 | NO2, DE, NL, DK1, SE4 |
+| Modellkoeffisienter mot DE og fylling over tid | `results/price_regimes/v3_real/states.parquet` (**Modell**) | dag | 2015 → 2026-12-13 | NO2 |
+
+Funn:
+- Hydrologien (snø, tilsig, balanse) er 69 år lang, mye lenger enn prisene. Den er allerede i trendform og brukes bare
+  i `fyllingsgrad.qmd`. Lisens er uklar (spørsmål 2).
+- Prisforskjell mellom norske områder har ikke en egen fil. Beregningen er enkel fra `prices_no` (2021 →).
+- Modelltrendene for NO2 er committet og ferdige, men ingen side bruker dem. `site/_water_price.py` leser
+  `level_NO2/components.parquet`, men ingen `.qmd` importerer modulen (ubrukt kode). Kun forslag,
+  modellene eies av August.
+- Trender for NO1, NO3–NO5 finnes ikke i modellene (kun NO2 og naboland). Prisdata fra des. 2021 er tilgjengelig.
 
 ## Datasett
 
-Alle tider UTC i filene. Prisfiler i EUR/MWh der ikke annet står.
+Alle tider UTC i filene. Prisfiler i EUR/MWh der ikke annet står. «Brukes i» er lest fra `site/` og `analysis/`;
+flaggskip i parentes (Strømprisen = S, Kraftbalansen = K).
 
 | Fil | Innhold (skjema) | Oppløsning | Periode | Brukes i |
 |---|---|---|---|---|
-| `data/processed/prices/hourly/YYYY-MM.parquet` | zone (NO2, DE, NL, DK1, SE4), time_utc, price, n_values (4 = snitt av kvarter) | time (kvart fra okt 2025, snittet til time) | 2015-01-01 → 2026-12-21 | `_prices` (`profile_chart` i `pris.qmd`), `analysis/daily_profile`, `analysis/coupling`, `analysis/flows` (`kablene.qmd` `price_chart`) |
-| `data/processed/prices/daily/YYYY.parquet` | zone, date (Oslo), price_mean/min/max, n_hours | dag | 2015 → 2026-12-21 | `pris.qmd` (`recent_chart`, `season_chart`, `monthly_chart`, `spread_chart`, `filling_scatter`), `kontinentet.qmd` (`wind_scatter`) |
-| `data/processed/prices_no/YYYY.parquet` | zone (NO1–NO5), time_utc, eur_mwh, ore_kwh (uten mva) | time | 2021-12-01 → 2026-12-22 (inkl. morgendagen) | `_zones` (`z.monthly_chart`, «Fem prisområder» i `pris.qmd`) |
-| `data/processed/flows/YYYY.parquet` | border (15 grenser), time_utc, mw (positiv = fra første til andre) | time | 2015 → 2026-12-21 | `_flows`, `kablene.qmd`, `analysis/flows` |
-| `data/processed/nve_reservoir.parquet` | area (NO, NO1–NO5, VASS1–3), week_end, filling_ratio/twh, capacity_twh, min/median/max 20 år, avvik fra median | uke | 1995 → 2026-12-13 | `_filling` (`fyllingsgrad.qmd`), `pris.qmd` (`filling_scatter`), `analysis/filling_normal` |
-| `data/processed/nve_hydrology.parquet` | area, week_end, tilsig, nedbør, balanse, snø, markvann (TWh), avvik, is_forecast | uke | 1958 → 2026-12-20 | `_filling` (`HYDROLOGY_PATH`, `fyllingsgrad.qmd`) |
-| `data/processed/weather/YYYY.parquet` | series (temp_NO1–5, wind_de_north), date, value, n_points | dag | 1991 → 2026-12-19 | `_weather`, `kontinentet.qmd`, `pris.qmd` (via `wind_scatter`) |
-| `data/processed/county_prices.parquet` | year, county, power, grid, taxes, support, total (øre/kWh), cpi | år | 2008 → 2025 | `_counties`, `fylker.qmd` |
-| `data/processed/power_balance.parquet` | produksjon per type, import, eksport, forbruk, overskudd (TWh) | år | 1990 → 2025 | `kraftbalansen.qmd`, `_grid` (`nettet.qmd`) |
-| `data/processed/consumption.parquet` | year, group, twh | år | 2010 → 2025 | `forbruk.qmd` |
-| `data/processed/elhub/datacentres.parquet` | date, area, kwh, metering_points | dag | 2022 → 2026-12-19 | `forbruk.qmd` |
-| `data/processed/elhub/norgespris_counts.parquet` | date, area, group (home/holiday_home), with_norgespris, metering_points | dag | 2025-10-01 → 2026-12-16 | `forbruk.qmd` |
-| `data/processed/elhub/norgespris_daily.parquet`, `norgespris_hourly.parquet` | forbruk for hjem i NO1, NO2, NO5 etter størrelse og Norgespris-status (lukket uttrekk) | dag / time-på-døgnet per måned | 2023-10 → 2026-04 (fast, oppdateres ikke) | `forbruk.qmd` |
-| `data/processed/elhub/balance.parquet` | month, area, production, consumption, loss, surplus | måned | 2021-02 → 2026-11 | ikke funnet i `site/` (usikker) |
-| `data/events.yaml` | 11 hendelser: dato, kategori, kilde, prisområder | | | `hendelser.qmd`, `add_markers` i `pris.qmd` og `fyllingsgrad.qmd` |
-| `results/coupling/{weekly,yearly}.parquet`, `meta.json` **[lokal/bygges]** | ukesnitt pris NO2/DE/NL/DK1/SE4, andel timer lik pris (0,1/0,5/1 EUR), NO2/DE-forhold med usikkerhet | uke, år | 2015 → | `_overview` (`index.qmd`), `_water` |
-| `results/filling_normal/weekly.parquet` **[lokal/bygges]** | fyllingsavvik mot glidende normal | uke | 1995 → | `_overview`, `_water` |
-| `results/daily_profile/{profile,monthly}.parquet` **[lokal/bygges]** | pris per time på døgnet per måned (NO2, DE), besparelse, andel negative timer | måned | 2015 → | `_daily` (`index.qmd`, «Når på døgnet er strømmen dyr?») |
-| `results/price_regimes/v2_k3_real/regime_probs.parquet` (**Modell**) | sannsynlighet for tre regimer, filtrert og glattet | dag | 2015 → 2026-12-13 | `_overview` (`index.qmd`) |
-| `results/price_regimes/v3_real/states.parquet` (**Modell**) | tidsvarierende beta mot DE og fyllingsgrad (filtrert/glattet, kvantiler) | dag | 2015 → 2026-12-13 | ingen figur på nettsiden (PNG/HTML i `results/`, `*.html` er **[lokal]**) |
+| `data/processed/prices/hourly/YYYY-MM.parquet` | zone (NO2, DE, NL, DK1, SE4), time_utc, price, n_values (4 = snitt av kvarter) | time | 2015-01-01 → 2026-12-22 22:00 | `pris.qmd` (`profile_chart`) (S), `analysis/daily_profile`, `analysis/coupling`, `kablene.qmd` (`price_chart`) (K) |
+| `data/processed/prices/daily/YYYY.parquet` | zone, date (Oslo), price_mean/min/max, n_hours | dag | 2015 → 2026-12-22 | `pris.qmd` (`recent_chart`, `season_chart`, `monthly_chart`, `spread_chart`, `filling_scatter`) (S), `kontinentet.qmd` (`wind_scatter` via `_prices`) (S) |
+| `data/processed/prices_no/YYYY.parquet` | zone (NO1–NO5), time_utc, eur_mwh, ore_kwh (uten mva) | time | 2021-12-01 → 2026-12-23 (morgendagen) | `pris.qmd` (`z.monthly_chart`, tabell) (S) |
+| `data/processed/flows/YYYY.parquet` | border (15), time_utc, mw (positiv = fra første til andre) | time | 2015 → 2026-12-21 14:00 | `kablene.qmd`, `_flows`, `analysis/flows` (K) |
+| `data/processed/nve_reservoir.parquet` | area, week_end, filling_ratio/twh, capacity_twh, min/median/max 20 år, avvik fra median | uke | 1995 → 2026-12-13 | `fyllingsgrad.qmd` (`season_chart`, `deviation_chart`) (S), `pris.qmd` (`filling_scatter`) (S), `analysis/filling_normal` |
+| `data/processed/nve_hydrology.parquet` | area, week_end, inflow/precip/balance/snow/ground (TWh), avvik, is_forecast | uke | 1958 → 2026-12-20 | `fyllingsgrad.qmd` (S) |
+| `data/processed/weather/YYYY.parquet` | series (temp_NO1–5, wind_de_north), date, value, n_points | dag | 1991 → 2026-12-19 | `kontinentet.qmd` (`w.season_chart`) (S), `pris.qmd` (`wind_scatter`) (S), `analysis/norgespris` |
+| `data/processed/county_prices.parquet` | year, county, power, grid, taxes, support, total (øre/kWh), cpi | år | 2008 → 2025 | `fylker.qmd` (`power_chart`, `parts_chart`, `change_chart`) (S) |
+| `data/processed/power_balance.parquet` | produksjon per type (vann, vind, sol, varme), import, eksport, forbruk, overskudd (TWh) | år | 1990 → 2025 | `kraftbalansen.qmd`, `_grid` (`nettet.qmd`) (K) |
+| `data/processed/consumption.parquet` | year, group, twh | år | 2010 → 2025 | `forbruk.qmd` (K) |
+| `data/processed/elhub/datacentres.parquet` | date, area, kwh, metering_points | dag | 2022 → 2026-12-19 | `forbruk.qmd` (K) |
+| `data/processed/elhub/norgespris_counts.parquet` | date, area, group, with_norgespris, metering_points | dag | 2025-10-01 → 2026-12-16 | `forbruk.qmd` (K) |
+| `data/processed/elhub/norgespris_daily.parquet`, `norgespris_hourly.parquet` | forbruk for hjem i NO1, NO2, NO5 etter størrelse og Norgespris-status (lukket uttrekk) | dag / time-på-døgnet per måned | 2023-10 → 2026-04 (fast) | `forbruk.qmd` via `analysis/norgespris` (K) |
+| `data/processed/elhub/balance.parquet` | month, area, production, consumption, loss, surplus | måned | 2021-02 → 2026-11 | `analysis/grid.py` → `nettet.qmd` (K). (Rettelse: forrige versjon sa «ikke funnet».) |
+| `data/events.yaml` | 11 hendelser: dato, tittel, beskrivelse, prisområder, kategori, kilde, url, vis | | 2020-12 → 2026-12-13 | `hendelser.qmd` (`timeline_chart`), `add_markers` i `pris.qmd` og `fyllingsgrad.qmd` (S), trendmodellen |
+| `data/projections/power_balance.csv`, `grid.csv` | scenarioer fra NVE/Statnett, med side og kilde | år | 2020 → | `_balance`, `analysis/grid` (K) |
+| `results/coupling/{weekly,yearly}.parquet`, `meta.json` **[lokal/bygges]** | ukesnitt pris NO2/DE/NL/DK1/SE4, andel timer lik pris, NO2/DE-forhold | uke, år | 2014-12-29 → 2026-12-21 | `_overview` (`index.qmd`, hovedfigur) (S) |
+| `results/filling_normal/weekly.parquet` **[lokal/bygges]** | fyllingsavvik mot glidende normal | uke | 1995 → 2026-12-13 | `_overview` (`index.qmd`), `_water` (S) |
+| `results/daily_profile/{profile,monthly}.parquet` **[lokal/bygges]** | pris per time på døgnet per måned (NO2, DE), besparelse, andel negative timer | måned | 2015 → 2026-12 | `_daily` (`index.qmd`) (S) |
+| `results/price_regimes/v2_k3_real/regime_probs.parquet` (**Modell**) | sannsynlighet for tre regimer | dag | 2015 → 2026-12-13 | `_overview` (`index.qmd`) (S) |
+| `results/price_regimes/v3_real/states.parquet` (**Modell**) | tidsvarierende beta mot DE og fylling (q05/q50/q95) | dag | 2015 → 2026-12-13 | ingen figur |
+| `results/trends/level_NO2/components.parquet` (**Modell**) | ukentlig dekomponering: trend, sesong, fylling, kontinent, støy, «underliggende» | uke | 2015 → 2026-12-14 | `site/_water_price.py` (ingen side importerer den) |
+| `results/trends/level_{DE,NL,DK1,SE4}/`, `coupling_NO2-{DE,DK1,NL,SE4}/` (**Modell**) | samme for naboland og NO2-kobling | uke | 2015 → | ingen figur |
 | `results/price_regimes/evaluation_real/`, `v3_real_train_2023-12-31/` (**Modell**) | ut-av-utvalg-evaluering | dag | 2015 → | ingen |
-| `results/trends/level_{NO2,DE,NL,DK1,SE4}/`, `coupling_NO2-{DE,DK1,NL,SE4}/` (**Modell**) | ukentlig dekomponering: trend, sesong, fylling, kontinent, støy, «underliggende» (q05/q50/q95), hendelsesliste | uke | 2015 → 2026-12-14 | ingen figur på nettsiden (`figures/*.html` er **[lokal]**) |
+| `site/scenario/scenarios_{2025,siste52}.json` | PyPSA-scenarioer: månedspriser per område ved endret kabel, vann, vind, last | måned | 2025 / siste 52 uker | `scenario.qmd` (S) |
+
+Lokale filer, aldri på siden (`data/local/`):
+
+| Fil | Innhold | Periode | Lisens |
+|---|---|---|---|
+| `prices/{NO1,NO3,NO4,NO5,SE1,SE2,SE3,FI}_YYYY.parquet` | time_utc, price | 2024-01-01 → 2026-12-21 | Energy-Charts privat: **nei** |
+| `scenario/load_{NO1–NO5,SE1–SE3}_YYYY.parquet` | t, mw (forbruk) | 2024 → 2026-12-20 | ENTSO-E 6.1.A: **nei** |
+| `scenario/public_power_de_YYYY.json` | Tyskland per kilde, 15 min | 2024 → 2026 | CC BY 4.0 ifølge modul, ikke bekreftet |
+| `scenario/gb_YYYY.json`, `eurgbp.csv` | GB markedsindeks (Elexon), GBP/EUR (ECB) | 2023-12 → | **uklar** |
 
 Grenser i flytdataene: NO1-NO2, NO1-NO3, NO1-NO5, NO1-SE3, NO2-DE, NO2-DK1, NO2-GB, NO2-NL,
 NO2-NO5, NO3-NO4, NO3-NO5, NO3-SE2, NO4-FI, NO4-SE1, NO4-SE2.
 
-Forskjell mellom prisfilene: `prices/` (Energy-Charts) har NO2, DE, NL, DK1, SE4 fra 2015.
-`prices_no/` (hvakosterstrommen) har NO1–NO5 men bare fra desember 2021. Ingen felles fil, og to ulike kilder for NO2.
+Forskjell mellom prisfilene: `prices/` (Energy-Charts) har NO2, DE, NL, DK1, SE4 fra 2015. `prices_no/` (hvakosterstrommen)
+har NO1–NO5 men bare fra desember 2021. Ingen felles fil, og to ulike kilder for NO2.
 
 ## Mangler
 
+- NO1, NO3, NO4, NO5 før desember 2021 (ingen åpen kilde).
+- Vekting for «Norge samlet»-pris.
 - Gasspris og CO2-pris (åpen kilde). World Bank-gass finnes lokalt, lisens ikke bekreftet.
-- Britiske day-ahead-priser (åpen kilde)
-- NO1–NO5 før desember 2021
-- Last og produksjon per time (ENTSO-E, ikke publiserbar)
+- Britiske, svenske og finske priser (åpen kilde).
+- Norsk produksjon per kilde med finere oppløsning enn år (Elhub har det, men ingesten kaster gruppen).
+- Kabelkapasitet per tidspunkt (bare nevnt i `events.yaml`).
+- Last og produksjon per time fra ENTSO-E (ikke publiserbar).
 
 ## Ubrukte kombinasjoner
 
 | # | Kombinasjon | Leserspørsmål | Figurtype |
 |---|---|---|---|
-| 1 | `prices_no` (NO1–NO5 time) × `flows` NO1-NO2, NO1-NO3, NO2-NO5, NO3-NO4 | «Når og hvorfor er prisen ulik mellom to områder?» Flyt per intern grense mot prisforskjellen samme time. Se også `nettet.qmd`, som i dag bare har et sammendrag per år | Spredning (prisforskjell mot flyt, farget etter år) eller to-akset tidsserie for en valgt uke |
-| 2 | `weather` temp_NO1–5 × `prices_no` (NO1–NO5) | «Blir strømmen dyrere når det er kaldt?» Temperatur vises bare som sesongnormal, aldri mot pris | Spredning daglig temperatur mot dagspris per område, glidende kurve per vinter |
-| 3 | `nve_hydrology` (snø, tilsig, balanse) × `prices_no`/`prices` | «Kan snømengden i dag si noe om prisen i vår?» Hydrologi vises kun på `fyllingsgrad.qmd`, `pris.qmd` bruker bare fyllingsgrad | Spredning ukepris mot snø + magasin (vannreserve), eller småmultipler per område |
-| 4 | `prices_no` (NO1–NO5) × `elhub/norgespris_counts` × `county_prices` (`power`) | «Hva har det betydd å velge fastpris, og hvor mye av regningen er egentlig strømmen?» Spotpris per område mot andel med Norgespris, i samme tidsakse | Kumulativ differanse (spot minus fastpris) per område, med andel Norgespris som sekundærakse |
-| 5 | `results/trends/level_NO2` («underliggende» nivå) × `data/events.yaml` × `price_regimes/v3_real` beta_de/beta_fill | «Hvordan har prisen i sørvest endret seg bak støyen, og når ble den knyttet til Tyskland/vannet?» Modellkomponentene er ferdige men vises ikke. Kun forslag, modellene eies av August | Dekomponert linjefigur (trend, sesong, fyllingseffekt) med hendelsesmarkører og usikkerhetsbånd |
+| 1 | `flows` (NO2-DE, NO2-GB, NO2-NL, NO2-DK1, summert) × `prices` NO2 og DE/NL/DK1 × `events.yaml` (kabel) | «Hvor mye strøm sender Norge ut, og når hjelper det prisen å bli lik?» Flyt vises bare på Kraftbalansen, ikke på Kontinentet | Stablet areal (netto flyt per nabo, uke/måned) over prisforskjell NO2 minus kontinentet, med kabelhendelser |
+| 2 | `elhub/balance` (produksjon, forbruk per område/måned) × `flows` (netto per område) × `prices_no` | «Hvilke deler av Norge har overskudd, og følger prisen det?» Overskudd/underskudd per område mot prisforskjellen til naboene | Små multipler per område: overskudd (stolper) og pris (linje), måned |
+| 3 | `nve_reservoir` (fyllingsavvik) + `nve_hydrology` (snø, tilsig) × `prices_no` NO1–NO5 | «Er vannet nå dyrt eller billig, og blir det mer eller mindre i vår?» Fylling og snø er trendfigurer som ikke vises ved siden av pris | To-akset ukefigur per område (fylling + snø-reserve mot ukepris), eller sammenligning av dette året mot 20 års bånd |
+| 4 | `prices_no` NO1–NO5 (prisforskjell mellom områder) × `flows` NO1-NO2/NO1-NO3/NO1-NO5/NO3-NO4 × `events.yaml` | «Hvorfor er sørvest dyrere enn nord, og hvor lenge?» Fem prisområder-siden er foreslått fjernet, men prisgapet over tid vises ingen steder | Linje med gap (maks minus min per uke), skravert når områdene har lik pris, med hendelser |
+| 5 | `power_balance` (produksjon per type, import/eksport, 1990→) × `flows` (summert per år) × `consumption` | «Hvordan har Norge gått fra å dekke eget forbruk til å eksportere, og hva produserer strømmen?» Produksjon per kilde og utveksling vises bare på Kraftbalansen | Stablet areal per kilde med netto utveksling som linje (år), for Kontinentet-siden |
+| 6 | `results/trends/level_NO2` («underliggende» nivå, fyllingsbidrag) × `events.yaml` × `nve_reservoir` | «Hvor mye av prisen siden 2015 henger sammen med vannet, og hva skjedde da?» Komponentene er ferdige, men vises ikke. Kun forslag | Dekomponert linjefigur med usikkerhetsbånd og hendelsesmarkører |
+| 7 | `weather` temp_NO1–5 × `prices_no` | «Blir strømmen dyrere når det er kaldt?» Temperatur vises bare som sesongnormal | Spredning daglig temperatur mot dagspris per område |
 
-Ekstra, ikke prioritert: varmekart dato × time på døgnet for NO2 (`prices/hourly`). Døgnprofilen vises i dag bare som
-snitt per måned (`_daily`, `profile_chart`).
+Ekstra: varmekart dato × time på døgnet for NO2 (`prices/hourly`); døgnprofilen vises i dag bare som snitt per måned.
+Hvis Elhub-ingesten beholder produksjonsgruppe: åpen figur med vind-/vannandel per område over tid.
 
 ## Spørsmål til August
 
-1. **Avklart 2026-12-21: August har godkjent kilden, og tabellen er rettet.** Opprinnelig spørsmål:
-   **Lisensavvik, hvakosterstrommen (NO1–NO5).** Lisenstabellen sier **Nei** for NO1, NO3, NO4, NO5 (Energy-Charts privat /
-   ENTSO-E). `ingest/hvakosterstrommen.py` og siden hvakosterstrommen.no/strompris-api sier at API-et er åpent, gratis og
-   til all bruk, med ønske om kreditering («Strømpriser levert av Hva koster strømmen.no»). Samme modul sier at prisene
-   kommer fra ENTSO-E, og `ingest/entsoe.py` sier at ENTSO-E day-ahead (12.1.D) ikke står på listen for fri gjenbruk.
-   Jeg kan ikke avgjøre om hvakosterstrommen.no kan gi videre rett til data de selv har fra ENTSO-E. `site/_zones.py`
-   leser `prices_no` og viser alle fem områdene i `pris.qmd` allerede nå. Skal tabellen få en egen rad for
-   hvakosterstrommen (ja/nei), og skal siden krediteres i bunnteksten? (Minnenotatet sier at du har godtatt kilden, men
-   tabellen er ikke endret.)
+1. **Avklart 2026-12-21:** hvakosterstrommen (NO1–NO5) er godkjent og tabellen er rettet. Gjenstår kun: er siden krediteret
+   i bunnteksten? (Ikke sjekket i denne runden.)
 2. **NVE-hydrologi: lisens uklar.** `ingest/nve_hydrology.py` nevner ingen lisens, og dataene hentes via Power BI-tokenet
-   til rapportsiden, ikke et dokumentert API. Data brukes allerede i `fyllingsgrad.qmd`. Er dette dekket av NVEs åpne lisens
-   (NLOD), eller bør vi spørre NVE?
-3. **To prisserier for NO2 med ulik kilde** (Energy-Charts og hvakosterstrommen). Skal de sammenlignes som kontroll, og
-   hvilken er fasit på nettsiden?
-4. **Resultatene `results/coupling`, `filling_normal`, `daily_profile` er gitignorert** og bygges ved sidebygging. De er
-   derfor ikke på origin/main, og skjemaene over er lest fra arbeidskopien (kan være utdatert).
-5. `elhub/balance.parquet`: fant ingen figur som bruker den. Er det planlagt?
-6. Modellene i `results/trends/` og `v3_real` har ingen figur på nettsiden. Hører de hjemme på Strømprisen-sidene, eller
-   venter de til modellsiden (`pris.qmd` sier «Regimemodellen kommer»)?
+   til rapportsiden, ikke et dokumentert API. Data brukes allerede i `fyllingsgrad.qmd`, og snø og tilsig er en sentral
+   kandidat til trendfigurer. Er dette dekket av NVEs åpne lisens (NLOD), eller bør vi spørre NVE?
+3. **To prisserier for NO2** (Energy-Charts og hvakosterstrommen). Hvilken er fasit på forsiden? Forslag: Energy-Charts
+   for «alle år» (fra 2015), hvakosterstrommen for sammenligning mellom områder. Se bruddet i des. 2021 om begge brukes.
+4. **«Alle år» for NO1, NO3–NO5** er bare fra des. 2021. Skal figuren bare si det, eller skjule valget for disse
+   områdene?
+5. **Hva er «generelt» (hele Norge)?** Enkelt snitt av NO1–NO5, vektet snitt (forbruk fra Elhub-balanse), eller NO2?
+   Ingen vekt finnes i dag.
+6. **Elhub-ingesten kaster produksjonsgruppen** (vann/vind/varme/sol) når den summerer til måned. Kan vi endre den til å
+   beholde gruppe? Gir åpen produksjon per kilde og prisområde fra 2021, nyttig for Kontinentet. (Endrer ikke kode nå.)
+7. **Tysk produksjon per kilde** (`public_power`): kan den flyttes fra `data/local/scenario/` til `processed/` og vises?
+   Modulen sier CC BY 4.0, men ikke bekreftet i dokumentasjonen til Energy-Charts for alle serier.
+8. **Kvartersoppløsning:** prisfilene er snittet til time. Skal forsiden «siste 24 timer» vise kvarter (rådata finnes
+   i `data/raw/`)?
+9. **Hendelsesetiketter:** `events.yaml` har bare `tittel`. Skal vi legge til et kort felt (f.eks. `kort`) for
+   figuretiketter? Kun du kan endre skjemaet.
+10. **Resultatene `results/coupling`, `filling_normal`, `daily_profile` er gitignorert** og bygges ved sidebygging.
+    Skjemaene over er lest fra arbeidskopien. På origin/main finnes de ikke.
+11. Modellene i `results/trends/` og `v3_real` har ingen figur (`_water_price.py` finnes, men er ikke importert). Hører de hjemme på
+    Strømprisen-sidene, eller venter de til modellsiden?
