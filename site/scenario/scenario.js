@@ -52,23 +52,29 @@
         state[key] = key === "period" ? e.target.value : Number(e.target.value);
         update();
       });
-      el("switches").append(f);
+      el(key === "period" ? "period" : "switches").append(f);
     }
-    for (const [text, values] of Object.entries(TRY)) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = text;
-      b.values = { ...AS_WAS, ...values };
-      b.onclick = () => { Object.assign(state, b.values); update(); };
-      el("try").append(b);
+    // The shortcuts: one radio list. "Egendefinert" shows up when the switches match none of them.
+    for (const [text, values] of [...Object.entries(TRY), ["Egendefinert", null]]) {
+      const l = document.createElement("label");
+      l.innerHTML = `<input type="radio" name="sc-try"><span>${text}</span>`;
+      const input = l.querySelector("input");
+      if (values) {
+        input.values = { ...AS_WAS, ...values };
+        input.onchange = () => { Object.assign(state, input.values); update(); };
+      } else {
+        l.className = "custom";
+        input.disabled = true;
+      }
+      el("try").append(l);
     }
     for (const z of ORDER) {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "area";
       b.id = "sc-" + z;
-      b.innerHTML = `<span><b>${AREAS[z]}</b><small>${z}</small></span>
-        <span class="track"><i class="bar"></i><i class="dot"></i></span><span class="value"></span>`;
+      b.innerHTML = `<span class="name"><b>${AREAS[z]}</b> <small>${z}</small></span>
+        <span class="value"></span><span class="delta"></span>`;
       b.onclick = () => { state.area = z; update(); };
       el("areas").append(b);
     }
@@ -96,8 +102,16 @@
     let index = 0;
     for (const [key, values] of Object.entries(d.axes)) index = index * values.length + values.indexOf(state[key]);
     const [p, y, , x, w, flag] = d.rows[index];
-    for (const b of el("try").children)
-      if (b.values) b.setAttribute("aria-pressed", Object.keys(AS_WAS).every((k) => b.values[k] === state[k]));
+    let known = false;
+    for (const input of el("try").querySelectorAll("input")) {
+      if (!input.values) continue;
+      input.checked = Object.keys(AS_WAS).every((k) => input.values[k] === state[k]);
+      known ||= input.checked;
+    }
+    const custom = el("try").querySelector(".custom");
+    custom.hidden = known;
+    custom.querySelector("input").checked = !known;
+    if (!known) el("own").open = true;
     history.replaceState(null, "", "#" + new URLSearchParams(Object.entries(state).filter(([k, v]) => v !== AS_WAS[k])));
 
     el("headline").textContent = headline(d, y, same);
@@ -109,22 +123,20 @@
     el("warn").hidden = !notes.length;
     el("warn").textContent = notes.join(" ");
 
-    // The five areas on one scale
-    const top = 1.08 * Math.max(...d.price_year.map((v, i) => Math.max(1.25 * v, v + y[2][i] / 10)));
+    // One card per area: the price as it was, the model's span and the change in percent
     for (const z of ORDER) {
       const i = d.zones.indexOf(z), was = d.price_year[i];
       const [lo, hi] = [Math.max(0, was + y[1][i] / 10), was + y[2][i] / 10];
-      const row = el(z);
-      row.setAttribute("aria-pressed", z === state.area);
-      row.querySelector(".dot").style.left = (100 * was) / top + "%";
-      const bar = row.querySelector(".bar");
-      bar.style.left = (100 * lo) / top + "%";
-      bar.style.width = (100 * (hi - lo)) / top + "%";
-      bar.style.visibility = same ? "hidden" : "visible";
-      row.querySelector(".value").innerHTML = same ? `${nb(was)} øre`
-        : nb(lo) === nb(was) && nb(hi) === nb(was) ? `${nb(was)} øre, <span>nesten uendret</span>` : `${nb(was)} → <strong>${span(lo, hi)} øre</strong>`;
+      const card = el(z);
+      const flat = nb(lo) === nb(was) && nb(hi) === nb(was);
+      card.setAttribute("aria-pressed", z === state.area);
+      card.querySelector(".value").innerHTML = same || flat ? `${nb(was)} øre`
+        : `${nb(was)} → <strong>${span(lo, hi)} øre</strong>`;
+      card.querySelector(".delta").textContent = same ? "slik det var"
+        : flat ? "nesten uendret"
+        : change((100 * (lo - was)) / was, (100 * (hi - was)) / was, " %", "dyrere", "billigere") || "nesten uendret";
     }
-    el("areas-note").textContent = `Snittpris ${state.period === "2025" ? "i 2025" : "siste 52 uker"}, øre/kWh uten avgifter. Trykk på et område for å se måned for måned.`;
+    el("areas-note").textContent = `Snittpris ${state.period === "2025" ? "i 2025" : "siste 52 uker"}, øre/kWh uten avgifter. Trykk på et kort for å se måned for måned.`;
     drawMonths(d, p, same);
     drawTrade(d, x, w, same);
   }
@@ -154,7 +166,7 @@
     ];
     Plotly.react(el("months"), [...model, { x: xs, y: was, mode: "lines", line: { color: c.was, width: 3 }, name: "Slik var det",
       hovertemplate: "Slik var det: %{y:.0f} øre<extra></extra>" }],
-      { ...base(c), margin: { l: 42, r: 10, t: 34, b: 38 }, hovermode: "x unified", showlegend: true,
+      { ...base(c), margin: { l: 42, r: 10, t: 30, b: 38 }, hovermode: "x unified", showlegend: true,
         legend: { orientation: "h", x: 0, y: 1.14, traceorder: "reversed" },
         yaxis: { range: [Math.min(0, ...lo), 1.1 * Math.max(...was, ...hi)], gridcolor: c.grid, zerolinecolor: c.grid },
         xaxis: { tickvals: xs, ticktext: d.months.map((m, k) => month(m) + (k === 0 || m.endsWith("-01") ? "<br>" + m.slice(0, 4) : "")),
@@ -166,7 +178,7 @@
     const south = change(w[1][0] / 10, w[2][0] / 10, " TWh", "mer", "mindre", 1);
     const north = change(w[1][1] / 10, w[2][1] / 10, " TWh", "mer", "mindre", 1);
     el("trade-note").textContent = same ? "Netto ut av Norge, TWh"
-      : "Netto ut av Norge, TWh. Vann i magasinene til slutt: " + (south || north
+      : "Netto ut av Norge, TWh. Grå: slik var det. Lilla: i modellen. Vann i magasinene til slutt: " + (south || north
         ? [south && south + " i sør", north && north + " i midt og nord"].filter(Boolean).join(", ") + "." : "nesten uendret.");
     const bars = [{ type: "bar", orientation: "h", y: PARTNERS, x: d.net, name: "Slik var det", marker: { color: c.was },
       hovertemplate: "Slik var det: %{x:.1f} TWh<extra>%{y}</extra>" }];
@@ -176,8 +188,8 @@
         array: hi.map((v, i) => v - mid[i]), arrayminus: lo.map((v, i) => mid[i] - v) },
       hovertemplate: "I modellen: %{customdata} TWh<extra>%{y}</extra>" });
     const all = [...d.net, ...lo, ...hi];
-    Plotly.react(el("trade"), bars, { ...base(c), barmode: "group", bargap: 0.3, showlegend: true,
-      margin: { l: 95, r: 12, t: 34, b: 38 }, legend: { orientation: "h", x: 0, y: 1.14, traceorder: "reversed" },
+    Plotly.react(el("trade"), bars, { ...base(c), barmode: "group", bargap: 0.3, showlegend: false,
+      margin: { l: 95, r: 12, t: 10, b: 38 },
       xaxis: { range: [1.12 * Math.min(-1, ...all), 1.1 * Math.max(8, ...all)], gridcolor: c.grid, zerolinecolor: c.ink },
       yaxis: { autorange: "reversed" } }, CONFIG);
   }

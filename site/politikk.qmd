@@ -24,4 +24,4 @@ trekker i flere retninger. Hva er vedtatt, hva er tallfestet, og hvem har stemt 
 
 ## Se også
 
-[Hendelser](hendelser.qmd): loggen over vedtak og hendelser som vises i prisgrafene.
+[Hendelsesloggen](hendelser.qmd): vedtak og hendelser som vises i prisgrafene.

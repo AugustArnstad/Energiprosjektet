@@ -1,125 +1,99 @@
 ---
-title: "Hva har endret seg i strømmarkedet?"
-subtitle: "Strømprisene i Sør-Norge har endret seg mye siden 2015. Hva har skjedd, og hva kan dataene si om hvorfor?"
+title: "Hva koster strømmen?"
+description-meta: "Spotprisen på strøm i de fem norske prisområdene, fra de siste 24 timene til alle år siden 2015, og hva strømregningen består av i hvert fylke."
 toc: false
+aliases:
+  - pris.html
+  - fylker.html
+css: spot/spot.css
+resources:
+  - spot/*
+include-after-body:
+  text: <script src="spot/spot.js"></script>
 execute:
   echo: false
 ---
 
+```{python}
+import _counties as c
+import _spot
+
+bills = c.load()
+last_year = bills["year"].max()
+n = c.number
+```
+
 ::: {.hero-lead}
-Det norske kraftmarkedet, forklart med åpne statistiske modeller.
+Spotprisen er prisen strømmen omsettes for på børsen, før nettleie og avgifter. Den settes dagen
+før, rundt klokka 13, og er ulik i de fem prisområdene når det ikke er plass til mer strøm på
+linjene mellom dem.
 :::
 
 ```{python}
-import _overview as o
-import _daily
-import _water
-
-d = o.load()
-water = _water.weekly(d["weeks"], d["filling"])
-profile, months = _daily.load()
-```
-
-```{python}
 #| output: asis
-#| column: page
-cards = [
-    o.card_price(d),
-    o.card(*_daily.card_facts(profile), "#dognet"),
-    o.card_filling(d),
-    o.card_model(d),
-]
-print('```{=html}\n<div class="insight-cards">' + "".join(cards) + "</div>\n```")
+print(_spot.script_tag())
 ```
 
-## Tolv år i kraftmarkedet {#figur-1}
+```{=html}
+<div class="spot column-page">
+  <div class="spot-head"><span id="spot-today"></span></div>
+  <div class="spot-zones" id="spot-zones" aria-label="Prisområder"></div>
+  <div class="spot-controls">
+    <div class="spot-seg" id="spot-period" aria-label="Periode"></div>
+    <div class="spot-seg" id="spot-unit" aria-label="Enhet"></div>
+  </div>
+  <div id="spot-chart"></div>
+  <p class="spot-note" id="spot-note"></p>
+  <p class="spot-note">Markørene over grafen viser når noe skjedde, ikke at det påvirket prisen. Hold
+  musen over en markør for å lese mer. Alle hendelsene står i <a href="hendelser.qmd">hendelsesloggen</a>.</p>
+</div>
+```
 
-Alle panelene har samme tidsakse. Hold musen over grafen for å se alle tallene for én uke,
-og klikk i forklaringene for å slå serier av og på. De stiplede linjene er
-[hendelser](hendelser.qmd).
+## Hva betaler du, og hvor mye mer enn før? {#regningen}
+
+Hva husholdningene i hvert fylke betalte per kWh i `{python} last_year`, mot snittet for 2015–2019.
+Den hule prikken er snittet, den fylte er `{python} last_year`, i fargen til prisområdet. Velg strøm, nettleie eller avgifter i menyen, og hold over en prikk for
+hele regningen.
 
 ```{python}
-#| column: page
-o.main_chart(d).show(config=o.charts.PLOTLY_CONFIG)
+c.bill_chart(bills).show(config=c.charts.PLOTLY_CONFIG)
 ```
 
-- **Pris:** Prisnivået i NO2 og Tyskland flyttet seg opp fra 2021, og har ikke gått tilbake
-  til nivået før.
-- **NO2 i prosent av tysk pris:** Holder forholdet seg stabilt, endrer prisen i NO2 seg med
-  like mange prosent som den tyske. Båndet viser usikkerheten i forholdet over 52 uker.
-- **Fyllingsgrad:** Normalen for en uke er medianen for samme uke de fire årene før og
-  etter, uten året selv. De siste årene har kortere vindu.
-- **Modell:** [Regimemodellen](https://github.com/AugustArnstad/Energiprosjektet/tree/main/models/price_regimes)
-  deler hver dag inn i ett av tre regimer ut fra NO2-prisen, tysk pris og fyllingsgraden.
-  Den er et utkast og blir endret.
+- **I nord koster nettleien mer enn strømmen.** I Nordland var nettleien
+  `{python} n(c.value(bills, "Nordland", "grid"))` øre i `{python} last_year`, mot
+  `{python} n(c.value(bills, "Nordland", "power"))` øre for strømmen.
+- **Avgiftene forsterker forskjellen.** Husholdninger i Nordland, Troms og Finnmark betaler ikke
+  moms på strøm. I resten av landet følger momsen prisen opp.
 
-## Når på døgnet er strømmen dyr? {#dognet}
+Tallene er før strømstøtte og i `{python} last_year`-kroner. Fylkene følger ikke prisområdene helt.
+Hvordan landet delte seg i 2021, står på [Hva har endret seg?](endret.qmd#kraftpris).
 
-Prisen i NO2 i hver time av døgnet, målt mot NO2s eget snitt i samme periode. Linjen på
-100&nbsp;% er snittet. Før var prisen ganske jevn. Nå er den lavest midt på dagen og høyest
-om kvelden.
+::: {.callout-note collapse="true"}
+## Om tallene
 
-```{python}
-#| column: page
-_daily.chart(profile).show(config=o.charts.PLOTLY_CONFIG)
-```
-
-```{python}
-#| output: asis
-print(_daily.summary(months))
-```
-
-Figuren viser *at* døgnet har endret seg, ikke hvorfor. Den sier heller ikke noe om prisnivået:
-bytt til EUR/MWh for å se det. Fra oktober 2025 settes prisene per kvarter; her er de slått
-sammen til timer.
-
-## Betyr vannet mindre enn før? {#figur-2}
-
-Hver prikk er én uke: hvor mye vann NO2-magasinene hadde i forhold til normalen, mot
-prisen i NO2 i forhold til Tyskland. Linjene er medianen for uker med omtrent like mye vann,
-per periode. Velg mål i menyen, og klikk i forklaringen for å skjule en periode.
-
-```{python}
-#| output: asis
-print(_water.summary(water))
-```
-
-```{python}
-#| column: page
-_water.chart(water).show(config=o.charts.PLOTLY_CONFIG)
-```
-
-Vinter og sommer vises hver for seg fordi magasinene brukes ulikt gjennom året. Normalen
-er den samme glidende normalen som i figuren over. Noen få uker med svært lav tysk pris
-ligger over 160&nbsp;% og vises ikke i prosentvisningen. Bytt til prisforskjell for å se
-dem.
-
-::: {.callout-warning}
-## Hva dataene ikke kan si
-
-NordLink (desember 2020), North Sea Link (oktober 2021) og energikrisen i Europa kom innenfor
-rundt ett år. Prisdata alene kan ikke skille dem fra hverandre, og vi har ikke et Sør-Norge
-uten kabler å sammenligne med. Grafene viser *når* noe endret seg og *hvor mye*, ikke *hvorfor*.
-Gass- og CO2-priser kommer inn i figuren når vi har en åpen kilde for dem.
+- **De fem norske områdene:** Strømpriser levert av
+  [Hva koster strømmen.no](https://www.hvakosterstrommen.no), fra desember 2021, i øre per kWh uten
+  mva.
+- **NO2 før desember 2021:** [Energy-Charts](https://www.energy-charts.info/) (Fraunhofer ISE), med
+  data fra Bundesnetzagentur | [SMARD.de](https://www.smard.de/) under lisensen
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Regnet om fra euro med dagskursen fra
+  [Norges Bank](https://www.norges-bank.no/).
+- **Norge** er et snitt av de fem områdene, vektet med hvor mye strøm som ble brukt i hvert område
+  hver måned ([Elhub](https://elhub.no/), CC BY 4.0). Det finnes ingen offisiell norsk samlepris.
+- **Oppløsning:** Prisene er per time fram til 30. september 2025 og per kvarter etter det. Vi viser
+  timesnitt, døgnsnitt og ukesnitt. Snittene er enkle snitt, ikke vektet med hvor mye som ble omsatt.
+- **Regningen:** [SSB, tabell 11011](https://www.ssb.no/statbank/table/11011) (kraftpris, nettleie og
+  avgifter for husholdninger) og [tabell 14701](https://www.ssb.no/statbank/table/14701)
+  (konsumprisindeksen), CC BY 4.0. Vi følger dagens 15 fylker bakover. Var fylket to før, bruker vi
+  snittet av dem. Tallene er snitt for alle husholdninger, også dem med fastpris. 2025 har tre
+  måneder med Norgespris, og vi har ikke justert for det.
+- Koden ligger åpent på GitHub:
+  [priser](https://github.com/AugustArnstad/Energiprosjektet/blob/main/site/_spot.py) og
+  [regningen](https://github.com/AugustArnstad/Energiprosjektet/blob/main/site/_counties.py).
 :::
 
-## Utforsk dataene
+## Mer om strømprisen
 
-[Strømprisen der du bor](fylker.qmd): hva husholdningene betaler i hvert fylke siden 2008 ·
-[Fyllingsgrad](fyllingsgrad.qmd) per område · [Strømprisen](pris.qmd) i de fem
-prisområdene · [Kontinentet](kontinentet.qmd): vind, temperatur og pris ·
-[Hendelser](hendelser.qmd)
-
-## Flere temaer
-
-[Kraftbalansen](kraftbalansen.qmd): Har Norge fortsatt strøm til overs? ·
-[Hvem bruker strømmen?](forbruk.qmd) · [Er nettet flaskehalsen?](nettet.qmd) ·
-[Hva bruker vi kablene til?](kablene.qmd)
-
-Under arbeid: [Kjernekraft eller havvind](kjernekraft-havvind.qmd) · [Verden](verden.qmd) ·
-[Politikk og vedtak](politikk.qmd)
-
-::: {.small .text-muted}
-Data: priser fra Bundesnetzagentur | SMARD.de via Energy-Charts (CC BY 4.0), fyllingsgrad
-fra NVE. Sist oppdatert med priser til `{python} o.fmt.date(o.dt.date.fromisoformat(d["meta"]["last_period_utc"][:10]))`.
-:::
+[Hva har endret seg?](endret.qmd) · [Hvor mye vann har vi?](fyllingsgrad.qmd) ·
+[Hvordan henger vi sammen med Europa?](kontinentet.qmd) · [Hva om året hadde vært annerledes?](scenario.qmd) ·
+[Hendelsesloggen](hendelser.qmd)

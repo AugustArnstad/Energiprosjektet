@@ -17,29 +17,36 @@ områdene. Dette er en beregning, ikke en prognose.
 
 ```{=html}
 <div class="scenario">
-  <div class="scenario-try" id="sc-try"><span>Prøv:</span></div>
-  <form class="switches" id="sc-switches" aria-label="Hva skal være annerledes?" onsubmit="return false"></form>
-  <div>
+  <div class="sc-panel">
+    <form id="sc-form" aria-label="Hva skal være annerledes?" onsubmit="return false">
+      <div id="sc-period"></div>
+      <fieldset class="shortcuts"><legend>Velg et eksempel</legend><div id="sc-try"></div></fieldset>
+      <details class="own" id="sc-own"><summary>Juster selv</summary><div id="sc-switches"></div></details>
+    </form>
+  </div>
+  <div class="sc-main">
     <p class="headline"><span class="tag">Modell</span><span id="sc-headline" aria-live="polite"></span></p>
     <div class="warn" id="sc-warn" hidden></div>
-    <div class="key"><span><i class="dot"></i>Slik var det</span><span><i class="bar"></i>I modellen, fra laveste til høyeste svar</span></div>
-    <div id="sc-areas"></div>
-    <p class="note" id="sc-areas-note" style="margin-top:.5rem"></p>
+    <div class="cards" id="sc-areas"></div>
+    <div class="under-cards">
+      <p class="note" id="sc-areas-note"></p>
+      <details class="why"><summary>ⓘ Hvorfor et spenn?</summary>
+        <p>Ingen vet nøyaktig hvor mye prisen flytter seg når det blir mer eller mindre vann. Hvert valg er derfor
+        regnet ut tre ganger, med svak, middels og sterk virkning. Spennet går fra det laveste til det høyeste
+        svaret. Den virkelige usikkerheten er større.</p>
+      </details>
+    </div>
     <div class="charts">
-      <div><h3 id="sc-months-title"></h3><p class="note">Øre/kWh</p><div id="sc-months" style="height:330px"></div></div>
-      <div><h3>Hvem går strømmen til?</h3><p class="note" id="sc-trade-note"></p><div id="sc-trade" style="height:330px"></div></div>
+      <div><h3><span id="sc-months-title"></span><span class="tag">Modell</span></h3><p class="note">Øre/kWh</p><div id="sc-months" style="height:320px"></div></div>
+      <div><h3>Hvem går strømmen til?</h3><p class="note" id="sc-trade-note"></p><div id="sc-trade" style="height:320px"></div></div>
     </div>
   </div>
 </div>
 ```
 
-## Hvorfor modellen gir et spenn
+::: {.panel-tabset .sc-tabs}
 
-Ingen vet nøyaktig hvor mye prisen flytter seg når det blir mer eller mindre vann. Hvert valg er derfor
-regnet ut tre ganger, med svak, middels og sterk virkning. Spennet går fra det laveste til det høyeste
-svaret. Den virkelige usikkerheten er større.
-
-## Slik virker den
+### Slik virker den
 
 Modellen starter med det som faktisk skjedde, time for time, og regner bare ut **endringen**.
 
@@ -49,7 +56,7 @@ Modellen starter med det som faktisk skjedde, time for time, og regner bare ut *
 - **Tysk pris** følger vind, sol og forbruk slik den har gjort i samme periode. Britisk og finsk pris er
   holdt fast.
 
-## Hvor godt treffer den?
+### Hvor godt treffer den?
 
 Vi har prøvd modellen på noe vi vet svaret på: Hvordan endret prisen seg fra ett døgn til det neste? Den
 fikk endringen i forbruk og i prisene utenfor Norge, og skulle finne resten.
@@ -69,7 +76,7 @@ Finland bommer den mer enn om vi hadde gjettet på ingen endring. Derfor vises S
 samlet. 100 % ville vært helt riktig, 0 % er like bra som å gjette på ingen endring. Testen sier ikke noe om
 hvor godt modellen treffer over et helt år.
 
-## Hva den ikke kan svare på
+### Hva den ikke kan svare på
 
 - Hva strømprisen blir neste år.
 - Hva som ville skjedd om kraftselskaper, industri eller myndigheter hadde lagt andre planer.
@@ -80,7 +87,7 @@ Virkningen av å stenge begge kablene kan være for stor.
 regnet seg fram til omtrent 10 prosent av prisen i Sør-Norge i 2021. Modellen gir 18–40 prosent i sør i 2025
 og 10–18 prosent de siste 52 ukene. Det er ulike år og ulike metoder, så tallene kan ikke sammenlignes direkte.
 
-## Matematikken {#matematikk}
+### Matematikken {#matematikk}
 
 For hver time $t$ finner vi prisendringen $d_i$ i åtte områder: de fem norske, Sverige nord (SE1 og SE2),
 Sverige sør (SE3) og Tyskland. Prisendringene er de som får regnestykket til å gå opp i alle områder samtidig:
@@ -113,6 +120,9 @@ Her er $\Delta \bar q_i$ ukas snittendring i produksjonen.
 Verdiene for $\theta$ kommer fra ukemodellen. Der er de en sammenheng mellom vann og pris, og her brukes de
 som en virkning. $a$ og $b$ er valgt av oss, og er de svakeste antakelsene.
 
+:::
+
+::: {.sc-sources}
 Kilder: strømpriser levert av [Hva koster strømmen.no](https://www.hvakosterstrommen.no), utveksling fra
 [ENTSO-E](https://transparency.entsoe.eu/), magasiner fra [NVE](https://www.nve.no/), tysk pris, vind, sol og
 forbruk fra Bundesnetzagentur | [SMARD.de](https://www.smard.de/) via [Energy-Charts](https://www.energy-charts.info/).
@@ -120,3 +130,4 @@ forbruk fra Bundesnetzagentur | [SMARD.de](https://www.smard.de/) via [Energy-Ch
 Svenske priser og forbruk per område er brukt i beregningen, men kan ikke publiseres.
 [Koden og alle antakelsene](https://github.com/AugustArnstad/Energiprosjektet/tree/main/scenarios) ligger åpent på
 GitHub. Contains BMRS data © Elexon Limited copyright and database right 2026.
+:::

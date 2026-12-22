@@ -1,191 +1,158 @@
-"""Figure 2 on the front page: "Betyr vannet mindre enn før?". Data only.
+"""«Hvor betyr vannet mest for prisen?» on fyllingsgrad.qmd. Data only.
 
-One dot per week: NO2 reservoir filling against the moving normal (analysis/filling_normal.py)
-on the x-axis, and NO2's price relative to Germany on the y-axis (analysis/coupling.py).
-Winter and summer side by side, coloured by period, with binned medians per period.
+Two panels on one time axis, per month and price area: reservoir filling against the moving normal
+(analysis/filling_normal.py), and the area price minus the mean of the four neighbours with open
+prices (DE, NL, DK1, SE4), in øre/kWh with Norges Bank's EUR/NOK rate. NO2 from 2015, the other
+areas from December 2021 (open prices from hvakosterstrommen.no).
 """
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import numpy as np
 import plotly.graph_objects as go
 import polars as pl
+from plotly.subplots import make_subplots
 
 import _charts as charts
 
-# Time is ordinal, so the periods use one hue from light (old) to dark (new) rather than the
-# zone colours from the other figures.
-PERIODS = {
-    "2015–2020": ((2015, 2020), "#84b9f3"),
-    "2021–2022": ((2021, 2022), "#257de0"),
-    "2023 →": ((2023, 2100), "#0f4a96"),
-}
-LATEST_WEEKS = 8
-WINTER_MONTHS = (10, 11, 12, 1, 2, 3)
-SEASONS = {"vinter": "Vinter (oktober–mars)", "sommer": "Sommer (april–september)"}
-BIN_PP = 5  # width of the filling bins for the median lines, in percentage points
-MIN_PER_BIN = 4
-WET = 0.10  # "much more water than normal": more than 10 pp above the moving normal
-MEASURES = {
-    "ratio": ("NO2 i prosent av tysk pris", " %", [0, 160]),
-    "diff": ("NO2 minus tysk pris, EUR/MWh", "", None),
-}
+RATE = Path(__file__).resolve().parent.parent / "data" / "processed" / "eur_nok.parquet"
+NEIGHBOURS = ["price_DE", "price_NL", "price_DK1", "price_SE4"]
+MORE, LESS, GAP = "#257de0", "#f47230", "#7a4fb5"
 
 
-def weekly(weeks: pl.DataFrame, filling: pl.DataFrame) -> pl.DataFrame:
-    """Join weekly prices to the NO2 filling of the same ISO week; add period and season."""
-    period = pl.lit(None, dtype=pl.String)
-    for name, ((first, last), _) in reversed(PERIODS.items()):
-        period = (
-            pl.when(pl.col("iso_year").is_between(first, last)).then(pl.lit(name)).otherwise(period)
-        )
-    out = (
-        weeks.with_columns(iso_year=pl.col("week").dt.iso_year(), iso_week=pl.col("week").dt.week())
-        .join(
-            filling.select("iso_year", "iso_week", "deviation", "filling_ratio"),
-            on=["iso_year", "iso_week"],
-        )
-        .with_columns(
-            ratio=100 * pl.col("price_NO2") / pl.col("price_DE"),
-            diff=pl.col("price_NO2") - pl.col("price_DE"),
-            dev_pp=100 * pl.col("deviation"),
-            period=period,
-            season=pl.when(pl.col("week").dt.month().is_in(WINTER_MONTHS))
-            .then(pl.lit("vinter"))
-            .otherwise(pl.lit("sommer")),
-        )
-        .sort("week")
+ZONES = ["NO1", "NO2", "NO5", "NO3", "NO4"]
+EFFECT_FROM = 2022  # all five areas have open prices from December 2021
+
+
+def zone_monthly(weeks: pl.DataFrame, filling: pl.DataFrame, daily: pl.DataFrame) -> pl.DataFrame:
+    """Per area and month: filling against the normal (pp), the area price and the neighbours'
+    mean price (øre/kWh), and the gap between them.
+
+    ``daily`` is ``_spot.daily_prices()``: NO2 from 2015, the other areas from December 2021.
+    """
+    rate = pl.read_parquet(RATE).rename({"date": "week"})
+    neighbours = (
+        weeks.sort("week")
+        .join_asof(rate.sort("week"), on="week", strategy="nearest")
+        .with_columns(ore=pl.mean_horizontal(NEIGHBOURS) * pl.col("eur_nok") / 10)
+        .group_by(month=pl.col("week").dt.truncate("1mo"))
+        .agg(neighbours=pl.col("ore").mean())
     )
-    latest = out["week"].sort().tail(LATEST_WEEKS).min()
-    return out.with_columns(latest=pl.col("week") >= latest)
-
-
-def binned_medians(df: pl.DataFrame, measure: str) -> pl.DataFrame:
-    """Median of ``measure`` per period, season and 5-pp filling bin (bins with >= 4 weeks)."""
+    price = (
+        daily.filter(pl.col("zone").is_in(ZONES))
+        .group_by("zone", month=pl.col("date").dt.truncate("1mo"))
+        .agg(price=pl.col("ore").mean(), days=pl.len())
+        .filter(pl.col("days") >= 20)
+    )
+    dev = (
+        filling.filter(pl.col("area").is_in(ZONES))
+        .with_columns(month=pl.col("week_end").dt.truncate("1mo"))
+        .group_by(zone="area", month="month")
+        .agg(dev_pp=100 * pl.col("deviation").mean())
+    )
     return (
-        df.with_columns(bin=(pl.col("dev_pp") / BIN_PP).floor() * BIN_PP + BIN_PP / 2)
-        .group_by("period", "season", "bin")
-        .agg(value=pl.col(measure).median(), n=pl.len())
-        .filter(pl.col("n") >= MIN_PER_BIN)
-        .sort("period", "season", "bin")
+        price.join(neighbours, on="month")
+        .join(dev, on=["zone", "month"])
+        .with_columns(gap=pl.col("price") - pl.col("neighbours"))
+        .with_columns(pl.col("dev_pp", "gap", "price", "neighbours").round(1))
+        .sort("zone", "month")
     )
 
 
-def summary(df: pl.DataFrame) -> str:
-    """Generated text: median ratio in wet weeks against all other weeks, per period."""
+def theil_sen(x: np.ndarray, y: np.ndarray) -> float:
+    """Median of the slopes between all pairs of points with different x."""
+    i, j = np.triu_indices(len(x), k=1)
+    dx = x[j] - x[i]
+    keep = dx != 0
+    return float(np.median((y[j] - y[i])[keep] / dx[keep]))
+
+
+def zone_effect(m: pl.DataFrame) -> pl.DataFrame:
+    """Per area since 2022: how many øre the gap to the neighbours moved per 10 pp less water.
+
+    The Theil-Sen slope (median of the slopes between all pairs of months), so a single month with
+    extreme prices, such as August 2022, does not decide it. Descriptive only: the months are not
+    independent, and other things move with the water.
+    """
     rows = []
-    for name in PERIODS:
-        part = df.filter(pl.col("period") == name)
-        wet = part.filter(pl.col("deviation") > WET)["ratio"]
-        rest = part.filter(pl.col("deviation") <= WET)["ratio"]
-        rows.append(
-            f"- **{name}:** {round(rest.median())}&nbsp;% i uker med normalt eller lite vann, "
-            f"{round(wet.median())}&nbsp;% i uker med mye vann ({wet.len()} uker)"
-        )
-    return (
-        "Median for NO2 i prosent av tysk pris. «Mye vann» er mer enn "
-        f"{round(100 * WET)} prosentpoeng over den glidende normalen.\n\n" + "\n".join(rows)
-    )
+    for zone in ZONES:
+        part = m.filter(pl.col("zone") == zone, pl.col("month").dt.year() >= EFFECT_FROM)
+        x, y = part["dev_pp"].to_numpy(), part["gap"].to_numpy()
+        slope = theil_sen(x, y)
+        rows.append({"zone": zone, "per_10pp_less": round(-10 * slope, 1), "months": part.height})
+    return pl.DataFrame(rows)
 
 
-def chart(df: pl.DataFrame) -> go.Figure:
-    fig = go.Figure()
-    groups = []  # measure of each trace, for the dropdown
-    for measure, (label, suffix, _) in MEASURES.items():
-        visible = measure == "ratio"
-        medians = binned_medians(df, measure)
-        for col, season in enumerate(SEASONS, start=1):
-            xaxis = "x" if col == 1 else "x2"
-            for name, (_, colour) in PERIODS.items():
-                rows = df.filter((pl.col("period") == name) & (pl.col("season") == season))
-                fig.add_trace(
-                    go.Scatter(
-                        x=rows["dev_pp"], y=rows[measure], xaxis=xaxis, yaxis="y", mode="markers",
-                        name=name, legendgroup=name, showlegend=col == 1 and visible,
-                        visible=visible,
-                        marker={"size": 8, "color": colour, "opacity": 0.75,
-                                "line": {"width": 1, "color": "white"}},
-                        customdata=np.column_stack([
-                            rows["week"].dt.strftime("%d.%m.%Y").to_numpy(),
-                            rows["price_NO2"].to_numpy(), rows["price_DE"].to_numpy(),
-                            (100 * rows["filling_ratio"]).to_numpy(),
-                        ]),
-                        hovertemplate=(
-                            "Uka fra %{customdata[0]}<br>Fylling %{customdata[3]:.0f} %, "
-                            "%{x:+.0f} pp fra normalen<br>NO2 %{customdata[1]:.0f}, "
-                            "Tyskland %{customdata[2]:.0f} EUR/MWh<br>"
-                            f"{label}: %{{y:.0f}}{suffix}<extra>{name}</extra>"
-                        ),
-                    )
-                )  # fmt: skip
-                groups.append(measure)
-                line = medians.filter((pl.col("period") == name) & (pl.col("season") == season))
-                fig.add_trace(
-                    go.Scatter(
-                        x=line["bin"], y=line["value"], xaxis=xaxis, yaxis="y", mode="lines",
-                        legendgroup=name, showlegend=False, visible=visible,
-                        line={"color": colour, "width": 3},
-                        customdata=line["n"],
-                        hovertemplate=(
-                            f"Median {name}: %{{y:.0f}}{suffix} (%{{customdata}} uker)"
-                            "<extra></extra>"
-                        ),
-                    )
-                )  # fmt: skip
-                groups.append(measure)
-            latest = df.filter(pl.col("latest") & (pl.col("season") == season))
-            fig.add_trace(
-                go.Scatter(
-                    x=latest["dev_pp"], y=latest[measure], xaxis=xaxis, yaxis="y",
-                    mode="markers", name=f"Siste {LATEST_WEEKS} uker", legendgroup="latest",
-                    showlegend=visible and not latest.is_empty(), visible=visible,
-                    marker={"size": 11, "color": "#222222", "symbol": "diamond",
-                            "line": {"width": 1.5, "color": "white"}},
-                    hovertemplate=f"Siste {LATEST_WEEKS} uker: %{{x:+.0f}} pp, %{{y:.0f}}{suffix}"
-                    "<extra></extra>",
-                )
-            )  # fmt: skip
-            groups.append(measure)
+def zone_chart(m: pl.DataFrame) -> go.Figure:
+    """Two panels, one area at a time: water against the normal, and the price gap."""
+    import _zones
 
-    def reference(y: float) -> list[dict]:
-        line = {"color": "#999999", "width": 1, "dash": "dot"}
-        return [
-            {"type": "line", "xref": f"{x} domain", "yref": "y", "x0": 0, "x1": 1, "y0": y,
-             "y1": y, "line": line}
-            for x in ("x", "x2")
-        ]  # fmt: skip
-
-    buttons = []
-    for measure, (label, suffix, yrange) in MEASURES.items():
-        visible = [g == measure for g in groups]
-        axis = {"yaxis.title.text": label, "yaxis.ticksuffix": suffix,
-                "shapes": reference(100 if measure == "ratio" else 0)}  # fmt: skip
-        axis["yaxis.range" if yrange else "yaxis.autorange"] = yrange or True
-        buttons.append({"label": label, "method": "update", "args": [{"visible": visible}, axis]})
-
-    x_common = {"title": {"text": "Fyllingsgrad i NO2, prosentpoeng fra glidende normal"},
-                "ticksuffix": " pp", "zeroline": True, "zerolinecolor": "#999999",
-                "range": [-35, 35], "dtick": 10, "showgrid": True,
-                "gridcolor": charts.GRID}  # fmt: skip
-    fig.update_layout(
-        template="simple_white",
-        separators=", ",
-        height=560,
-        margin={"l": 70, "r": 20, "t": 110, "b": 60},
-        font={"family": "system-ui, -apple-system, Segoe UI, sans-serif", "size": 13},
-        hovermode="closest",
-        xaxis={**x_common, "domain": [0, 0.46]},
-        xaxis2={**x_common, "domain": [0.54, 1], "anchor": "y"},
-        yaxis={"title": {"text": MEASURES["ratio"][0]}, "ticksuffix": " %", "range": [0, 160],
-               "showgrid": True, "gridcolor": charts.GRID},
-        legend={"orientation": "h", "x": 1, "xanchor": "right", "y": 1.13, "yanchor": "bottom"},
-        updatemenus=[{"buttons": buttons, "x": 0, "xanchor": "left", "y": 1.13,
-                      "yanchor": "bottom", "showactive": True}],
-    )  # fmt: skip
-    for col, label in enumerate(SEASONS.values()):
-        fig.add_annotation(
-            text=f"<b>{label}</b>", x=0.0 if col == 0 else 0.54, xref="paper", xanchor="left",
-            y=1.0, yref="paper", yanchor="bottom", showarrow=False, font={"size": 13},
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.09)
+    first = {}
+    for zone in ZONES:
+        part = m.filter(pl.col("zone") == zone)
+        first[zone] = part["month"].min()
+        visible = zone == "NO2"
+        fig.add_trace(
+            go.Bar(
+                x=part["month"], y=part["dev_pp"], visible=visible, showlegend=False,
+                marker={"color": [MORE if v >= 0 else LESS for v in part["dev_pp"]],
+                        "line": {"width": 0}},
+                hovertemplate="Vann: %{y:+.0f} prosentpoeng fra normalen<extra></extra>",
+            ),
+            row=1, col=1,
         )  # fmt: skip
-    fig.update_layout(shapes=reference(100))
+        fig.add_trace(
+            go.Scatter(
+                x=part["month"], y=part["gap"], mode="lines", visible=visible, showlegend=False,
+                line={"color": GAP, "width": 2}, fill="tozeroy",
+                fillcolor="rgba(122, 79, 181, 0.15)", customdata=part["price"],
+                hovertemplate=(f"{zone} minus nabolandene: %{{y:+.0f}} øre/kWh"
+                               f"<br>Pris i {zone}: %{{customdata:.0f}} øre<extra></extra>"),
+            ),
+            row=2, col=1,
+        )  # fmt: skip
+    end = m["month"].max()
+    menu = [
+        {"label": f"{_zones.ZONES[z][0]} ({z})", "method": "update", "args": [
+            {"visible": [zz == z for zz in ZONES for _ in range(2)]},
+            {"xaxis2.range": [first[z], end], "annotations[1].text": gap_note(z)},
+        ]}
+        for z in ZONES
+    ]  # fmt: skip
+    charts.style(fig, yaxis={}, xaxis={})
+    fig.update_layout(
+        height=540, hovermode="x unified", bargap=0.15, margin={"t": 60, "r": 20, "l": 70},
+        xaxis2={"hoverformat": "%B %Y", "range": [first["NO2"], end]},
+        yaxis={"title": {"text": "Prosentpoeng"}, "zeroline": True, "zerolinecolor": "#888888",
+               "showgrid": True, "gridcolor": charts.GRID},
+        yaxis2={"title": {"text": "Øre/kWh"}, "zeroline": True, "zerolinecolor": "#888888",
+                "showgrid": True, "gridcolor": charts.GRID},
+        updatemenus=[{"buttons": menu, "active": ZONES.index("NO2"), "x": 0, "xanchor": "left",
+                      "y": 1.06, "yanchor": "bottom", "showactive": True}],
+    )  # fmt: skip
+    notes = (
+        (1.0, "<b>Vann i magasinene</b>  ·  <span style='color:#257de0'>mer</span> eller "
+              "<span style='color:#f47230'>mindre</span> enn normalt"),
+        (0.455, gap_note("NO2")),
+    )  # fmt: skip
+    for y, text in notes:
+        fig.add_annotation(
+            x=0, y=y, xref="paper", yref="paper", text=text, showarrow=False, xanchor="left",
+            yanchor="bottom", font={"size": 13},
+        )  # fmt: skip
     return fig
+
+
+def effect_text(e: pl.DataFrame) -> str:
+    """All areas in one line, largest first: «Vest 17, Øst 14, ...»."""
+    import _zones
+
+    rows = e.sort("per_10pp_less", descending=True).iter_rows(named=True)
+    return ", ".join(f"{_zones.ZONES[r['zone']][0]} {r['per_10pp_less']:.0f}" for r in rows)
+
+
+def gap_note(zone: str) -> str:
+    return f"<b>Prisen i {zone} minus nabolandene</b>  ·  over null: {zone} er dyrere"

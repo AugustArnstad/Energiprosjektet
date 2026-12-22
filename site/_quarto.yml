@@ -17,19 +17,19 @@ website:
       - text: Strømprisen
         menu:
           - href: index.qmd
+            text: Hva koster strømmen?
+          - href: endret.qmd
             text: Hva har endret seg?
-          - href: fylker.qmd
-            text: Strømprisen der du bor
-          - href: pris.qmd
-            text: Prisen i fem områder
+          - text: "---"
+          - text: Hvorfor?
           - href: fyllingsgrad.qmd
-            text: Fyllingsgrad
+            text: Hvor mye vann har vi?
           - href: kontinentet.qmd
-            text: Kontinentet
+            text: Hvordan henger vi sammen med Europa?
+          - text: "---"
+          - text: Hva om?
           - href: scenario.qmd
             text: Hva om året hadde vært annerledes?
-          - href: hendelser.qmd
-            text: Hendelser
       - href: kjernekraft-havvind.qmd
         text: Kjernekraft eller havvind
       - text: Kraftbalansen
@@ -54,7 +54,7 @@ website:
         aria-label: Kildekode på GitHub
   page-footer:
     left: "Åpen kildekode. Bygget med [Quarto](https://quarto.org/)."
-    center: "Data: [NVE](https://www.nve.no/), [SSB](https://www.ssb.no/), [Elhub](https://elhub.no/) og [ENTSO-E](https://transparency.entsoe.eu/) (CC BY 4.0). Priser fra Bundesnetzagentur | [SMARD.de](https://www.smard.de/) via [Energy-Charts](https://www.energy-charts.info/) (CC BY 4.0). Strømpriser levert av [Hva koster strømmen.no](https://www.hvakosterstrommen.no)."
+    center: "Data: [NVE](https://www.nve.no/), [SSB](https://www.ssb.no/), [Elhub](https://elhub.no/) og [ENTSO-E](https://transparency.entsoe.eu/) (CC BY 4.0). Priser fra Bundesnetzagentur | [SMARD.de](https://www.smard.de/) via [Energy-Charts](https://www.energy-charts.info/) (CC BY 4.0). Strømpriser levert av [Hva koster strømmen.no](https://www.hvakosterstrommen.no). Valutakurser fra [Norges Bank](https://www.norges-bank.no/)."
     right: "Værdata fra [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0)."
 
 format:

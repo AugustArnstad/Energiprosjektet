@@ -1,7 +1,7 @@
 ---
 flaggskip: strømpris
 meny: Strømprisen
-sider: [index.qmd, fylker.qmd, pris.qmd, fyllingsgrad.qmd, kontinentet.qmd, scenario.qmd, hendelser.qmd]
+sider: [index.qmd, endret.qmd, fyllingsgrad.qmd, kontinentet.qmd, scenario.qmd, hendelser.qmd]
 sist_oppdatert: 2026-12-22 (designmøte 22.12, godkjent)
 ---
 # Strømprisen
@@ -24,13 +24,14 @@ Modelltung side: dette er siden der de bayesianske modellene (`models/price_regi
 ## Status nå
 | Underside | Fil | Innhold |
 |---|---|---|
-| Hva har endret seg? | `index.qmd` | Forsiden, oversikt over tid med hendelser |
-| Strømprisen der du bor | `fylker.qmd` | Pris, nettleie og avgifter per fylke (SSB 11011) |
-| Prisen i fem områder | `pris.qmd` | Spotpris NO1–NO5 og naboland |
-| Fyllingsgrad | `fyllingsgrad.qmd` | Magasiner mot normalen, tilsig og snø |
-| Kontinentet | `kontinentet.qmd` | Vind, temperatur og priser i nabolandene |
-| Hva om året hadde vært annerledes? | `scenario.qmd` | PyPSA-scenario (PR #44) |
-| Hendelser | `hendelser.qmd` | Loggen i `data/events.yaml` |
+| Hva koster strømmen? | `index.qmd` | Landingssiden: `spotpris` (NO1–NO5 og Norge, 24 t til alle år, hendelser) og `regningen` (prikk per fylke, 2015–19 mot siste år, meny for del av regningen) |
+| Hva har endret seg? | `endret.qmd` | Tre kort, `landet-delte-seg` og `prisfingeravtrykk` (ett panel). `underliggende-pris` (Modell) er skjult i kilden. `prisfordeling` er fjernet |
+| Hvor mye vann har vi? | `fyllingsgrad.qmd` | Seks tall for fylling per område, `vannaar` (varmekart år × måned, magasin eller samlet med snø) og `vannet-og-prisen` (to paneler over tid per sone, Theil–Sen-tall per sone i teksten) |
+| Hvordan henger vi sammen med Europa? | `kontinentet.qmd` | `produksjon-naboer` (Tyskland fra 2015, Norge i en boks) og `sammenkobling` (netto flyt per nabo og prisforskjell mot NO2 i øre, samme pris i menyen) |
+| Hva om året hadde vært annerledes? | `scenario.qmd` | PyPSA-scenario (PR #44), nytt oppsett (`scenario-design`): fast panel med snarveier og «Juster selv», fem resultatkort, større månedsgraf, teksten i faner |
+| Hendelsesloggen | `hendelser.qmd` | Lista i `data/events.yaml`, uten figur, ikke i menyen |
+
+`pris.qmd` og `fylker.qmd` er fjernet. De gamle adressene sender videre til `index.html`.
 
 ## Plan
 Vedtatt i designmøtet 22.12 (`design/2026-12-22/beslutning.md`), godkjent av August samme dag.
@@ -56,7 +57,8 @@ bølge 3). Plan: `landet-delte-seg`, `prisfordeling`, `underliggende-pris`, `van
 
 ## Data og kilder
 Priser NO1–NO5 fra hvakosterstrommen.no (fra des. 2021), NO2 og naboland fra Energy-Charts
-(fra 2015), NVE magasin, tilsig og snø, Open-Meteo, SSB 11011, ENTSO-E flyt. ENTSO-E-priser
+(fra 2015), NVE magasin, tilsig og snø, Open-Meteo, SSB 11011, ENTSO-E flyt, Elhub produksjon
+per kilde (fra 2021), SMARD tysk produksjon per kilde (fra 2015, CC BY 4.0). ENTSO-E-priser
 og gass bare lokalt, til modellene. Detaljer i `docs/datakatalog.md`.
 
 ## Åpne spørsmål til August
@@ -66,3 +68,8 @@ og gass bare lokalt, til modellene. Detaljer i `docs/datakatalog.md`.
 - 2026-12-21: designmøte, tre figurvedtak foreslått.
 - 2026-12-21: scenarioside publisert under Strømprisen (PR #44). Snø i ukemodellen (PR #43).
 - 2026-12-22: designmøte. Ny landingsside, menyen fra sju til fem sider, tre vedtak og en plan i tre bølger. August godkjente alt og svarte på spørsmålene samme dag.
+- 2026-12-22: bølge 1, ny landingsside med `spotpris` og `regningen`, ny meny, `pris.qmd` og `fylker.qmd` fjernet, fylker-1 flyttet til `endret.qmd`, Hendelser ut av menyen, `kort` i `events.yaml`.
+- 2026-12-22: bølge 2, fire trendfigurer på «Hva har endret seg?» (index-1 til index-3 og regimestripen ut), Fyllingsgrad bygget om til «Hvor mye vann har vi?».
+- 2026-12-22: bølge 3, Kontinentet bygget om til «Hvordan henger vi sammen med Europa?» med `produksjon-naboer` og `sammenkobling`. Vind og temperatur ut. Nye data: Elhub produksjon per kilde og SMARD.
+- 2026-12-22: `scenario-design`, nytt oppsett på scenariosiden. Samme tall og tekst, sjekket for alle seks snarveier og begge årene.
+- 2026-12-22: runde 2, figur for figur med August. Hendelser vises som diskrete merker med hover i alle Python-figurer. Regningen, vannet-og-prisen, vannår, produksjon og sammenkobling bygget om. Prisfordelingen fjernet. Modellseksjonen på «Hva har endret seg?» skjult fordi den leste for kausalt.

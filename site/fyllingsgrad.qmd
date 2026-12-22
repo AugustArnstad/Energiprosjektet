@@ -1,79 +1,89 @@
 ---
-title: "Fyllingsgrad i vannmagasinene"
-description: "Hvor mye vann står i magasinene nå, og hvor mye ligger som snø i fjellet?"
+title: "Hvor mye vann har vi?"
+description: "Hvor mye vann står i magasinene, hvor mye ligger som snø, og hvordan henger det sammen med prisen?"
+toc: false
 execute:
   echo: false
 ---
 
 ```{python}
-import _events as ev
 import _filling as f
+import _overview as o
+import _vann as v
+import _spot as sp
+import _water
+import _zones as zn
 
 df = f.load()
+filling, hydro = v.load()
+d = o.load()
+week, dev_no2, drier = v.driest(filling)
 nat = f.latest_row(df, "NO")
 snow = f.load_snow(df)
 snow_now = f.snow_now(snow)
-peaks = f.snow_peaks(snow)
 ```
 
-**Kort fortalt:** Rundt 90 prosent av strømmen som ble produsert i Norge i 2025, kom fra
-vannkraft ([SSB](https://www.ssb.no/elektrisitet)). Vannet lagres i magasiner. De fylles
-opp når snøen smelter om våren og sommeren, og tappes om høsten og vinteren.
-*Fyllingsgraden* er hvor mye energi som står lagret i magasinene, i prosent av hvor mye
-det er plass til.
-
-I uke `{python} nat["iso_week"]` (til og med `{python} f.date(nat["week_end"])`) var
-fyllingsgraden for hele landet **`{python} f.percent(nat["filling_ratio"])`**. Normalt
-for denne uka er `{python} f.percent(nat["median_ratio_20y"])`. I fjellet lå det snø
-tilsvarende **`{python} f.number(snow_now["snow_twh"])` TWh**, mot normalt
-`{python} f.number(snow_now["median_twh"])` TWh.
-
-Legger man sammen vann, snø og grunnvann, var det
-**`{python} f.under_or_over(snow_now["balance_twh"])` normalen** for uka:
-`{python} f.under_or_over(snow_now["reservoir_deviation_twh"])` i magasinene og
-`{python} f.under_or_over(snow_now["snow_ground_deviation_twh"])` i snø, mark og grunnvann.
-Hele landet bruker `{python} f.number(f.CONSUMPTION_TWH, 0)` TWh i året.
-
-## Status per område
+::: {.hero-lead}
+Rundt 90 prosent av strømmen i Norge kommer fra vannkraft. Vannet lagres i magasinene, som fylles når
+snøen smelter om våren og tappes om høsten og vinteren.
+:::
 
 ```{python}
 #| output: asis
-print(f.status_table(df))
+#| column: page
+cards = []
+for row in f.latest(df).iter_rows(named=True):
+    cards.append(o.card(
+        f.percent(row["filling_ratio"]),
+        f"{f.AREAS[row['area']]}: {f.points(row['deviation_from_median'])} mot normalen for uke "
+        f"{row['iso_week']}.",
+        "#vannaar",
+    ))
+print('```{=html}\n<div class="insight-cards six">' + "".join(cards) + "</div>\n```")
 ```
 
-«Normalt» er medianen for samme uke de siste 20 årene, beregnet av NVE.
+## Er i år et tørt år? {#vannaar}
 
-## Vannet i magasinene og snøen som skal fylle dem
-
-Øverst står vannet i magasinene, og under ligger snøen i fjellet over dem. Snøen er på sitt
-høyeste i april, når magasinene er på sitt laveste. Så smelter den, og magasinene fylles.
-Det grå båndet viser spennet i hver uke de siste 20 årene, og den stiplede linjen viser
-medianen. Velg område i menyen.
+Hver rad er ett år, og hver rute er én måned. Brunt er mindre vann enn normalt, blått er mer. Velg
+område til venstre, og til høyre om du vil se magasinene alene eller vann, snø og grunnvann samlet,
+slik NVE regner det.
 
 ```{python}
-f.season_chart(df, snow).show(config=f.PLOTLY_CONFIG)
+v.year_chart(v.monthly(filling, hydro)).show(config=f.PLOTLY_CONFIG)
 ```
+
+- **NO2 er `{python} f.number(abs(dev_no2), 0)` prosentpoeng under normalen i uke `{python} week`.**
+  Bare `{python} len(drier)` år siden 1995 hadde mindre vann i samme uke:
+  `{python} ", ".join(str(y) for y in drier) or "ingen"`.
+- For hele landet lå det snø tilsvarende `{python} f.number(snow_now["snow_twh"])` TWh i fjellet,
+  mot normalt `{python} f.number(snow_now["median_twh"])` TWh. Vann, snø og grunnvann samlet var
+  `{python} f.under_or_over(snow_now["balance_twh"])` normalen.
+
+## Hvor betyr vannet mest for prisen? {#vannet-og-prisen}
+
+Øverst: hvor mye vann magasinene i området hadde i forhold til normalen, måned for måned. Nederst:
+prisen i området minus snittet av Tyskland, Nederland, Vest-Danmark og Sør-Sverige. Velg område i
+menyen. NO2 har åpne priser fra 2015, de andre fra desember 2021.
 
 ```{python}
-#| output: asis
-print(f.snow_peak_text(peaks))
+water_m = _water.zone_monthly(d["weeks"], filling, sp.daily_prices())
+effect = _water.zone_effect(water_m)
+top = effect.sort("per_10pp_less", descending=True).row(0, named=True)
+_water.zone_chart(water_m).show(config=f.PLOTLY_CONFIG)
 ```
 
-## Avvik fra normalen siden 1995
+**Siden 2022 har prisen fulgt vannet tettest i `{python} zn.ZONES[top["zone"]][0]`-Norge
+(`{python} top["zone"]`).** Når magasinene der lå 10 prosentpoeng under normalen, lå prisen i snitt
+`{python} f.number(top["per_10pp_less"], 0)` øre/kWh høyere sammenlignet med nabolandene. For alle
+fem områdene, i øre per 10 prosentpoeng mindre vann: `{python} _water.effect_text(effect)`.
 
-Positive verdier betyr mer vann enn normalt for uka, og negative betyr mindre.
-Markørene (▾) er [hendelser](hendelser.qmd).
+Tallene er stigningen i en rett linje gjennom månedstallene siden januar 2022, ett område om gangen.
+Linjen er medianen av stigningene mellom alle par av måneder (Theil–Sen), så én måned med ekstreme
+priser, som august 2022, avgjør ikke resultatet.
+De viser hvordan vann og pris har fulgt hverandre, ikke hvor mye vannet alene betyr: andre ting, som
+tilsig i Sverige og kabelkapasitet, varierer samtidig.
 
-```{python}
-ev.add_markers(f.deviation_chart(df), ev.load()).show(config=f.PLOTLY_CONFIG)
-```
-
-For hele landet har perioder med store underskudd (mer enn 20 prosentpoeng) historisk
-vart opptil halvannet år før fyllingsgraden var tilbake nær normalen. Grafen sier ikke
-noe om *hvorfor*: hvor fort et underskudd hentes inn, avhenger både av været (nedbør og
-snøsmelting) og av hvor mye kraftprodusentene velger å produsere.
-
-::: {.callout-tip}
+::: {.callout-tip collapse="true"}
 ## Hva betyr 1 prosentpoeng?
 
 Det kommer an på området, fordi magasinene er av svært ulik størrelse.
@@ -104,10 +114,9 @@ gjennomsnittlige strømforbruk (`{python} f.number(f.CONSUMPTION_TWH)` TWh i
 - **Vann, snø og grunnvann samlet** er det NVE kaller hydrologisk balanse. Der er normalen
   gjennomsnittet for uka, ikke medianen.
 - **Ukentlige tall:** Hver verdi gjelder slutten av uka (søndag).
-- **«Normalt» bruker dagens 20-årsvindu:** NVE beregner median, laveste og høyeste
-  verdi over de siste 20 årene. For eldre år i grafen over sammenlignes det derfor med
-  en periode som også inneholder senere år. Avviket for for eksempel 1996 er altså ikke
-  det samme som det man ville sagt i 1996.
+- **Normalen for magasinene** i varmekartet er glidende: medianen for samme uke de fire årene før
+  og etter, uten året selv. De siste årene har kortere vindu. Tallene øverst bruker NVEs median for
+  de siste 20 årene.
 - **Over 100 prosent:** Fyllingsgraden kan i enkelte uker være litt over 100 prosent,
   trolig fordi magasinene kan fylles noe over registrert kapasitet.
 - **Prisområdene** følger dagens inndeling. Tall fra før dagens områder ble innført er

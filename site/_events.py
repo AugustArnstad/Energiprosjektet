@@ -85,3 +85,69 @@ def add_markers(fig: go.Figure, df: pl.DataFrame) -> go.Figure:
             hovertext=f"{fmt.date(e['dato'])}: {e['tittel']}",
         )  # fmt: skip
     return fig
+
+
+SYMBOLS = {"kabel": "◆", "politikk": "●", "marked": "■", "annet": "▲"}
+
+
+def shown(df: pl.DataFrame, zones: list[str] | None = None) -> pl.DataFrame:
+    """Events with ``vis: true``; with ``zones``, events for other Norwegian areas are left out.
+
+    Events for all of Norway ("NO") and for other countries are always kept.
+    """
+    df = df.filter(pl.col("vis"))
+    if zones is None:
+        return df
+    keep = [
+        not (local := [a for a in areas if re.fullmatch(r"NO[1-5]", a)])
+        or bool(set(local) & set(zones))
+        for areas in df["prisområder"]
+    ]
+    return df.filter(pl.Series(keep))
+
+
+def add_lane(
+    fig: go.Figure,
+    df: pl.DataFrame,
+    *,
+    x_range: tuple,
+    to_x=lambda d: d,
+    top: float = 0.9,
+    yaxes: tuple[str, ...] = ("yaxis",),
+) -> go.Figure:
+    """Events kept in the background: a faint dotted line through the plot and a small symbol per
+    category on its top edge. Title, date and source show on hover.
+
+    ``to_x`` maps a date to the x axis (for example to a decimal year). ``yaxes`` are set to end
+    at ``top``; pass ``yaxes=()`` when the caller sets the domains itself.
+    """
+    x0, x1 = (float(_num(v)) for v in x_range)
+    for e in df.sort("dato").iter_rows(named=True):
+        x = to_x(e["dato"])
+        if not x0 <= float(_num(x)) <= x1:
+            continue
+        hover = f"<b>{e['tittel']}</b><br>{fmt.date(e['dato'])} · {e['kilde']}"
+        fig.add_shape(
+            type="line", xref="x", yref="paper", x0=x, x1=x, y0=0, y1=top, layer="above",
+            line={"color": "rgba(128,128,128,0.55)", "width": 1, "dash": "dot"},
+        )  # fmt: skip
+        fig.add_annotation(
+            x=x, y=top, xref="x", yref="paper", yanchor="bottom", text=SYMBOLS[e["kategori"]],
+            showarrow=False, font={"size": 11, "color": "#8a8f98"}, hovertext=hover,
+            hoverlabel={"bgcolor": "#ffffff", "bordercolor": "#999999",
+                        "font": {"color": "#222222", "size": 13}},
+        )  # fmt: skip
+    for axis in yaxes:
+        fig.layout[axis].domain = [0, top]
+    return fig
+
+
+def _num(v) -> float:
+    """Dates to days since 1970, numbers as they are, so positions can be compared."""
+    import datetime as dt
+
+    if isinstance(v, dt.datetime):
+        return v.timestamp() / 86400
+    if isinstance(v, dt.date):
+        return (v - dt.date(1970, 1, 1)).days
+    return v

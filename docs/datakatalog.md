@@ -131,6 +131,8 @@ flaggskip i parentes (Strømprisen = S, Kraftbalansen = K).
 | `data/processed/elhub/norgespris_counts.parquet` | date, area, group, with_norgespris, metering_points | dag | 2025-10-01 → 2026-12-16 | `forbruk.qmd` (K) |
 | `data/processed/elhub/norgespris_daily.parquet`, `norgespris_hourly.parquet` | forbruk for hjem i NO1, NO2, NO5 etter størrelse og Norgespris-status (lukket uttrekk) | dag / time-på-døgnet per måned | 2023-10 → 2026-04 (fast) | `forbruk.qmd` via `analysis/norgespris` (K) |
 | `data/processed/elhub/balance.parquet` | month, area, production, consumption, loss, surplus | måned | 2021-02 → 2026-11 | `analysis/grid.py` → `nettet.qmd` (K). (Rettelse: forrige versjon sa «ikke funnet».) |
+| `data/processed/elhub/production_sources.parquet` | month, area, source (vann, vind, sol, varme, annet), gwh | måned | 2021-01 → 2026-11 | `site/_europa.py` → `kontinentet.qmd` (K) |
+| `data/processed/smard_generation_de.parquet` | month, source (brunkull, steinkull, gass, kjernekraft, vind, sol, vann, bio, pumpekraft, annet), gwh. SMARD, CC BY 4.0 | måned | 2015-01 → 2026-11 | `site/_europa.py` → `kontinentet.qmd` (K) |
 | `data/events.yaml` | 11 hendelser: dato, tittel, beskrivelse, prisområder, kategori, kilde, url, vis | | 2020-12 → 2026-12-13 | `hendelser.qmd` (`timeline_chart`), `add_markers` i `pris.qmd` og `fyllingsgrad.qmd` (S), trendmodellen |
 | `data/projections/power_balance.csv`, `grid.csv` | scenarioer fra NVE/Statnett, med side og kilde | år | 2020 → | `_balance`, `analysis/grid` (K) |
 | `results/coupling/{weekly,yearly}.parquet`, `meta.json` **[lokal/bygges]** | ukesnitt pris NO2/DE/NL/DK1/SE4, andel timer lik pris, NO2/DE-forhold | uke, år | 2014-12-29 → 2026-12-21 | `_overview` (`index.qmd`, hovedfigur) (S) |

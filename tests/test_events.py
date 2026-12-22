@@ -39,6 +39,7 @@ def test_valid_entry_passes():
         ({"id": "Ugyldig ID"}, "lowercase"),
         ({"farge": "blå"}, "unknown fields"),
         ({"kilde": ""}, "missing"),
+        ({"kort": "En altfor lang etikett"}, "kort must be"),
     ],
 )
 def test_invalid_entries_are_rejected(change, message):

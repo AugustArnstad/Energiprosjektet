@@ -1,0 +1,32 @@
+/* Spot price chart on the landing page (spot.js). */
+.spot { --line: rgba(128, 128, 128, 0.28); --soft: rgba(128, 128, 128, 0.09); --muted: #5c6068;
+  margin: 0.5rem 0 2.5rem; }
+.quarto-dark .spot { --muted: #b5b1c0; }
+.spot-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap;
+  margin-bottom: 0.4rem; color: var(--muted); font-size: 0.9rem; }
+.spot-zones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; }
+.spot-zones button { font: inherit; display: flex; align-items: center; gap: 0.55rem; cursor: pointer;
+  padding: 0.35rem 0.8rem 0.35rem 0.6rem; border-radius: 0.5rem; border: 1px solid var(--line);
+  background: none; color: inherit; opacity: 0.45; transition: opacity 0.15s; }
+.spot-zones button[aria-pressed="true"] { opacity: 1; border-color: rgba(128, 128, 128, 0.55); }
+.spot-zones button:hover { background: var(--soft); }
+.spot-zones i { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+.spot-zones i.dotted { height: 0; border-top: 3px dotted; border-radius: 0; background: none !important; }
+.spot-zones span { font-size: 0.92rem; }
+.spot-zones b { font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.spot-controls { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.3rem; }
+.spot-seg { display: flex; border: 1px solid var(--line); border-radius: 0.4rem; overflow: hidden; }
+.spot-seg button { font: inherit; font-size: 0.9rem; padding: 0.3rem 0.85rem; border: 0; border-left: 1px solid var(--line);
+  background: none; color: inherit; cursor: pointer; white-space: nowrap; }
+.spot-seg button:first-child { border-left: 0; }
+.spot-seg button:hover { background: var(--soft); }
+.spot-seg button[aria-pressed="true"] { background: #593196; color: #fff; }
+.spot button:focus-visible { outline: 3px solid #f47230; outline-offset: -3px; }
+.spot-note { color: var(--muted); font-size: 0.9rem; margin: 0.2rem 0 0; }
+#spot-chart { height: 500px; }
+@media (max-width: 575px) {
+  .spot-zones button { padding: 0.25rem 0.55rem; gap: 0.35rem; }
+  .spot-zones b { font-size: 1rem; }
+  .spot-seg button { padding: 0.3rem 0.5rem; font-size: 0.85rem; }
+  #spot-chart { height: 400px; }
+}

@@ -1,0 +1,137 @@
+---
+title: "Hva har endret seg i strømmarkedet?"
+subtitle: "Strømprisen er ikke bare høyere enn før. Den svinger mer gjennom døgnet, er oftere svært høy eller nesten gratis, og er ulik i nord og sør."
+toc: false
+execute:
+  echo: false
+---
+
+```{python}
+import _counties as c
+import _endret as e
+import _events as ev
+import _overview as o
+
+d = o.load()
+events = ev.shown(ev.load())
+h = e.hourly()
+fp = e.fingerprint(h)
+u = e.underlying()
+dr = e.drivers()
+now_dr = dr.row(-1, named=True)
+bills = c.load()
+spread = dict(c.spread(bills).iter_rows())
+last_year = bills["year"].max()
+before = max(v for year, v in spread.items() if year <= 2020)
+gap_early, gap_recent = e.evening_vs_midday(fp)
+this_year = h["local"].max().year
+above_early = e.share_above(h, 100, e.BEFORE)
+above_now = e.share_above(h, 100, (this_year, this_year))
+level_early, level_now, level_lo, level_hi = e.underlying_change(u)
+n = c.number
+```
+
+```{python}
+#| output: asis
+#| column: page
+cards = [
+    o.card_price(d).replace("#figur-1", "#dognet"),
+    o.card(
+        f"+{n(gap_recent)}",
+        f"Så mange prosentpoeng dyrere var strømmen i NO2 klokka 19 enn klokka 13 de siste 12 "
+        f"månedene, målt mot snittet for måneden. I 2015–2019 var forskjellen {n(gap_early)}.",
+        "#dognet",
+    ),
+    o.card(
+        f"{n(above_now)}&nbsp;%",
+        f"Så stor del av timene i {this_year} har strømmen i NO2 kostet over 100 øre/kWh. "
+        f"I 2015–2019 var det {'under 1' if above_early < 1 else n(above_early)}&nbsp;%.",
+        "#dognet",
+    ),
+]
+print('```{=html}\n<div class="insight-cards three">' + "".join(cards) + "</div>\n```")
+```
+
+## Landet delte seg i 2021 {#kraftpris}
+
+Prisen husholdningene betalte for selve strømmen i hvert fylke, uten nettleie, avgifter og
+strømstøtte, i `{python} last_year`-kroner. Ett fylke per prisområde har farge. Hold musen over en grå linje
+for å se hvilket fylke det er.
+
+```{python}
+#| column: page
+c.power_chart(bills, events).show(config=c.charts.PLOTLY_CONFIG)
+```
+
+- **Før 2021 var forskjellen mellom fylkene aldri over `{python} n(before)` øre.** I 2022 var
+  den `{python} n(spread[2022])` øre.
+- **Samme strøm, fire ganger så dyr.** I `{python} last_year` kostet den
+  `{python} n(c.value(bills, "Rogaland", "power"))` øre i Rogaland og
+  `{python} n(c.value(bills, "Finnmark", "power"))` øre i Finnmark.
+- **Vestland skilte lag med resten av Sør-Norge** i 2024 og 2025.
+
+Hvorfor prisene er så ulike, handler mye om nettet. Se [Er nettet flaskehalsen?](nettet.qmd)
+
+## Når på døgnet er strømmen dyr? {#dognet}
+
+Hver stripe er én måned: prisen hver time i prosent av snittet for måneden. Blått er billigere enn
+snittet, oransje dyrere. Hold over et merke øverst for å se hendelsen. Velg område i menyen. NO2 har åpne priser fra
+2015, de andre områdene fra desember 2021.
+
+```{python}
+#| column: page
+e.fingerprint_chart(fp, events).show(config=c.charts.PLOTLY_CONFIG)
+```
+
+- **Før var døgnet nesten flatt.** I 2015–2019 var klokka 19 i snitt `{python} n(gap_early)`
+  prosentpoeng dyrere enn klokka 13 i NO2. De siste 12 månedene var forskjellen
+  **`{python} n(gap_recent)` prosentpoeng**.
+- **Dyre timer er blitt vanlige.** I 2015–2019 kostet nesten ingen timer i NO2 over 100 øre/kWh
+  (`{python} n(above_early, 2)` %). I `{python} this_year` har det vært `{python} n(above_now)` %.
+- Figuren viser *når* mønsteret endret seg, ikke hvorfor.
+
+<!-- Hidden for now (August, 2026-12-22): the model section reads too causal. -->
+:::: {.content-hidden}
+
+## Modell: Hva trekker prisen opp eller ned? {#underliggende}
+
+[Trendmodellen](https://github.com/AugustArnstad/Energiprosjektet/tree/main/models/trends) deler
+ukeprisen i NO2 i deler. **Øverst** er den grå linjen den faktiske ukeprisen og den blå linjen det
+**underliggende nivået**: det prisen ville vært med normal årstid, normalt med vann og snø og uten
+kortsiktige svingninger. Båndet er 90 % intervall. **Nederst** står hvor mye vann og snø, prisen på
+kontinentet og årstiden trekker prisen opp eller ned, i prosent.
+
+```{python}
+#| column: page
+e.underlying_chart(u, dr, events).show(config=c.charts.PLOTLY_CONFIG)
+```
+
+- **I modellen** lå det underliggende nivået i NO2 rundt `{python} n(level_early)` EUR/MWh i
+  2015–2019. Den siste uka er det `{python} n(level_now)` EUR/MWh
+  (`{python} n(level_lo)`–`{python} n(level_hi)`).
+- De siste fire ukene gjør vann og snø prisen `{python} e.effect_words(now_dr["water"])` enn med normale
+  forhold, og prisen på kontinentet gjør den `{python} e.effect_words(now_dr["continent"])`.
+- Prosentene er regnet om fra modellens skala og passer best når prisen er over rundt 10 EUR/MWh.
+  For 2020, da prisen var nesten null, er de usikre. Modellen sier ikke hva som er årsaken.
+
+::::
+
+::: {.callout-warning}
+## Hva dataene ikke kan si
+
+NordLink (desember 2020), North Sea Link (oktober 2021) og energikrisen i Europa kom innenfor
+rundt ett år. Prisdata alene kan ikke skille dem fra hverandre, og vi har ikke et Sør-Norge
+uten kabler å sammenligne med. Grafene viser *når* noe endret seg og *hvor mye*, ikke *hvorfor*.
+:::
+
+## Utforsk dataene
+
+[Hva koster strømmen?](index.qmd): spotprisen og regningen der du bor ·
+[Hvor mye vann har vi?](fyllingsgrad.qmd) · [Hvordan henger vi sammen med Europa?](kontinentet.qmd) ·
+[Hendelsesloggen](hendelser.qmd)
+
+::: {.small .text-muted}
+Data: Strømpriser levert av Hva koster strømmen.no (NO1–NO5 fra desember 2021). NO2 før det fra
+Bundesnetzagentur | SMARD.de via Energy-Charts (CC BY 4.0), regnet om med kurs fra Norges Bank.
+Regningen per fylke fra SSB (CC BY 4.0). Modellen er tilpasset ukepriser fra 2015.
+:::

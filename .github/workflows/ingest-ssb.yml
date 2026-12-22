@@ -33,6 +33,8 @@ jobs:
           uv run python -m ingest.ssb_prices
       - name: Fetch, validate and save Elhub data
         run: uv run python -m ingest.elhub
+      - name: Fetch, validate and save German generation per source (SMARD)
+        run: uv run python -m ingest.smard
       - name: Commit new data
         run: |
           git config user.name "github-actions[bot]"
@@ -42,7 +44,7 @@ jobs:
             echo "No new data."
             exit 0
           fi
-          git commit -m "Update SSB and Elhub data"
+          git commit -m "Update SSB, Elhub and SMARD data"
           git pull --rebase
           git push
           # A push made by a workflow does not trigger other workflows, so start the

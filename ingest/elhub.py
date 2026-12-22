@@ -7,10 +7,11 @@ These datasets are fetched by the monthly job (``uv run python -m ingest.elhub``
   registered with industry codes 63.100 and 63.110 (SN2025).
 - ``norgespris_count_per_mba_consumption_group``: metering points with Norgespris, and all
   metering points, per day and price area, for homes and holiday homes.
-- ``production_per_group_mba_hour``, ``consumption_per_group_mba_hour`` and
-  ``gridloss_per_hour_mba``: hourly and large (up to 120 MB), so they are summed to GWh per
-  month and price area before they are stored. Production minus use minus losses is what the
-  area sends to its neighbours. Summed over Norway it matches SSB's net export.
+- ``production_per_group_mba_hour`` (also per source: ``production_sources.parquet``),
+  ``consumption_per_group_mba_hour`` and ``gridloss_per_hour_mba``: hourly and large (up to
+  120 MB), so they are summed to GWh per month and price area before they are stored.
+  Production minus use minus losses is what the area sends to its neighbours.
+  Summed over Norway it matches SSB's net export.
 
 One dataset is a closed extract (1 October 2023 to 30 April 2026) and is never updated:
 hourly use for homes in NO1, NO2 and NO5, split by yearly use and by when, if at all, the
@@ -216,6 +217,79 @@ def update_balance() -> None:
     print(f"Elhub {BALANCE_NAME}: {added} new raw rows, to {df['month'].max()}")
 
 
+# Production per source and price area -------------------------------------------------
+
+SOURCES = {
+    "Hydro unspecified": "vann", "Wind unspecified": "vind", "Solar unspecified": "sol",
+    "Thermal unspecified": "varme", "Other unspecified": "annet",
+}  # fmt: skip
+SOURCES_NAME = "production_sources.parquet"
+SOURCES_KEY = ["month", "area", "source"]
+
+
+def sum_sources(csv: bytes) -> pl.DataFrame:
+    """GWh per month, area and source, with the number of hours that have data.
+
+    The group "*" (a few MWh since August 2025, source not given) is left out.
+    """
+    return (
+        pl.scan_csv(csv, infer_schema_length=None)
+        .filter(pl.col("PRODUCTION_GROUP").is_in(list(SOURCES)))
+        .group_by(
+            month=(pl.col("START_TIME").str.slice(0, 7) + "-01").str.to_date(),
+            area="PRICE_AREA",
+            source=pl.col("PRODUCTION_GROUP").replace_strict(SOURCES),
+        )
+        .agg(gwh=pl.col("VOLUME_KWH").sum() / 1e6, hours=pl.col("START_TIME").n_unique())
+        .sort("month", "area", "source")
+        .collect()
+    )
+
+
+def process_sources(raw: pl.DataFrame) -> pl.DataFrame:
+    """Complete months only (all hours of the month present for hydro)."""
+    days = pl.col("month").dt.month_end().dt.day().cast(pl.Int64)
+    df = latest(raw, SOURCES_KEY)
+    complete = (
+        df.filter(pl.col("source") == "vann")
+        .filter((pl.col("hours").cast(pl.Int64) - 24 * days).abs() <= 1)
+        .select("month", "area")
+    )
+    return (
+        df.join(complete, on=["month", "area"])
+        .select("month", "area", "source", "gwh")
+        .sort("month", "area", "source")
+    )
+
+
+def validate_sources(df: pl.DataFrame) -> None:
+    problems = []
+    if set(df["area"].unique()) != set(AREAS):
+        problems.append("missing areas")
+    if (df["gwh"] < -1).any():
+        problems.append("negative production")
+    total = df.group_by("month").agg(pl.col("gwh").sum())["gwh"]
+    if not total.is_between(5_000, 20_000).all():  # Norway makes 8-15 TWh a month
+        problems.append("monthly totals outside 5-20 TWh")
+    if problems:
+        raise ValueError(
+            "Elhub production per source failed validation:\n- " + "\n- ".join(problems)
+        )
+
+
+def update_sources() -> None:
+    response = httpx.get(_url(BALANCE["production"][0]), timeout=600, follow_redirects=True)
+    response.raise_for_status()
+    fetched_at = dt.datetime.now(dt.UTC).replace(tzinfo=None)
+    added = append_raw(
+        sum_sources(response.content), RAW_DIR / SOURCES_NAME, SOURCES_KEY, fetched_at
+    )
+    df = process_sources(pl.read_parquet(RAW_DIR / SOURCES_NAME))
+    validate_sources(df)
+    df.write_parquet(PROCESSED_DIR / SOURCES_NAME)
+    print(f"Elhub {SOURCES_NAME}: {added} new raw rows, to {df['month'].max()}")
+
+
 # The Norgespris extract -----------------------------------------------------------------
 
 STATUS = {"Not ordered": "none", "Ordered early": "early", "Ordered late": "late"}
@@ -269,3 +343,4 @@ if __name__ == "__main__":
     else:
         update()
         update_balance()
+        update_sources()

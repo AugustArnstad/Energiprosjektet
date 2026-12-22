@@ -1,75 +1,101 @@
 ---
-title: "Kontinentet"
-subtitle: "Hva skjer i landene Norge er koblet til?"
+title: "Hvordan henger vi sammen med Europa?"
+description-meta: "Hva lager strømmen i Norge og Tyskland, hvor mye strøm går over grensene, og hvor ofte har Sør-Norge samme pris som nabolandene?"
+toc: false
 execute:
   echo: false
 ---
 
 ```{python}
-import _filling as filling
-import _prices as p
-import _weather as w
+import _europa as e
+import _events as ev
 
-weather = w.load()
-prices = p.load_daily()
-r_wind = p.wind_correlation(prices, weather)
+events = ev.shown(ev.load())
+prod = e.production()
+flows = e.monthly_flows()
+same = e.monthly_same_price()
+agree = e.direction_agreement(flows, same)
+last_year = prod.filter(prod["country"] == "DE")["month"].max().year
+full_year = last_year - 1
+n = e.number
 ```
 
-## Vind i Nord-Tyskland og Nordsjøen
-
-`{python} w.status_line(weather, "wind_de_north", "m/s")`.
-
-Når det blåser mye på kontinentet, produseres det mye vindkraft der. Vindstyrken i
-turbinhøyde (100 meter) er derfor en indikator for hvor mye vindkraft som er tilgjengelig
-i markedene Norge er koblet til.
-
-```{python}
-w.season_chart(
-    weather, ["wind_de_north"], y_title="Vindstyrke i 100 m høyde (m/s)", unit="m/s"
-).show(config=w.charts.PLOTLY_CONFIG)
-```
-
-Linjene viser snittet de siste 7 dagene. Det grå båndet viser spennet i samme 7-dagerssnitt
-for samme tid på året i normalperioden 1991–2020, og den stiplede linjen viser medianen.
-
-## Temperatur i Norge
-
-`{python} w.status_line(weather, "temp_NO1", "°C", prefix="Oslo: ")`. Velg by i menyen.
-
-```{python}
-w.season_chart(
-    weather, w.TEMPERATURE_SERIES, y_title="Temperatur (°C)", unit="°C"
-).show(config=w.charts.PLOTLY_CONFIG)
-```
-
-## Vind og tysk strømpris
-
-Hver prikk er én dag det siste året: vindstyrken i Nord-Tyskland mot snittprisen i
-Tyskland samme dag. Korrelasjonen er `{python} filling.number(r_wind, 2)`. Det er en
-beskrivelse av dataene, ikke en modell: prisen påvirkes også av blant annet
-forbruk, solkraft og gasspris.
-
-```{python}
-p.wind_scatter(prices, weather).show(config=w.charts.PLOTLY_CONFIG)
-```
-
-Prisene for Tyskland, Nederland, DK1 og SE4 ligger også på [prissiden](pris.qmd).
-
-::: {.callout-note}
-## Kommer
-Faktisk vindproduksjon, og gass- og CO₂-pris, når vi har åpne kilder for dem.
+::: {.hero-lead}
+Norge lager nesten all strømmen sin med vann. Landene rundt oss lager den med vind, sol, gass og kull.
+Kablene binder systemene sammen: strømmen går dit prisen er høyest, så langt kablene rekker.
 :::
 
+## Hva lager strømmen, hos oss og i Tyskland? {#produksjon}
+
+Andelen av strømmen i Tyskland hver måned som kommer fra hver kilde, fra 2015. Norge står i boksen til
+høyre: nesten alt er vannkraft, og det har knapt endret seg siden 2021, som er så langt tilbake Elhub
+har åpne tall per kilde.
+
+::: {.production-grid .column-page}
+
+```{python}
+e.production_chart(prod, events).show(config=e.charts.PLOTLY_CONFIG)
+```
+
+```{python}
+#| output: asis
+print("```{=html}\n" + e.norway_box(prod, (2021, full_year)) + "\n```")
+```
+
+:::
+
+- **I Tyskland kom `{python} n(e.share(prod, "DE", ["vind", "sol"], (2015, 2015)))` % av strømmen fra
+  vind og sol i 2015.** I `{python} full_year` var det
+  **`{python} n(e.share(prod, "DE", ["vind", "sol"], (full_year, full_year)))` %**. Den siste
+  kjernekraften ble stengt i april 2023.
+- **I Norge kom `{python} n(e.share(prod, "NO", ["vann"], (full_year, full_year)))` % fra vannkraft
+  i `{python} full_year`,** og `{python} n(e.share(prod, "NO", ["vind"], (full_year, full_year)))` %
+  fra vind.
+
+Produksjonen per år i Norge siden 1990 står på [Har vi strøm til overs?](kraftbalansen.qmd).
+
+## Hvor mye strøm går over grensene, og har vi samme pris? {#sammenkobling}
+
+Øverst: hvor mye mer strøm som gikk ut av Norge enn inn, per nabo og måned. Over null gikk mer ut, under
+null kom mer inn. Nederst: hvor mye dyrere eller billigere strømmen var hos nabolandene med åpne priser
+enn i Sørvest-Norge (NO2), i øre/kWh og i de samme fargene. Bytt til andelen av tiden med samme pris i
+menyen.
+
+```{python}
+#| column: page
+e.coupling_chart(flows, same, events).show(config=e.charts.PLOTLY_CONFIG)
+```
+
+- **Strømmen går stort sett dit prisen er høyest.** Netto flyt gikk den veien prisforskjellen pekte i
+  `{python} n(min(agree.values()))`–`{python} n(max(agree.values()))` % av månedene, avhengig av land
+  (månedssnitt, Sverige med alle grensene mot SE4-prisen).
+- **Norge sendte `{python} n(e.net_export(flows, full_year), 1)` TWh mer ut enn inn i
+  `{python} full_year`.** I 2019 var det omtrent like mye inn som ut
+  (`{python} n(e.net_export(flows, 2019), 1)` TWh).
+- **I 2015–2019 hadde NO2 samme pris som Vest-Danmark `{python} n(e.same_share(same, "DK1", (2015, 2019)))` %
+  av tiden**, og som Tyskland `{python} n(e.same_share(same, "DE", (2015, 2019)))` %. Etter at
+  flytbasert markedskobling ble tatt i bruk i oktober 2024, er prisene sjelden *helt* like, selv når de
+  ligger tett.
+- Storbritannia har ingen åpen day-ahead-pris, så den er bare med i flyten.
+
+Mer om kablene: [Hva bruker vi kablene til?](kablene.qmd) (døgnrytmen og prisen når strømmen går ut og
+inn) og [Er nettet flaskehalsen?](nettet.qmd) (prisforskjellen mellom de norske områdene).
+
+::: {.callout-note collapse="true"}
 ## Om tallene
 
-- **Kilde:** [Open-Meteo](https://open-meteo.com/) sitt historiske vær-API (CC BY 4.0),
-  som bygger på reanalysen ERA5 fra Copernicus/ECMWF og på værmodeller for de siste
-  dagene. De siste dagene kan bli justert, og vi viser data til og med to døgn før i dag.
-- **Hva vi måler:** daglig snitt av vindstyrken i 100 meters høyde, i gjennomsnitt over
-  fem punkter: den tyske delen av Nordsjøen, Schleswig-Holstein, Niedersachsen,
-  Mecklenburg-Vorpommern og nordlige Brandenburg. Dette er vindforhold, ikke
-  vindkraftproduksjon.
-- **Normalen** er 1991–2020, som er standard normalperiode for klima (WMO).
-- **Priser:** [Energy-Charts](https://www.energy-charts.info/), data fra
-  Bundesnetzagentur | [SMARD.de](https://www.smard.de/) (CC BY 4.0). Se
-  [prissiden](pris.qmd#om-tallene).
+- **Produksjon i Tyskland:** Bundesnetzagentur | [SMARD.de](https://www.smard.de/) (CC BY 4.0),
+  månedlige tall per kilde fra 2015. Vind er på land og til havs samlet. «Annet» er annen konvensjonell
+  og annen fornybar produksjon.
+- **Produksjon i Norge:** [Elhub](https://elhub.no/) (CC BY 4.0), målt produksjon per time og
+  produksjonsgruppe fra 2021, summert per måned. Varmekraft er blant annet gass på land og avfall.
+- **Flyt:** fysisk flyt per grense og time fra [ENTSO-E](https://transparency.entsoe.eu/) (CC BY 4.0),
+  summert per måned. Sverige er tre grenser og Finland én.
+- **Samme pris** betyr under 0,5 EUR/MWh forskjell i samme time, fra
+  [Energy-Charts](https://www.energy-charts.info/) med data fra Bundesnetzagentur | SMARD.de
+  (CC BY 4.0). Fra oktober 2025 per kvarter.
+- Koden ligger åpent på GitHub:
+  [figurene](https://github.com/AugustArnstad/Energiprosjektet/blob/main/site/_europa.py),
+  [SMARD](https://github.com/AugustArnstad/Energiprosjektet/blob/main/ingest/smard.py) og
+  [Elhub](https://github.com/AugustArnstad/Energiprosjektet/blob/main/ingest/elhub.py).
+:::
