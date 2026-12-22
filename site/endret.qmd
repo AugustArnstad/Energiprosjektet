@@ -138,7 +138,7 @@ uten kabler å sammenligne med. Grafene viser *når* noe endret seg og *hvor mye
 ## Utforsk dataene
 
 [Hva koster strømmen?](index.qmd): spotprisen og regningen der du bor ·
-[Hvor mye vann har vi?](fyllingsgrad.qmd) · [Kontinentet](kontinentet.qmd) ·
+[Hvor mye vann har vi?](fyllingsgrad.qmd) · [Hvordan henger vi sammen med Europa?](kontinentet.qmd) ·
 [Hendelsesloggen](hendelser.qmd)
 
 ::: {.small .text-muted}

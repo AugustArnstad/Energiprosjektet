@@ -27,7 +27,7 @@ Modelltung side: dette er siden der de bayesianske modellene (`models/price_regi
 | Hva koster strømmen? | `index.qmd` | Landingssiden: `spotpris` (NO1–NO5 og Norge, 24 t til alle år, hendelser) og `regningen` (per fylke, årsslider) |
 | Hva har endret seg? | `endret.qmd` | Fire trendfigurer: `landet-delte-seg`, `prisfingeravtrykk`, `prisfordeling`, `underliggende-pris` (Modell, `results/trends/`) |
 | Hvor mye vann har vi? | `fyllingsgrad.qmd` | Seks tall for fylling per område, `vannaar` (varmekart år × uke, magasin og samlet med snø) og `vannet-og-prisen` (index-3 flyttet, mot nabolandene) |
-| Kontinentet | `kontinentet.qmd` | Vind, temperatur og priser i nabolandene (bygges om i bølge 3) |
+| Hvordan henger vi sammen med Europa? | `kontinentet.qmd` | `produksjon-naboer` (andel per kilde i Tyskland fra 2015 og Norge fra 2021) og `sammenkobling` (netto flyt per nabo og andel tid med samme pris som NO2) |
 | Hva om året hadde vært annerledes? | `scenario.qmd` | PyPSA-scenario (PR #44) |
 | Hendelsesloggen | `hendelser.qmd` | Lista i `data/events.yaml`, uten figur, ikke i menyen |
 
@@ -57,7 +57,8 @@ bølge 3). Plan: `landet-delte-seg`, `prisfordeling`, `underliggende-pris`, `van
 
 ## Data og kilder
 Priser NO1–NO5 fra hvakosterstrommen.no (fra des. 2021), NO2 og naboland fra Energy-Charts
-(fra 2015), NVE magasin, tilsig og snø, Open-Meteo, SSB 11011, ENTSO-E flyt. ENTSO-E-priser
+(fra 2015), NVE magasin, tilsig og snø, Open-Meteo, SSB 11011, ENTSO-E flyt, Elhub produksjon
+per kilde (fra 2021), SMARD tysk produksjon per kilde (fra 2015, CC BY 4.0). ENTSO-E-priser
 og gass bare lokalt, til modellene. Detaljer i `docs/datakatalog.md`.
 
 ## Åpne spørsmål til August
@@ -69,3 +70,4 @@ og gass bare lokalt, til modellene. Detaljer i `docs/datakatalog.md`.
 - 2026-12-22: designmøte. Ny landingsside, menyen fra sju til fem sider, tre vedtak og en plan i tre bølger. August godkjente alt og svarte på spørsmålene samme dag.
 - 2026-12-22: bølge 1, ny landingsside med `spotpris` og `regningen`, ny meny, `pris.qmd` og `fylker.qmd` fjernet, fylker-1 flyttet til `endret.qmd`, Hendelser ut av menyen, `kort` i `events.yaml`.
 - 2026-12-22: bølge 2, fire trendfigurer på «Hva har endret seg?» (index-1 til index-3 og regimestripen ut), Fyllingsgrad bygget om til «Hvor mye vann har vi?».
+- 2026-12-22: bølge 3, Kontinentet bygget om til «Hvordan henger vi sammen med Europa?» med `produksjon-naboer` og `sammenkobling`. Vind og temperatur ut. Nye data: Elhub produksjon per kilde og SMARD.

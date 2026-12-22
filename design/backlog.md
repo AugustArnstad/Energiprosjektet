@@ -23,8 +23,8 @@ før August har sett prototypen.
 | underliggende-pris | **Modell:** underliggende prisnivå med bånd fra `results/trends/`. Valg: område, nivå eller bidrag | Hva har endret seg? | regimestripen i index-1 | på nettsiden (bølge 2) | |
 | vannaar | Varmekart uke × år (1995 →), avvik fra glidende normal. Valg: område, magasin / snø / begge | Hvor mye vann har vi? | fyllingsgrad-1, fyllingsgrad-2, fyllingspanelet i index-1 | på nettsiden (bølge 2) | |
 | vannet-og-prisen | index-3 flyttet. y-akse: NO2 minus snittet av DE, NL, DK1, SE4 | Hvor mye vann har vi? | index-3 | på nettsiden (bølge 2) | |
-| sammenkobling | To paneler: netto flyt per nabo per måned, og andel tid med samme pris eller prisforskjell per nabo | Hvordan henger vi sammen med Europa? (flyttet fra Hva har endret seg?) | panelet «% av tysk pris» i index-1, pris-6, kontinentet-3 | godkjent (22.12, bølge 3) | `design/figurer/sammenkobling/` |
-| produksjon-naboer | Små multipler per land, andel per kilde per måned | Hvordan henger vi sammen med Europa? | kontinentet-1, kontinentet-2 | plan (bølge 3, venter på data: Elhub-gruppe og tysk produksjon) | |
+| sammenkobling | To paneler: netto flyt per nabo per måned, og andel tid med samme pris eller prisforskjell per nabo | Hvordan henger vi sammen med Europa? (flyttet fra Hva har endret seg?) | panelet «% av tysk pris» i index-1, pris-6, kontinentet-3 | på nettsiden (bølge 3) | `design/figurer/sammenkobling/` |
+| produksjon-naboer | Små multipler per land, andel per kilde per måned | Hvordan henger vi sammen med Europa? | kontinentet-1, kontinentet-2 | på nettsiden (bølge 3) | `design/figurer/produksjon-naboer/` |
 | prissiden | Opprydding på pris.qmd | Prisen i fem områder | | forkastet (pris.qmd fjernes) | |
 | fylkesregning | Regningen per fylke 2008–2025 med valg | Strømprisen der du bor | | forkastet (erstattet av regningen) | |
 | egen-tidslinje | Paneler på felles tidsakse som leseren slår av og på. OJS | Hva har endret seg? | | parkert (spotpris dekker mye) | |
