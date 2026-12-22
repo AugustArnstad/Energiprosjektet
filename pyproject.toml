@@ -38,6 +38,9 @@ markers = ["slow: NUTS fits that take more than a few seconds"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Research experiments are one-off scripts kept as a record of what was run; they are
+# not linted. Code that moves into ingest/, models/ or site/ is.
+extend-exclude = ["forskning"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
