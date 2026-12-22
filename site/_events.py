@@ -114,7 +114,7 @@ def add_lane(
     to_x=lambda d: d,
     top: float = 0.82,
     yaxes: tuple[str, ...] = ("yaxis",),
-    width_px: int = 1000,
+    width_px: int = 800,
 ) -> go.Figure:
     """Events in their own lane above the plot: symbol per category and a short label.
 
@@ -134,10 +134,10 @@ def add_lane(
         px = frac * width_px
         label = e["kort"] or e["tittel"]
         hover = f"<b>{e['tittel']}</b><br>{fmt.date(e['dato'])} · {e['kilde']}"
-        w = 6.3 * len(label) + 4
+        w = 6.8 * len(label) + 6
         right = px + w > width_px
         left = px - w if right else px
-        r = next((i for i, end in enumerate(rows) if left > end + 10), None)
+        r = next((i for i, end in enumerate(rows) if left > end + 14), None)
         y_top = base_y
         if r is not None:
             rows[r], y_top = left + w, row_y[r]

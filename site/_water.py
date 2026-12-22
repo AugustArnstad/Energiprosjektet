@@ -1,7 +1,8 @@
-"""Figure 2 on the front page: "Betyr vannet mindre enn før?". Data only.
+"""«Betyr vannet mindre enn før?» on fyllingsgrad.qmd. Data only.
 
 One dot per week: NO2 reservoir filling against the moving normal (analysis/filling_normal.py)
-on the x-axis, and NO2's price relative to Germany on the y-axis (analysis/coupling.py).
+on the x-axis, and NO2's price against the mean of the four neighbours with open prices (DE, NL,
+DK1, SE4) on the y-axis (analysis/coupling.py).
 Winter and summer side by side, coloured by period, with binned medians per period.
 """
 
@@ -26,9 +27,10 @@ SEASONS = {"vinter": "Vinter (oktober–mars)", "sommer": "Sommer (april–septe
 BIN_PP = 5  # width of the filling bins for the median lines, in percentage points
 MIN_PER_BIN = 4
 WET = 0.10  # "much more water than normal": more than 10 pp above the moving normal
+NEIGHBOURS = ["price_DE", "price_NL", "price_DK1", "price_SE4"]
 MEASURES = {
-    "ratio": ("NO2 i prosent av tysk pris", " %", [0, 160]),
-    "diff": ("NO2 minus tysk pris, EUR/MWh", "", None),
+    "ratio": ("NO2 i prosent av nabolandene", " %", [0, 160]),
+    "diff": ("NO2 minus nabolandene, EUR/MWh", "", None),
 }
 
 
@@ -46,8 +48,11 @@ def weekly(weeks: pl.DataFrame, filling: pl.DataFrame) -> pl.DataFrame:
             on=["iso_year", "iso_week"],
         )
         .with_columns(
-            ratio=100 * pl.col("price_NO2") / pl.col("price_DE"),
-            diff=pl.col("price_NO2") - pl.col("price_DE"),
+            neighbours=pl.mean_horizontal(NEIGHBOURS),
+        )
+        .with_columns(
+            ratio=100 * pl.col("price_NO2") / pl.col("neighbours"),
+            diff=pl.col("price_NO2") - pl.col("neighbours"),
             dev_pp=100 * pl.col("deviation"),
             period=period,
             season=pl.when(pl.col("week").dt.month().is_in(WINTER_MONTHS))
@@ -83,7 +88,8 @@ def summary(df: pl.DataFrame) -> str:
             f"{round(wet.median())}&nbsp;% i uker med mye vann ({wet.len()} uker)"
         )
     return (
-        "Median for NO2 i prosent av tysk pris. «Mye vann» er mer enn "
+        "Median for NO2 i prosent av snittet for Tyskland, Nederland, Vest-Danmark og Sør-Sverige. "
+        "«Mye vann» er mer enn "
         f"{round(100 * WET)} prosentpoeng over den glidende normalen.\n\n" + "\n".join(rows)
     )
 
@@ -107,13 +113,13 @@ def chart(df: pl.DataFrame) -> go.Figure:
                                 "line": {"width": 1, "color": "white"}},
                         customdata=np.column_stack([
                             rows["week"].dt.strftime("%d.%m.%Y").to_numpy(),
-                            rows["price_NO2"].to_numpy(), rows["price_DE"].to_numpy(),
+                            rows["price_NO2"].to_numpy(), rows["neighbours"].to_numpy(),
                             (100 * rows["filling_ratio"]).to_numpy(),
                         ]),
                         hovertemplate=(
                             "Uka fra %{customdata[0]}<br>Fylling %{customdata[3]:.0f} %, "
                             "%{x:+.0f} pp fra normalen<br>NO2 %{customdata[1]:.0f}, "
-                            "Tyskland %{customdata[2]:.0f} EUR/MWh<br>"
+                            "nabolandene %{customdata[2]:.0f} EUR/MWh<br>"
                             f"{label}: %{{y:.0f}}{suffix}<extra>{name}</extra>"
                         ),
                     )

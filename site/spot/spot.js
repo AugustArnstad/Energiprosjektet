@@ -169,10 +169,10 @@
       const hovertext = `<b>${e.tittel}</b><br>${dateNb(e.dato)} · ${e.kilde}<br>${desc}<i>Klikk for kilden</i>`;
       let yTop = baseY;
       if (!narrow) {
-        const w = 6.3 * e.kort.length + 4;
+        const w = 6.8 * e.kort.length + 6;
         const right = px + w > plotW;
         const left = right ? px - w : px;
-        const r = rows.findIndex((end) => left > end + 10);
+        const r = rows.findIndex((end) => left > end + 14);
         if (r >= 0) {
           rows[r] = left + w;
           yTop = rowY[r];

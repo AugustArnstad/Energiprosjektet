@@ -23,7 +23,7 @@ website:
           - text: "---"
           - text: Hvorfor?
           - href: fyllingsgrad.qmd
-            text: Fyllingsgrad
+            text: Hvor mye vann har vi?
           - href: kontinentet.qmd
             text: Kontinentet
           - text: "---"

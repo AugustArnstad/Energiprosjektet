@@ -30,6 +30,10 @@ NORGE = "NORGE"
 ORDER = ["NO1", "NO2", "NO3", "NO4", "NO5"]
 
 
+def _read_dir(directory: Path) -> pl.DataFrame:
+    return pl.concat([pl.read_parquet(p) for p in sorted(directory.glob("*.parquet"))])
+
+
 def _hourly_no() -> pl.DataFrame:
     df = pl.concat(
         [pl.read_parquet(p) for p in sorted((PROCESSED / "prices_no").glob("*.parquet"))]

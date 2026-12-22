@@ -16,13 +16,13 @@ før August har sett prototypen.
 | regningen | Regningen per fylke: strøm, nettleie, avgifter, strek for 2015–2019 og endring. Årsslider 2008–2025 med ▶ | Hva koster strømmen? | fylker-2, fylker-3 | på nettsiden (bølge 1) | `design/figurer/regningen/` |
 | scenario-design | Samme verktøy i nytt oppsett: fast panel med snarveier, «Juster selv» lukket, fem resultatkort, større månedsgraf, tekst i faner | Hva om året hadde vært annerledes? | oppsettet i scenario-1 og scenario-2 | godkjent (22.12) | `design/figurer/scenario-design/` |
 | meny-struktur | Menyen fra sju til fem punkter, navn som spørsmål, `aliases` for gamle adresser | (meny) | | plan (bølge 1, bytte-PR) | |
-| landet-delte-seg | fylker-1 flyttet. Farger etter prisområde og hendelser | Hva har endret seg? | fylker-1 (på fylker.qmd) | plan (bølge 1, bytte-PR, ingen egen prototype) | |
+| landet-delte-seg | fylker-1 flyttet. Farger etter prisområde og hendelser | Hva har endret seg? | fylker-1 (på fylker.qmd) | på nettsiden (bølge 2) | |
 | hendelseslogg | Hendelser ut av menyen, tidslinjen fjernes, lista beholdes som oppslag | Hendelsesloggen | hendelser-1 | plan (bølge 1) | |
-| prisfingeravtrykk | To varmekart, uke × time siden 2015: % av ukesnittet og EUR/MWh. Valg: område (nå NO1–NO5 og naboene), periode | Hva har endret seg? | index-2, pris-3 | godkjent (22.12, bølge 2) | `design/figurer/prisfingeravtrykk/` |
-| prisfordeling | Andel timer per måned i prisbånd (under 0 … over 200), stablet areal. Valg: område | Hva har endret seg? | plassen etter index-1 | plan (bølge 2) | |
-| underliggende-pris | **Modell:** underliggende prisnivå med bånd fra `results/trends/`. Valg: område, nivå eller bidrag | Hva har endret seg? | regimestripen i index-1 | plan (bølge 2, venter på August) | |
-| vannaar | Varmekart uke × år (1995 →), avvik fra glidende normal. Valg: område, magasin / snø / begge | Hvor mye vann har vi? | fyllingsgrad-1, fyllingsgrad-2, fyllingspanelet i index-1 | plan (bølge 2) | |
-| vannet-og-prisen | index-3 flyttet. y-akse: NO2 minus snittet av DE, NL, DK1, SE4 | Hvor mye vann har vi? | index-3 | plan (bølge 2) | |
+| prisfingeravtrykk | To varmekart, uke × time siden 2015: % av ukesnittet og EUR/MWh. Valg: område (nå NO1–NO5 og naboene), periode | Hva har endret seg? | index-2, pris-3 | på nettsiden (bølge 2) | `design/figurer/prisfingeravtrykk/` |
+| prisfordeling | Andel timer per måned i prisbånd (under 0 … over 200), stablet areal. Valg: område | Hva har endret seg? | plassen etter index-1 | på nettsiden (bølge 2) | |
+| underliggende-pris | **Modell:** underliggende prisnivå med bånd fra `results/trends/`. Valg: område, nivå eller bidrag | Hva har endret seg? | regimestripen i index-1 | på nettsiden (bølge 2) | |
+| vannaar | Varmekart uke × år (1995 →), avvik fra glidende normal. Valg: område, magasin / snø / begge | Hvor mye vann har vi? | fyllingsgrad-1, fyllingsgrad-2, fyllingspanelet i index-1 | på nettsiden (bølge 2) | |
+| vannet-og-prisen | index-3 flyttet. y-akse: NO2 minus snittet av DE, NL, DK1, SE4 | Hvor mye vann har vi? | index-3 | på nettsiden (bølge 2) | |
 | sammenkobling | To paneler: netto flyt per nabo per måned, og andel tid med samme pris eller prisforskjell per nabo | Hvordan henger vi sammen med Europa? (flyttet fra Hva har endret seg?) | panelet «% av tysk pris» i index-1, pris-6, kontinentet-3 | godkjent (22.12, bølge 3) | `design/figurer/sammenkobling/` |
 | produksjon-naboer | Små multipler per land, andel per kilde per måned | Hvordan henger vi sammen med Europa? | kontinentet-1, kontinentet-2 | plan (bølge 3, venter på data: Elhub-gruppe og tysk produksjon) | |
 | prissiden | Opprydding på pris.qmd | Prisen i fem områder | | forkastet (pris.qmd fjernes) | |

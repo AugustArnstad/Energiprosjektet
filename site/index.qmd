@@ -95,6 +95,6 @@ Hvordan landet delte seg i 2021, står på [Hva har endret seg?](endret.qmd#kraf
 
 ## Mer om strømprisen
 
-[Hva har endret seg?](endret.qmd) · [Fyllingsgrad](fyllingsgrad.qmd) ·
+[Hva har endret seg?](endret.qmd) · [Hvor mye vann har vi?](fyllingsgrad.qmd) ·
 [Kontinentet](kontinentet.qmd) · [Hva om året hadde vært annerledes?](scenario.qmd) ·
 [Hendelsesloggen](hendelser.qmd)

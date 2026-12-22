@@ -25,8 +25,8 @@ Modelltung side: dette er siden der de bayesianske modellene (`models/price_regi
 | Underside | Fil | Innhold |
 |---|---|---|
 | Hva koster strømmen? | `index.qmd` | Landingssiden: `spotpris` (NO1–NO5 og Norge, 24 t til alle år, hendelser) og `regningen` (per fylke, årsslider) |
-| Hva har endret seg? | `endret.qmd` | `landet-delte-seg` (fylker-1 flyttet) og de gamle forsidefigurene index-1 til index-3 (byttes i bølge 2) |
-| Fyllingsgrad | `fyllingsgrad.qmd` | Magasiner mot normalen, tilsig og snø (bygges om i bølge 2) |
+| Hva har endret seg? | `endret.qmd` | Fire trendfigurer: `landet-delte-seg`, `prisfingeravtrykk`, `prisfordeling`, `underliggende-pris` (Modell, `results/trends/`) |
+| Hvor mye vann har vi? | `fyllingsgrad.qmd` | Seks tall for fylling per område, `vannaar` (varmekart år × uke, magasin og samlet med snø) og `vannet-og-prisen` (index-3 flyttet, mot nabolandene) |
 | Kontinentet | `kontinentet.qmd` | Vind, temperatur og priser i nabolandene (bygges om i bølge 3) |
 | Hva om året hadde vært annerledes? | `scenario.qmd` | PyPSA-scenario (PR #44) |
 | Hendelsesloggen | `hendelser.qmd` | Lista i `data/events.yaml`, uten figur, ikke i menyen |
@@ -68,3 +68,4 @@ og gass bare lokalt, til modellene. Detaljer i `docs/datakatalog.md`.
 - 2026-12-21: scenarioside publisert under Strømprisen (PR #44). Snø i ukemodellen (PR #43).
 - 2026-12-22: designmøte. Ny landingsside, menyen fra sju til fem sider, tre vedtak og en plan i tre bølger. August godkjente alt og svarte på spørsmålene samme dag.
 - 2026-12-22: bølge 1, ny landingsside med `spotpris` og `regningen`, ny meny, `pris.qmd` og `fylker.qmd` fjernet, fylker-1 flyttet til `endret.qmd`, Hendelser ut av menyen, `kort` i `events.yaml`.
+- 2026-12-22: bølge 2, fire trendfigurer på «Hva har endret seg?» (index-1 til index-3 og regimestripen ut), Fyllingsgrad bygget om til «Hvor mye vann har vi?».
