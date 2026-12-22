@@ -40,6 +40,7 @@ class SiteRenderer(HtmlRenderer):
             full_html=False,
             default_width="100%",
             validate=False,
+            auto_play=False,  # charts with frames wait for the play button
         )
         return {"text/html": html}
 

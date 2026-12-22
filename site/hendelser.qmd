@@ -1,5 +1,5 @@
 ---
-title: "Hendelser"
+title: "Hendelsesloggen"
 subtitle: "Vedtak og hendelser som kan ha betydning for kraftmarkedet."
 execute:
   echo: false
@@ -11,12 +11,9 @@ import _events as ev
 events = ev.load()
 ```
 
-De samme hendelsene vises som markører (▾) i tidsseriene på de andre sidene. Hold
-musepekeren over en markør for å se hva den gjelder.
-
-```{python}
-ev.timeline_chart(events).show(config=ev.charts.PLOTLY_CONFIG)
-```
+Hendelsene vises over tidsseriene på sidene, med en kort etikett og en stiplet linje ned gjennom
+grafen. Her står alle, med kilde. Se dem på prisen under [Hva koster strømmen?](index.qmd) med
+«Alle år».
 
 ```{python}
 #| output: asis

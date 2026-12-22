@@ -17,7 +17,8 @@ import yaml
 EVENTS_PATH = Path(__file__).resolve().parent.parent / "data" / "events.yaml"
 
 REQUIRED = ["id", "dato", "tittel", "beskrivelse", "prisområder", "kategori", "kilde", "url"]
-OPTIONAL = ["merknad", "bibliotek", "vis"]
+OPTIONAL = ["kort", "merknad", "bibliotek", "vis"]
+SHORT_MAX = 16  # characters in the label on the charts
 CATEGORIES = {"kabel", "politikk", "marked", "annet"}
 NORWEGIAN_AREAS = {"NO", "NO1", "NO2", "NO3", "NO4", "NO5"}
 # Neighbouring bidding zones we may refer to (ENTSO-E style short codes).
@@ -55,6 +56,10 @@ def validate(entries: list[dict]) -> None:
         bad_areas = set(areas) - NORWEGIAN_AREAS - OTHER_AREAS
         if bad_areas:
             problems.append(f"{where}: unknown prisområder {sorted(bad_areas)}")
+        if "kort" in entry and not (
+            isinstance(entry["kort"], str) and 0 < len(entry["kort"]) <= SHORT_MAX
+        ):
+            problems.append(f"{where}: kort must be text of at most {SHORT_MAX} characters")
         if "vis" in entry and not isinstance(entry["vis"], bool):
             problems.append(f"{where}: vis must be true or false")
         if entry.get("url") and not str(entry["url"]).startswith("https://"):
@@ -81,6 +86,7 @@ def load(path: Path = EVENTS_PATH) -> pl.DataFrame:
             "kategori": pl.String,
             "kilde": pl.String,
             "url": pl.String,
+            "kort": pl.String,
             "merknad": pl.String,
             "bibliotek": pl.List(pl.String),
             "vis": pl.Boolean,
