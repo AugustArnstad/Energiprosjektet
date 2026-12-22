@@ -53,3 +53,11 @@ forskning/**/.cache/
 # Data that may not be published (e.g. ENTSO-E day-ahead prices), and results that use it
 data/local/
 results/local/
+
+# Interactive HTML figures from research and model plot scripts are rebuilt by those
+# scripts; the PNG next to them is committed as a preview. Fetch caches stay local.
+forskning/**/*.html
+forskning/**/cache/
+forskning/**/*_local.json
+results/**/figures/*.html
+results/price_regimes/*/beta_*.html
