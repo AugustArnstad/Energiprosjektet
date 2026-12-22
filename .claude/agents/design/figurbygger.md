@@ -11,6 +11,7 @@ Les først:
 - `design/figurer/<id>/brief.md` (oppdraget) og eventuelt `vurdering.md` fra forrige runde
 - `docs/designprinsipper.md` (alle reglene gjelder, særlig farger, interaksjon og lisens)
 - `docs/datakatalog.md` (hvilke filer du skal bruke)
+- sidefila i `docs/sider/` for flaggskipet figuren hører til (hovedspørsmål og hva som ellers står på siden)
 - `site/_charts.py` og en eksisterende figurmodul (for eksempel `site/_overview.py`) for stilen
 
 ## Det du lager

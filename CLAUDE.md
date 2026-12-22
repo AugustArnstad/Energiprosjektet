@@ -63,6 +63,7 @@ models/            August's models (price_regimes/, wind_vs_nuclear/)
 results/           model output (JSON/Parquet) read by the site
 site/              Quarto project; shared chart helpers in site/_charts.py
 docs/              plans, design notes and the two principle documents (see below)
+docs/sider/        one file per flagship page (status, plan, figures); meetings treat one as a module
 library/           report library: sources.yaml, queue/, summaries/, tall/ (raw/ is gitignored)
 reports/kontekst/  background drafts from the kobler agent (status: utkast until approved)
 redaksjon/<date>/  editorial meetings: screenshots, pitches, beslutning.md
@@ -103,6 +104,9 @@ link data to sources (strength A/B/C). August owns both: never edit them without
   "førte til" or "på grunn av" unless the source says so.
 - Agents: reuse a team's agent before adding a new one. An agent that serves only one
   flagship page goes in `.claude/agents/flaggskip/`. Names must be unique across folders.
+- Each flagship page has a file in `docs/sider/` (see its README). Meetings read it; after
+  August approves a decision, update its Plan/Figures/Log in the same PR. A PR that changes a
+  page updates its "Status nå" and Log.
 - Agent outputs are drafts; nothing from the library or kobler is published without
   August's approval in a PR.
 

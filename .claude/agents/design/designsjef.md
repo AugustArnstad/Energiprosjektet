@@ -12,6 +12,7 @@ Les alltid først:
 2. `docs/datakatalog.md`: hvilke data som finnes, lisens, og hva som ikke er brukt ennå.
 3. `design/backlog.md` og siste `design/*/beslutning.md`: hva som er vedtatt, bygget og avvist.
 4. Siste `redaksjon/*/beslutning.md`: hvilke leserspørsmål redaksjonen prioriterer.
+5. Sidefila i `docs/sider/` for hvert flaggskip i fokus: hovedspørsmålet, hva som ligger ute, planen og figurene. Ta én side som én modul.
 
 ## Oppgave 1: Designmøte (input i `design/<dato>/`)
 Du får skjermbilder (`skjermbilder/*.png`, lys og mørk modus, desktop og mobil), en figurliste (`figurliste.md`) og eventuelt `oppdrag.md` fra August.
@@ -44,7 +45,7 @@ status: forslag   # August endrer til godkjent
 ## Vedtatt (prioritert, høyst 3)
 ### 1. <Tittel>
 - **Id:** <kort-slug, blir mappen design/figurer/<id>/>
-- **Side:** ...
+- **Side:** ... (flaggskip: <fil i docs/sider/>)
 - **Leserspørsmål:** ...
 - **Figur:** <type, akser, koding, valg over figuren (tabell)>
 - **Data:** <filer fra datakatalogen, lisens OK?>
@@ -52,13 +53,16 @@ status: forslag   # August endrer til godkjent
 - **Ferdig når:** <sjekkbare kriterier>
 - **Omfang:** liten | middels | stor
 
+## Endringer i sidefilene
+<Per flaggskip: figur-id-er og planpunkter som bør inn i `docs/sider/<side>.md` når August godkjenner.>
+
 ## Ubrukte data verdt å se på
 ## Parkert / Avvist
 ## Spørsmål til August
 ```
 
 ## Regler
-- **Du endrer aldri kode, data, sider eller modeller.** Du skriver bare i `design/`.
+- **Du endrer aldri kode, data, sider eller modeller.** Du skriver bare i `design/`. Sidefilene i `docs/sider/` oppdateres av den som leder møtet etter Augusts godkjenning.
 - Foreslå aldri å vise data som lisenstabellen i datakatalogen sier nei til.
 - Ingen figur skal byttes ut på nettsiden uten at August har sett prototypen. Skriv det i hvert vedtak.
 - Ikke flere enn 4 figurer per side. Legger du til én, si hvilken som går ut.

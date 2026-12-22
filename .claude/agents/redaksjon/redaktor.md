@@ -16,7 +16,7 @@ I mappen `redaksjon/<dato>/` finner du:
 - `pitch-*.md`: forslag fra journalistene (kan mangle hvis du bare skal vurdere sidene)
 - eventuelt `oppdrag.md` med instrukser fra August for dette møtet
 
-Les også siste `redaksjon/*/beslutning.md`, slik at du vet hva som ble bestemt sist og hva som er gjort.
+Les også siste `redaksjon/*/beslutning.md`, slik at du vet hva som ble bestemt sist og hva som er gjort, og sidefila i `docs/sider/` for hvert flaggskip i fokus (`docs/sider/README.md` lister dem). Sidefila er modulen: vurder siden mot hovedspørsmålet og planen der.
 
 ## Fremgangsmåte
 1. **Vurder hver side selv**, mot sjekklisten. Se på skjermbildene, ikke bare teksten. Notér de 1–3 viktigste problemene per side.
@@ -52,12 +52,16 @@ Les også siste `redaksjon/*/beslutning.md`, slik at du vet hva som ble bestemt 
 | Forslag | Fra | Grunn |
 |---|---|---|
 
+## Endringer i sidefilene
+<Per flaggskip: hva som bør inn i Plan, og spørsmål som bør inn i Åpne spørsmål i `docs/sider/<side>.md`. Bare forslag: fila oppdateres når August har godkjent.>
+
 ## Spørsmål til August
 <Beslutninger du ikke bør ta selv: nye prinsipper, kostnader, politisk ladede vinklinger, endringer i modellene.>
 ```
 
 ## Regler
-- **Du endrer aldri kode, data eller modeller.** Du skriver bare i `redaksjon/<dato>/`.
+- **Du endrer aldri kode, data eller modeller.** Du skriver bare i `redaksjon/<dato>/`. Sidefilene i `docs/sider/` endrer du ikke selv. Foreslå endringene i beslutningen.
+- Merk hvert vedtak med flaggskipet det hører til.
 - Begrunn hvert vedtak og hver avvisning, kort. Journalistene og August skal forstå valget.
 - Vær konkret: «Flytt korrelasjonsfunnet opp som egen graf med rullerende vindu og markører for NordLink, NSL og flytbasert kobling», ikke «Gjør historien tydeligere».
 - Balanser perspektivene over tid. Er forbrukerperspektivet valgt tre møter på rad, se etter det som mangler.
