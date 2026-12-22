@@ -2,7 +2,7 @@
 flaggskip: strømpris
 meny: Strømprisen
 sider: [index.qmd, fylker.qmd, pris.qmd, fyllingsgrad.qmd, kontinentet.qmd, scenario.qmd, hendelser.qmd]
-sist_oppdatert: 2026-12-22 (laget fra flaggskip-utkast.md og design/backlog.md)
+sist_oppdatert: 2026-12-22 (designmøte 22.12, godkjent)
 ---
 # Strømprisen
 
@@ -13,9 +13,10 @@ Modelltung side: dette er siden der de bayesianske modellene (`models/price_regi
 `models/trends/`) og PyPSA-scenarioene vises.
 
 ## Spørsmål leseren har
+- Hva koster strømmen nå der jeg bor?
 - Hva har endret seg i strømmarkedet siden 2015?
 - Hva betaler jeg der jeg bor, og hvor mye er strøm, nettleie og avgifter?
-- Hvorfor er prisen ulik i de fem prisområdene?
+- Hvorfor er prisen ulik i de fem prisområdene? (besvares av `spotpris` og `landet-delte-seg`, med lenke til `nettet.qmd`)
 - Hvor fulle er magasinene, og hva betyr det for prisen?
 - Hva skjer på kontinentet, og hvor tett følger vi prisen der?
 - Hva om året hadde vært annerledes (mer vind, tørrere år, flere kabler)?
@@ -32,16 +33,26 @@ Modelltung side: dette er siden der de bayesianske modellene (`models/price_regi
 | Hendelser | `hendelser.qmd` | Loggen i `data/events.yaml` |
 
 ## Plan
-- Rydde prissiden og forsiden etter designmøtet 21.12 (vedtak 1–3, venter på August).
-- Modelltrender knyttet til hendelser og vedtak, ikke daglige priser.
-- Trender for NO1, NO3–NO5 fra desember 2021 (hvakosterstrommen.no).
-- Senere: regimestripe under tidsseriene, bidrag til prisen, massebalanse og prognose for
-  fyllingen, hva-om-glidebrytere (se `docs/portal-plan.md`).
+Vedtatt i designmøtet 22.12 (`design/2026-12-22/beslutning.md`), godkjent av August samme dag.
+Fra sju sider til fem. Menyen får spørsmål som navn:
+Hva koster strømmen? · Hva har endret seg? · Hvor mye vann har vi? · Hvordan henger vi sammen
+med Europa? · Hva om året hadde vært annerledes?
+
+- **Bølge 1:** `spotpris` og `regningen` på en ny landingsside (`index.qmd`). «Hva har endret seg?»
+  flytter til `endret.qmd`. `pris.qmd` og `fylker.qmd` fjernes med videresending. fylker-1 flyttes til
+  `endret.qmd` som `landet-delte-seg`. Hendelser går ut av menyen og blir en oppslagsside uten figur.
+  `events.yaml` får feltet `kort`. Valutakurs fra Norges Bank. `scenario-design`.
+- **Bølge 2:** «Hva har endret seg?» får fire trendfigurer: `landet-delte-seg`, `prisfingeravtrykk`,
+  `prisfordeling` og `underliggende-pris` (Modell). index-1, index-2 og index-3 går ut. Fyllingsgrad
+  blir «Hvor mye vann har vi?» med `vannaar` og `vannet-og-prisen`.
+- **Bølge 3:** Kontinentet blir «Hvordan henger vi sammen med Europa?» med `sammenkobling` (utvidet
+  med flyt) og `produksjon-naboer` (Elhub-gruppe og tysk produksjon).
 
 ## Figurer
-Fra `design/backlog.md`: `prissiden`, `prisfingeravtrykk`, `sammenkobling` (vedtatt 21.12),
-`fylkesregning`, `egen-tidslinje`, `fylling-normal`, `vind-og-pris`, `vaer-samlet`,
-`temperatur-og-pris` (idé).
+Vedtatt 22.12 og godkjent: `spotpris`, `regningen`, `scenario-design`.
+Vedtatt 21.12, endret 22.12: `prisfingeravtrykk` (bølge 2), `sammenkobling` (flyttet til Kontinentet,
+bølge 3). Plan: `landet-delte-seg`, `prisfordeling`, `underliggende-pris`, `vannaar`,
+`vannet-og-prisen`, `produksjon-naboer`. Forkastet: `prissiden`, `vind-og-pris`, `vaer-samlet`.
 
 ## Data og kilder
 Priser NO1–NO5 fra hvakosterstrommen.no (fra des. 2021), NO2 og naboland fra Energy-Charts
@@ -49,9 +60,9 @@ Priser NO1–NO5 fra hvakosterstrommen.no (fra des. 2021), NO2 og naboland fra E
 og gass bare lokalt, til modellene. Detaljer i `docs/datakatalog.md`.
 
 ## Åpne spørsmål til August
-- Vedtakene fra designmøtet 21.12 (`design/2026-12-21/beslutning.md`).
 - Gass og CO₂: holder månedstall, eller er det verdt å betale for daglige data?
 
 ## Logg
 - 2026-12-21: designmøte, tre figurvedtak foreslått.
 - 2026-12-21: scenarioside publisert under Strømprisen (PR #44). Snø i ukemodellen (PR #43).
+- 2026-12-22: designmøte. Ny landingsside, menyen fra sju til fem sider, tre vedtak og en plan i tre bølger. August godkjente alt og svarte på spørsmålene samme dag.
