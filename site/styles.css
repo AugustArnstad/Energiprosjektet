@@ -5,11 +5,15 @@
   gap: 1rem;
   margin: 0.5rem 0 2.5rem;
 }
+.insight-cards.three {
+  grid-template-columns: repeat(3, 1fr);
+}
 .insight-cards.six {
   grid-template-columns: repeat(6, 1fr);
 }
 @media (max-width: 1100px) {
   .insight-cards,
+  .insight-cards.three,
   .insight-cards.six {
     grid-template-columns: repeat(2, 1fr);
   }

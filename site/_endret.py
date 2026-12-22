@@ -18,6 +18,7 @@ import _zones as z
 import numpy as np
 import plotly.graph_objects as go
 import polars as pl
+from plotly.subplots import make_subplots
 
 import _charts as charts
 import _events as ev
@@ -145,48 +146,102 @@ def underlying() -> pl.DataFrame:
     return pl.concat(parts)
 
 
-def underlying_chart(u: pl.DataFrame, events: pl.DataFrame) -> go.Figure:
-    fig = go.Figure()
-    for i, (zone, name) in enumerate(TREND_ZONES.items()):
-        part = u.filter(pl.col("zone") == zone).sort("week")
-        colour = TREND_COLOURS[zone]
-        rgb = tuple(int(colour[k : k + 2], 16) for k in (1, 3, 5))
-        fig.add_trace(go.Scatter(x=part["week"], y=part["price"], mode="lines", visible=i == 0,
-                                 line={"color": "rgba(128,128,128,0.45)", "width": 1},
-                                 name="Ukepris",
-                                 hovertemplate="Ukepris: %{y:.0f}<extra></extra>"))  # fmt: skip
-        fig.add_trace(go.Scatter(x=part["week"], y=part["hi"], mode="lines", line={"width": 0},
-                                 visible=i == 0, hoverinfo="skip", showlegend=False))  # fmt: skip
+DRIVERS = {
+    "water": ("Vann og snø", "#0f9d8a", ("filling", "snow")),
+    "continent": ("Kontinentet (tysk pris)", "#f47230", ("continent",)),
+    "season": ("Årstiden", "#8a8f98", ("season",)),
+}
+
+
+def drivers(zone: str = "NO2") -> pl.DataFrame:
+    """Per week: how much each part of the trend model moves the price, in percent.
+
+    The model works on the asinh scale, where asinh(p) is close to ln(2p) for prices above about
+    10 EUR/MWh. A part c then multiplies the price by e^c, so 100 (e^c - 1) is its effect in
+    percent. Medians of the parts; for water, filling and snow are added. Shown as a 4-week
+    moving mean, since the continental part moves a lot from week to week.
+    """
+    c = pl.read_parquet(TRENDS / f"level_{zone}" / "components.parquet")
+    return c.select(
+        "week",
+        *[
+            (100 * (pl.sum_horizontal([pl.col(f"{p}_q50") for p in parts]).exp() - 1))
+            .rolling_mean(4, min_samples=1)
+            .round(1)
+            .alias(key)
+            for key, (_, _, parts) in DRIVERS.items()
+        ],
+    ).sort("week")
+
+
+def effect_words(x: float) -> str:
+    """+77 -> «77 % dyrere», -12 -> «12 % billigere»."""
+    return f"{abs(x):.0f}&nbsp;% {'dyrere' if x >= 0 else 'billigere'}"
+
+
+def underlying_chart(u: pl.DataFrame, dr: pl.DataFrame, events: pl.DataFrame) -> go.Figure:
+    """NO2: the weekly price and the underlying level (top), and what moves it (bottom)."""
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.1)
+    part = u.filter(pl.col("zone") == "NO2").sort("week")
+    colour = TREND_COLOURS["NO2"]
+    fig.add_trace(
+        go.Scatter(x=part["week"], y=part["price"], mode="lines", name="Ukepris",
+                   line={"color": "rgba(128,128,128,0.6)", "width": 1},
+                   hovertemplate="Ukepris: %{y:.0f} EUR/MWh<extra></extra>"),
+        row=1, col=1,
+    )  # fmt: skip
+    fig.add_trace(
+        go.Scatter(x=part["week"], y=part["hi"], mode="lines", line={"width": 0},
+                   hoverinfo="skip", showlegend=False),
+        row=1, col=1,
+    )  # fmt: skip
+    fig.add_trace(
+        go.Scatter(x=part["week"], y=part["lo"], mode="lines", line={"width": 0}, fill="tonexty",
+                   fillcolor="rgba(37,125,224,0.22)", name="90 % intervall", hoverinfo="skip"),
+        row=1, col=1,
+    )  # fmt: skip
+    fig.add_trace(
+        go.Scatter(
+            x=part["week"], y=part["mid"], mode="lines", line={"color": colour, "width": 2.5},
+            name="Underliggende nivå", customdata=np.stack([part["lo"], part["hi"]], axis=-1),
+            hovertemplate="Underliggende: %{y:.0f} (%{customdata[0]:.0f}–%{customdata[1]:.0f})"
+            "<extra></extra>",
+        ),
+        row=1, col=1,
+    )  # fmt: skip
+    for key, (label, col, _) in DRIVERS.items():
         fig.add_trace(
             go.Scatter(
-                x=part["week"], y=part["lo"], mode="lines", line={"width": 0}, fill="tonexty",
-                fillcolor=f"rgba({rgb[0]},{rgb[1]},{rgb[2]},0.25)", visible=i == 0,
-                name="90 % intervall", hoverinfo="skip",
-            )
-        )  # fmt: skip
-        fig.add_trace(
-            go.Scatter(
-                x=part["week"], y=part["mid"], mode="lines", line={"color": colour, "width": 2.5},
-                visible=i == 0, name=f"Underliggende nivå, {name}",
-                customdata=np.stack([part["lo"], part["hi"]], axis=-1),
-                hovertemplate="Underliggende: %{y:.0f} (%{customdata[0]:.0f}–%{customdata[1]:.0f})"
-                "<extra></extra>",
-            )
+                x=dr["week"], y=dr[key], mode="lines", name=label,
+                line={"color": col, "width": 2 if key != "season" else 1.5},
+                hovertemplate=f"{label}: %{{y:+.0f}} %<extra></extra>",
+            ),
+            row=2, col=1,
         )  # fmt: skip
     first, last = u["week"].min(), u["week"].max()
-    charts.style(
-        fig, yaxis={"title": {"text": "EUR/MWh (log)"}, "type": "log",
-                    "tickvals": [10, 20, 50, 100, 200, 500],
-               "range": [0.9, 2.85]},
-        xaxis={"range": [first, last], "hoverformat": "Uke fra %-d. %b %Y"},
-    )  # fmt: skip
+    charts.style(fig, yaxis={}, xaxis={})
     fig.update_layout(
-        height=500, margin={"t": 20, "r": 20},
-        legend={"orientation": "h", "y": -0.1, "yanchor": "top", "x": 0},
-        updatemenus=charts.option_menu(list(TREND_ZONES.values()), 4),
+        height=620, margin={"t": 30, "r": 20}, hovermode="x unified",
+        legend={"orientation": "h", "y": -0.08, "yanchor": "top", "x": 0, "traceorder": "normal"},
+        xaxis2={"range": [first, last], "hoverformat": "Uke fra %-d. %b %Y"},
+        yaxis={"domain": [0.5, 0.92], "type": "log", "tickvals": [10, 20, 50, 100, 200, 500],
+               "range": [0.9, 2.85], "title": {"text": "EUR/MWh (log)"}, "showgrid": True,
+               "gridcolor": charts.GRID},
+        yaxis2={"domain": [0, 0.38], "title": {"text": "Prosent"}, "ticksuffix": " %",
+                "range": [-60, 200], "zeroline": True, "zerolinecolor": "#888888",
+                "showgrid": True, "gridcolor": charts.GRID},
     )  # fmt: skip
-    fig.layout.updatemenus[0].update(y=1.0, x=0, xanchor="left", yanchor="top")
-    ev.add_lane(fig, events, x_range=(first, last), top=0.88)
+    for y, text in (
+        (0.93, "<b>Ukeprisen og det underliggende nivået i NO2</b>"),
+        (
+            0.39,
+            "<b>Hva trekker prisen opp eller ned?</b>  ·  over null: dyrere enn ellers, "
+            "4 ukers glidende snitt",
+        ),
+    ):
+        fig.add_annotation(x=0, y=y, xref="paper", yref="paper", text=text, showarrow=False,
+                           xanchor="left", yanchor="bottom", font={"size": 13})  # fmt: skip
+    ev.add_lane(fig, events, x_range=(first, last), top=0.92, yaxes=())
     return fig
 
 

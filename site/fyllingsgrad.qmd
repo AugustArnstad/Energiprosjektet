@@ -82,8 +82,7 @@ Tallene er stigningen i en rett linje gjennom månedstallene siden januar 2022, 
 Linjen er medianen av stigningene mellom alle par av måneder (Theil–Sen), så én måned med ekstreme
 priser, som august 2022, avgjør ikke resultatet.
 De viser hvordan vann og pris har fulgt hverandre, ikke hvor mye vannet alene betyr: andre ting, som
-tilsig i Sverige og kabelkapasitet, varierer samtidig. Hvor mye vannet betyr for prisen i en modell,
-står på [Hva har endret seg?](endret.qmd#underliggende).
+tilsig i Sverige og kabelkapasitet, varierer samtidig.
 
 ::: {.callout-tip collapse="true"}
 ## Hva betyr 1 prosentpoeng?

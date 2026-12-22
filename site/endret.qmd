@@ -17,6 +17,8 @@ events = ev.shown(ev.load())
 h = e.hourly()
 fp = e.fingerprint(h)
 u = e.underlying()
+dr = e.drivers()
+now_dr = dr.row(-1, named=True)
 bills = c.load()
 spread = dict(c.spread(bills).iter_rows())
 last_year = bills["year"].max()
@@ -46,15 +48,8 @@ cards = [
         f"I 2015–2019 var det {'under 1' if above_early < 1 else n(above_early)}&nbsp;%.",
         "#dognet",
     ),
-    o.card(
-        f"{n(level_now)}",
-        f"Underliggende prisnivå i NO2 nå, i EUR/MWh, når sesong, vann og tilfeldige svingninger er "
-        f"tatt ut. I 2015–2019 var det rundt {n(level_early)}.",
-        "#underliggende",
-        model=True,
-    ),
 ]
-print('```{=html}\n<div class="insight-cards">' + "".join(cards) + "</div>\n```")
+print('```{=html}\n<div class="insight-cards three">' + "".join(cards) + "</div>\n```")
 ```
 
 ## Landet delte seg i 2021 {#kraftpris}
@@ -95,24 +90,31 @@ e.fingerprint_chart(fp, events).show(config=c.charts.PLOTLY_CONFIG)
   (`{python} n(above_early, 2)` %). I `{python} this_year` har det vært `{python} n(above_now)` %.
 - Figuren viser *når* mønsteret endret seg, ikke hvorfor.
 
-## Modell: Hva er prisnivået når sesong og vær er tatt ut? {#underliggende}
+<!-- Hidden for now (August, 2026-12-22): the model section reads too causal. -->
+:::: {.content-hidden}
 
-Ukeprisen svinger med årstiden, med hvor mye vann og snø det er, og fra uke til uke.
-[Trendmodellen](https://github.com/AugustArnstad/Energiprosjektet/tree/main/models/trends) skiller
-disse delene fra hverandre. Den fargede linjen er det **underliggende nivået**: det prisen ville vært
-med normal sesong, normalt med vann og uten kortsiktige svingninger. Båndet er 90 % intervall. Den
-grå linjen er den faktiske ukeprisen. Velg land i menyen.
+## Modell: Hva trekker prisen opp eller ned? {#underliggende}
+
+[Trendmodellen](https://github.com/AugustArnstad/Energiprosjektet/tree/main/models/trends) deler
+ukeprisen i NO2 i deler. **Øverst** er den grå linjen den faktiske ukeprisen og den blå linjen det
+**underliggende nivået**: det prisen ville vært med normal årstid, normalt med vann og snø og uten
+kortsiktige svingninger. Båndet er 90 % intervall. **Nederst** står hvor mye vann og snø, prisen på
+kontinentet og årstiden trekker prisen opp eller ned, i prosent.
 
 ```{python}
 #| column: page
-e.underlying_chart(u, events).show(config=c.charts.PLOTLY_CONFIG)
+e.underlying_chart(u, dr, events).show(config=c.charts.PLOTLY_CONFIG)
 ```
 
 - **I modellen** lå det underliggende nivået i NO2 rundt `{python} n(level_early)` EUR/MWh i
   2015–2019. Den siste uka er det `{python} n(level_now)` EUR/MWh
   (`{python} n(level_lo)`–`{python} n(level_hi)`).
-- Modellen bruker tysk pris som forklaring for NO2. Det underliggende nivået i NO2 inneholder derfor
-  også det som følger kontinentet. Den sier ikke hva som er årsaken.
+- De siste fire ukene gjør vann og snø prisen `{python} e.effect_words(now_dr["water"])` enn med normale
+  forhold, og prisen på kontinentet gjør den `{python} e.effect_words(now_dr["continent"])`.
+- Prosentene er regnet om fra modellens skala og passer best når prisen er over rundt 10 EUR/MWh.
+  For 2020, da prisen var nesten null, er de usikre. Modellen sier ikke hva som er årsaken.
+
+::::
 
 ::: {.callout-warning}
 ## Hva dataene ikke kan si
