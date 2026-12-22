@@ -42,6 +42,10 @@ def test_underlying_has_all_zones_and_a_proper_interval():
     assert (u["lo"] <= u["mid"]).all() and (u["mid"] <= u["hi"]).all()
 
 
+@pytest.mark.skipif(
+    not (ROOT / "results" / "filling_normal" / "weekly.parquet").exists(),
+    reason="filling normal is built by the site job, not stored in git",
+)
 def test_water_year_chart_has_one_heatmap_per_area():
     filling, hydro = v.load()
     m = v.monthly(filling, hydro)
