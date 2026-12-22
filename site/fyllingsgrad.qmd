@@ -10,12 +10,13 @@ execute:
 import _filling as f
 import _overview as o
 import _vann as v
+import _spot as sp
 import _water
+import _zones as zn
 
 df = f.load()
 filling, hydro = v.load()
 d = o.load()
-water = _water.weekly(d["weeks"], d["filling"])
 week, dev_no2, drier = v.driest(filling)
 nat = f.latest_row(df, "NO")
 snow = f.load_snow(df)
@@ -59,25 +60,30 @@ v.year_chart(filling, hydro).show(config=f.PLOTLY_CONFIG)
   mot normalt `{python} f.number(snow_now["median_twh"])` TWh. Vann, snø og grunnvann samlet var
   `{python} f.under_or_over(snow_now["balance_twh"])` normalen.
 
-## Betyr vannet mindre for prisen enn før? {#vannet-og-prisen}
+## Hvor betyr vannet mest for prisen? {#vannet-og-prisen}
 
-Hver prikk er én uke: hvor mye vann NO2-magasinene hadde i forhold til normalen, mot prisen i NO2 i
-forhold til snittet av Tyskland, Nederland, Vest-Danmark og Sør-Sverige. Linjene er medianen for uker
-med omtrent like mye vann, per periode.
-
-```{python}
-#| output: asis
-print(_water.summary(water))
-```
+Øverst: hvor mye vann magasinene i området hadde i forhold til normalen, måned for måned. Nederst:
+prisen i området minus snittet av Tyskland, Nederland, Vest-Danmark og Sør-Sverige. Velg område i
+menyen. NO2 har åpne priser fra 2015, de andre fra desember 2021.
 
 ```{python}
-#| column: page
-_water.chart(water).show(config=f.PLOTLY_CONFIG)
+water_m = _water.zone_monthly(d["weeks"], filling, sp.daily_prices())
+effect = _water.zone_effect(water_m)
+top = effect.sort("per_10pp_less", descending=True).row(0, named=True)
+_water.zone_chart(water_m).show(config=f.PLOTLY_CONFIG)
 ```
 
-Vinter og sommer vises hver for seg fordi magasinene brukes ulikt gjennom året. Figuren viser at
-sammenhengen er en annen enn før, ikke hvorfor. Hvor mye vannet betyr for prisen i en modell, står
-på [Hva har endret seg?](endret.qmd#underliggende).
+**Siden 2022 har prisen fulgt vannet tettest i `{python} zn.ZONES[top["zone"]][0]`-Norge
+(`{python} top["zone"]`).** Når magasinene der lå 10 prosentpoeng under normalen, lå prisen i snitt
+`{python} f.number(top["per_10pp_less"], 0)` øre/kWh høyere sammenlignet med nabolandene. For alle
+fem områdene, i øre per 10 prosentpoeng mindre vann: `{python} _water.effect_text(effect)`.
+
+Tallene er stigningen i en rett linje gjennom månedstallene siden januar 2022, ett område om gangen.
+Linjen er medianen av stigningene mellom alle par av måneder (Theil–Sen), så én måned med ekstreme
+priser, som august 2022, avgjør ikke resultatet.
+De viser hvordan vann og pris har fulgt hverandre, ikke hvor mye vannet alene betyr: andre ting, som
+tilsig i Sverige og kabelkapasitet, varierer samtidig. Hvor mye vannet betyr for prisen i en modell,
+står på [Hva har endret seg?](endret.qmd#underliggende).
 
 ::: {.callout-tip collapse="true"}
 ## Hva betyr 1 prosentpoeng?

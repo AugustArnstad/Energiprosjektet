@@ -35,7 +35,6 @@ def test_dark_theme_covers_the_dark_accents_in_the_charts() -> None:
     assert f'"{charts.THIS_YEAR}":' in theme
     config = (SITE / "_quarto.yml").read_text()
     assert "include-in-header: [_plotly.html, _chart_theme.html]" in config
-    for name in ("_daily.py", "_water.py"):  # light-to-dark scales, reversed on a dark page
-        darkest = {"_daily.py": "#0a2f63", "_water.py": "#0f4a96"}[name]
-        assert darkest in (SITE / name).read_text()
-        assert f'"{darkest}":' in theme
+    darkest = "#0a2f63"  # light-to-dark scale in _daily.py, reversed on a dark page
+    assert darkest in (SITE / "_daily.py").read_text()
+    assert f'"{darkest}":' in theme

@@ -54,3 +54,13 @@ def test_water_year_chart_has_two_heatmaps_per_area():
     assert len(fig.data) == 2 * len(v.AREAS)
     week, deviation, drier = v.driest(filling)
     assert 1 <= week <= 53 and all(1995 <= y < 2100 for y in drier)
+
+
+def test_theil_sen_ignores_one_outlier():
+    import _water
+    import numpy as np
+
+    x = np.arange(10.0)
+    y = 2 * x
+    y[3] = 500.0
+    assert _water.theil_sen(x, y) == 2.0
