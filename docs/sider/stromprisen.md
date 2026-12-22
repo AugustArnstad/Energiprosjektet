@@ -1,7 +1,7 @@
 ---
 flaggskip: strømpris
 meny: Strømprisen
-sider: [index.qmd, fylker.qmd, pris.qmd, fyllingsgrad.qmd, kontinentet.qmd, scenario.qmd, hendelser.qmd]
+sider: [index.qmd, endret.qmd, fyllingsgrad.qmd, kontinentet.qmd, scenario.qmd, hendelser.qmd]
 sist_oppdatert: 2026-12-22 (designmøte 22.12, godkjent)
 ---
 # Strømprisen
@@ -24,13 +24,14 @@ Modelltung side: dette er siden der de bayesianske modellene (`models/price_regi
 ## Status nå
 | Underside | Fil | Innhold |
 |---|---|---|
-| Hva har endret seg? | `index.qmd` | Forsiden, oversikt over tid med hendelser |
-| Strømprisen der du bor | `fylker.qmd` | Pris, nettleie og avgifter per fylke (SSB 11011) |
-| Prisen i fem områder | `pris.qmd` | Spotpris NO1–NO5 og naboland |
-| Fyllingsgrad | `fyllingsgrad.qmd` | Magasiner mot normalen, tilsig og snø |
-| Kontinentet | `kontinentet.qmd` | Vind, temperatur og priser i nabolandene |
+| Hva koster strømmen? | `index.qmd` | Landingssiden: `spotpris` (NO1–NO5 og Norge, 24 t til alle år, hendelser) og `regningen` (per fylke, årsslider) |
+| Hva har endret seg? | `endret.qmd` | `landet-delte-seg` (fylker-1 flyttet) og de gamle forsidefigurene index-1 til index-3 (byttes i bølge 2) |
+| Fyllingsgrad | `fyllingsgrad.qmd` | Magasiner mot normalen, tilsig og snø (bygges om i bølge 2) |
+| Kontinentet | `kontinentet.qmd` | Vind, temperatur og priser i nabolandene (bygges om i bølge 3) |
 | Hva om året hadde vært annerledes? | `scenario.qmd` | PyPSA-scenario (PR #44) |
-| Hendelser | `hendelser.qmd` | Loggen i `data/events.yaml` |
+| Hendelsesloggen | `hendelser.qmd` | Lista i `data/events.yaml`, uten figur, ikke i menyen |
+
+`pris.qmd` og `fylker.qmd` er fjernet. De gamle adressene sender videre til `index.html`.
 
 ## Plan
 Vedtatt i designmøtet 22.12 (`design/2026-12-22/beslutning.md`), godkjent av August samme dag.
@@ -66,3 +67,4 @@ og gass bare lokalt, til modellene. Detaljer i `docs/datakatalog.md`.
 - 2026-12-21: designmøte, tre figurvedtak foreslått.
 - 2026-12-21: scenarioside publisert under Strømprisen (PR #44). Snø i ukemodellen (PR #43).
 - 2026-12-22: designmøte. Ny landingsside, menyen fra sju til fem sider, tre vedtak og en plan i tre bølger. August godkjente alt og svarte på spørsmålene samme dag.
+- 2026-12-22: bølge 1, ny landingsside med `spotpris` og `regningen`, ny meny, `pris.qmd` og `fylker.qmd` fjernet, fylker-1 flyttet til `endret.qmd`, Hendelser ut av menyen, `kort` i `events.yaml`.

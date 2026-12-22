@@ -12,8 +12,8 @@ før August har sett prototypen.
 
 | Id | Figur | Side | Erstatter | Status | Mappe |
 |---|---|---|---|---|---|
-| spotpris | Spotpris NO1–NO5 og Norge (vektet med forbruk). Valg: område (knapper med dagens pris), periode 24 t / uke / måned / år / 5 år / alle år, enhet. Nytt mønster for hendelsesetiketter. OJS | Hva koster strømmen? (ny landingsside) | pris-1, pris-2, pris-5, tabellen på pris.qmd, prispanelet i index-1, hendelser-1 | godkjent (22.12) | `design/figurer/spotpris/` |
-| regningen | Regningen per fylke: strøm, nettleie, avgifter, strek for 2015–2019 og endring. Årsslider 2008–2025 med ▶ | Hva koster strømmen? | fylker-2, fylker-3 | godkjent (22.12) | `design/figurer/regningen/` |
+| spotpris | Spotpris NO1–NO5 og Norge (vektet med forbruk). Valg: område (knapper med dagens pris), periode 24 t / uke / måned / år / 5 år / alle år, enhet. Nytt mønster for hendelsesetiketter. OJS | Hva koster strømmen? (ny landingsside) | pris-1, pris-2, pris-5, tabellen på pris.qmd, prispanelet i index-1, hendelser-1 | på nettsiden (bølge 1) | `design/figurer/spotpris/` |
+| regningen | Regningen per fylke: strøm, nettleie, avgifter, strek for 2015–2019 og endring. Årsslider 2008–2025 med ▶ | Hva koster strømmen? | fylker-2, fylker-3 | på nettsiden (bølge 1) | `design/figurer/regningen/` |
 | scenario-design | Samme verktøy i nytt oppsett: fast panel med snarveier, «Juster selv» lukket, fem resultatkort, større månedsgraf, tekst i faner | Hva om året hadde vært annerledes? | oppsettet i scenario-1 og scenario-2 | godkjent (22.12) | `design/figurer/scenario-design/` |
 | meny-struktur | Menyen fra sju til fem punkter, navn som spørsmål, `aliases` for gamle adresser | (meny) | | plan (bølge 1, bytte-PR) | |
 | landet-delte-seg | fylker-1 flyttet. Farger etter prisområde og hendelser | Hva har endret seg? | fylker-1 (på fylker.qmd) | plan (bølge 1, bytte-PR, ingen egen prototype) | |
