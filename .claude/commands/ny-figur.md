@@ -26,4 +26,4 @@ Start subagenten `designsjef` med *Oppgave 2* i `design/figurer/<id>/`.
 
 Avslutt med spørsmålet: **«Skal denne inn på nettsiden, og hva skal den erstatte?»**
 
-Ikke endre publiserte sider, menyen eller `site/index.qmd`. Når August sier ja, er det en egen PR som flytter figuren inn og fjerner det den erstatter.
+Ikke endre publiserte sider, menyen eller `site/index.qmd`. Når August sier ja, er det en egen PR som flytter figuren inn og fjerner det den erstatter. Den PR-en oppdaterer også *Status nå*, *Figurer* og *Logg* i `docs/sider/<side>.md`.

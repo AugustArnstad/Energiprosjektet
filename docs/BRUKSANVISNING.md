@@ -57,6 +57,8 @@ Redaksjonsmøte: skjermbilder, fire journalister pitcher parallelt, og redaktør
 /redaksjonsmote pris-siden
 /redaksjonsmote forsiden på mobil, for en leser uten fagbakgrunn
 ```
+Hvert flaggskip har en sidefil i `docs/sider/` (status, plan, figurer). Gi gjerne et flaggskip som fokus, f.eks. `/redaksjonsmote Kraftbalansen` eller `/designmote Strømprisen`, så tar møtet den siden som én modul og foreslår endringer i sidefila.
+
 **Etterpå:** les `redaksjon/<dato>/beslutning.md`, og svar «godkjent», eller f.eks. «godkjent, men dropp nr. 3». Be så agenten bygge:
 > Bygg vedtak 1 og 2 fra `redaksjon/<dato>/beslutning.md`. Lag en branch, og vis meg skjermbilder før du committer.
 

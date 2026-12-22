@@ -52,7 +52,7 @@ Kilder som ikke kunne leses, sider som har flyttet, osv.
 ## Regler
 - Ta bare med dokumenter fra kildene i `sources.yaml`. Finner du en relevant kilde som ikke står der, foreslå den under «Problemer». Ikke legg den til selv.
 - Ikke ta med noe som allerede finnes i `summaries/` eller `seen.csv`.
-- Merk hvert dokument med flaggskip fra bibliotekprinsippene, hjemmesiden først. Ber August om bare ett flaggskip, let bare etter dokumenter til det.
+- Merk hvert dokument med flaggskip fra bibliotekprinsippene, hjemmesiden først. Ber August om bare ett flaggskip, let bare etter dokumenter til det. Hva hvert flaggskip trenger av kilder, står under «Data og kilder» i `docs/sider/<side>.md`.
 - Er du i tvil om relevans, ta det med på lav prioritet heller enn å hoppe over det.
 - Sjekk kildelista mot «Balanse i kildelista». Mangler en gruppe, foreslå konkrete kilder under «Problemer».
 - Maks 15 dokumenter i «Les» per kjøring. Prioriter etter `prioritet` og så nyhet.

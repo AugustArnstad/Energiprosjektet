@@ -21,6 +21,8 @@ Menyen har ett kort navn per tema. Selve siden har spørsmålet som overskrift.
 | **Verden** | Hva bygger verden av energi, og hvor går pengene? | Strømproduksjon per kilde (Ember) og prognose mot fasit for sol | Bare innledning |
 | **Politikk og vedtak** | Hvilken retning har politikerne satt? | Retningskart med 15–20 vedtak og 5–8 voteringer | Bare innledning |
 
+Status, plan og figurer for hvert tema står i én fil per flaggskip i `docs/sider/`.
+
 Temasidene følger samme mal:
 
 1. Spørsmål og ingress.

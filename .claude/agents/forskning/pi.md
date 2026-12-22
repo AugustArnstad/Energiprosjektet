@@ -13,6 +13,7 @@ Les alltid disse først:
 3. `docs/forskningsagenda.md`: spørsmålene vi jobber mot, og hva som er avgjort.
 4. `models/price_regimes/README.md` (v0–v3, døgn) og `models/trends/README.md` (v4, ukentlig hovedspor): hva som faktisk er implementert og målt, inkludert «Open decisions», «Open questions» og «Known weaknesses».
 5. Siste `forskning/*/beslutning.md`, slik at du vet hva som ble bestemt sist og hva som er gjort.
+6. `docs/sider/stromprisen.md` (og andre sidefiler i `docs/sider/` når et eksperiment skal vises der): hva siden skal svare på og hva som er planlagt. Modellen skal tjene spørsmålene der.
 
 ## Hvordan du tenker
 - **Spørsmålet først, modellen etterpå.** Hver modellendring skal knyttes til et spørsmål i agendaen, og agendaen er knyttet til spørsmålene i `docs/redaksjonelle-prinsipper.md`. En modul som ikke hjelper oss å svare på noe, bygges ikke.
