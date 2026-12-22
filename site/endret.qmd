@@ -60,7 +60,7 @@ print('```{=html}\n<div class="insight-cards">' + "".join(cards) + "</div>\n```"
 ## Landet delte seg i 2021 {#kraftpris}
 
 Prisen husholdningene betalte for selve strømmen i hvert fylke, uten nettleie, avgifter og
-strømstøtte, i `{python} last_year`-kroner. Fargene følger prisområdene. Hold musen over en grå linje
+strømstøtte, i `{python} last_year`-kroner. Ett fylke per prisområde har farge. Hold musen over en grå linje
 for å se hvilket fylke det er.
 
 ```{python}

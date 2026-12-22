@@ -12,10 +12,10 @@ import _charts as charts
 
 PATH = Path(__file__).resolve().parent.parent / "data" / "processed" / "county_prices.parquet"
 
-# One county per part of the country gets a colour and a label; the rest are grey.
-# One county per price area gets the colour of its area and a label; the rest are grey.
+# One county per price area gets a colour and a label; the rest are grey. The colours follow the
+# areas, except Oslo: NO1's light blue is too close to Rogaland's, so Oslo is purple here.
 HIGHLIGHT = {
-    "Rogaland": "#257de0", "Oslo": "#86b8f2", "Vestland": "#1f9bb5", "Trøndelag": "#c98500",
+    "Rogaland": "#257de0", "Oslo": "#7a4fb5", "Vestland": "#1f9bb5", "Trøndelag": "#c98500",
     "Nordland": "#d6457a",
 }  # fmt: skip
 OTHER = "rgba(128, 128, 128, 0.40)"
