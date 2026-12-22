@@ -150,13 +150,24 @@ def monthly_flows() -> pl.DataFrame:
 def monthly_same_price() -> pl.DataFrame:
     """Share of the time (percent) NO2 had the same price as each neighbour, per month.
 
-    «Same» is less than 0.5 EUR/MWh apart (analysis/coupling.py). Also the mean gap.
+    «Same» is less than 0.5 EUR/MWh apart (analysis/coupling.py). Also ``gap_X``: the
+    neighbour's price minus NO2's, in øre/kWh with Norges Bank's EUR/NOK rate (positive: the
+    neighbour was dearer).
     """
     w = pl.read_parquet(ROOT / "results" / "coupling" / "weekly.parquet")
+    rate = pl.read_parquet(PROCESSED / "eur_nok.parquet").rename({"date": "week"})
+    w = w.sort("week").join_asof(rate.sort("week"), on="week", strategy="nearest")
     cols = [pl.col(f"share_{z}_0_5").mean().alias(f"share_{z}") for z in SAME] + [
-        pl.col(f"gap_{z}").mean().alias(f"gap_{z}") for z in SAME
+        ((pl.col(f"price_{z}") - pl.col("price_NO2")) * pl.col("eur_nok") / 10)
+        .mean()
+        .round(1)
+        .alias(f"gap_{z}")
+        for z in SAME
     ]
     return w.group_by(month=pl.col("week").dt.truncate("1mo")).agg(*cols).sort("month")
+
+
+GAP_NOTE = "over null: naboen er dyrere enn NO2"
 
 
 def coupling_chart(flows: pl.DataFrame, same: pl.DataFrame, events: pl.DataFrame) -> go.Figure:
@@ -176,17 +187,18 @@ def coupling_chart(flows: pl.DataFrame, same: pl.DataFrame, events: pl.DataFrame
             row=1, col=1,
         )  # fmt: skip
     n_flow = len(fig.data)
-    for measure in ("share", "gap"):
+    for measure in ("gap", "share"):
         for z, label in SAME.items():
             fig.add_trace(
                 go.Scatter(
                     x=same["month"],
                     y=same[f"{measure}_{z}"] * (100 if measure == "share" else 1),
-                    name=f"{label}", mode="lines", visible=measure == "share",
+                    name=f"{label}", mode="lines", visible=measure == "gap",
                     line={"color": SAME_COLOURS[z], "width": 2},
                     showlegend=False,
-                    hovertemplate=(f"{label}: %{{y:.0f}} %" if measure == "share"
-                                   else f"NO2 minus {label}: %{{y:+.0f}} EUR/MWh")
+                    hovertemplate=(f"{label}: %{{y:.0f}} % av tiden samme pris"
+                                   if measure == "share"
+                                   else f"{label}: %{{y:+.0f}} øre/kWh mot NO2")
                     + "<extra></extra>",
                 ),
                 row=2, col=1,
@@ -196,34 +208,58 @@ def coupling_chart(flows: pl.DataFrame, same: pl.DataFrame, events: pl.DataFrame
     menu = [
         {"label": label, "method": "update", "args": [
             {"visible": [True] * n_flow
-             + [m == measure for m in ("share", "gap") for _ in range(n_same)]},
+             + [m == measure for m in ("gap", "share") for _ in range(n_same)]},
             {"yaxis2.title.text": title, "yaxis2.ticksuffix": suffix,
-             "yaxis2.range": rng, "yaxis2.autorange": rng is None},
+             "yaxis2.range": rng, "yaxis2.autorange": rng is None,
+             "annotations[1].text": GAP_NOTE if measure == "gap" else ""},
         ]}
         for measure, label, title, suffix, rng in (
+            ("gap", "Prisforskjell", "Naboen minus NO2, øre/kWh", "", None),
             ("share", "Andel av tiden med samme pris", "Samme pris som NO2", " %", [0, 100]),
-            ("gap", "Prisforskjell", "NO2 minus naboen, EUR/MWh", "", None),
         )
     ]  # fmt: skip
     charts.style(fig, yaxis={}, xaxis={}, legend=True)
     fig.update_layout(
         height=680, barmode="relative", bargap=0.1, margin={"t": 20, "r": 20},
-        yaxis={"domain": [0.45, 0.80], "title": {"text": "Netto ut av Norge, TWh"},
+        yaxis={"domain": [0.47, 0.93], "title": {"text": "Netto ut av Norge, TWh"},
                "showgrid": True, "gridcolor": charts.GRID, "zeroline": True,
                "zerolinecolor": "#888888"},
-        yaxis2={"domain": [0, 0.37], "title": {"text": "Samme pris som NO2"}, "ticksuffix": " %",
-                "range": [0, 100], "showgrid": True, "gridcolor": charts.GRID},
+        yaxis2={"domain": [0, 0.37], "title": {"text": "Naboen minus NO2, øre/kWh"},
+                "showgrid": True, "gridcolor": charts.GRID, "zeroline": True,
+                "zerolinecolor": "#888888"},
         xaxis2={"range": [first, last], "hoverformat": "%B %Y"},
         legend={"orientation": "h", "y": -0.08, "yanchor": "top", "x": 0, "traceorder": "normal"},
         updatemenus=[{"buttons": menu, "x": 0, "xanchor": "left", "y": 0.395, "yanchor": "bottom",
                       "showactive": True}],
     )  # fmt: skip
     fig.add_annotation(
-        x=0, y=0.80, xref="paper", yref="paper", text="▲ ut av Norge   ▼ inn til Norge",
+        x=0, y=0.93, xref="paper", yref="paper", text="▲ ut av Norge   ▼ inn til Norge",
         showarrow=False, xanchor="left", yanchor="top", font={"size": 11.5, "color": "#777777"},
     )  # fmt: skip
-    ev.add_lane(fig, events, x_range=(first, last), top=0.80, yaxes=())
+    fig.add_annotation(
+        x=1, y=0.395, xref="paper", yref="paper", text=GAP_NOTE, showarrow=False,
+        xanchor="right", yanchor="bottom", font={"size": 11.5, "color": "#777777"},
+    )  # fmt: skip
+    ev.add_lane(fig, events, x_range=(first, last), top=0.93, yaxes=())
     return fig
+
+
+FLOW_NAME = {"DE": "Tyskland", "NL": "Nederland", "DK1": "Danmark", "SE4": "Sverige"}
+
+
+def direction_agreement(flows: pl.DataFrame, same: pl.DataFrame) -> dict[str, float]:
+    """Per neighbour: the share of months (percent) where the net flow went the way the price gap
+    pointed (out of Norway when the neighbour was dearer, in when it was cheaper).
+
+    For Sweden the flow covers all Swedish borders, the price only SE4.
+    """
+    out = {}
+    for zone, name in FLOW_NAME.items():
+        j = flows.filter(pl.col("neighbour") == name).join(
+            same.select("month", gap=pl.col(f"gap_{zone}")), on="month"
+        )
+        out[zone] = 100 * ((j["twh"] > 0) == (j["gap"] > 0)).mean()
+    return out
 
 
 def same_share(same: pl.DataFrame, zone: str, years: tuple[int, int]) -> float:

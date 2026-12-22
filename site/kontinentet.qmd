@@ -14,6 +14,7 @@ events = ev.shown(ev.load())
 prod = e.production()
 flows = e.monthly_flows()
 same = e.monthly_same_price()
+agree = e.direction_agreement(flows, same)
 last_year = prod.filter(prod["country"] == "DE")["month"].max().year
 full_year = last_year - 1
 n = e.number
@@ -56,21 +57,25 @@ Produksjonen per år i Norge siden 1990 står på [Har vi strøm til overs?](kra
 ## Hvor mye strøm går over grensene, og har vi samme pris? {#sammenkobling}
 
 Øverst: hvor mye mer strøm som gikk ut av Norge enn inn, per nabo og måned. Over null gikk mer ut, under
-null kom mer inn. Nederst: hvor stor del av tiden Sørvest-Norge (NO2) hadde samme pris som nabolandene
-med åpne priser, i de samme fargene. Bytt til prisforskjell i menyen.
+null kom mer inn. Nederst: hvor mye dyrere eller billigere strømmen var hos nabolandene med åpne priser
+enn i Sørvest-Norge (NO2), i øre/kWh og i de samme fargene. Bytt til andelen av tiden med samme pris i
+menyen.
 
 ```{python}
 #| column: page
 e.coupling_chart(flows, same, events).show(config=e.charts.PLOTLY_CONFIG)
 ```
 
+- **Strømmen går stort sett dit prisen er høyest.** Netto flyt gikk den veien prisforskjellen pekte i
+  `{python} n(min(agree.values()))`–`{python} n(max(agree.values()))` % av månedene, avhengig av land
+  (månedssnitt, Sverige med alle grensene mot SE4-prisen).
 - **Norge sendte `{python} n(e.net_export(flows, full_year), 1)` TWh mer ut enn inn i
   `{python} full_year`.** I 2019 var det omtrent like mye inn som ut
   (`{python} n(e.net_export(flows, 2019), 1)` TWh).
 - **I 2015–2019 hadde NO2 samme pris som Vest-Danmark `{python} n(e.same_share(same, "DK1", (2015, 2019)))` %
   av tiden**, og som Tyskland `{python} n(e.same_share(same, "DE", (2015, 2019)))` %. Etter at
   flytbasert markedskobling ble tatt i bruk i oktober 2024, er prisene sjelden *helt* like, selv når de
-  ligger tett. Se prisforskjellen i menyen.
+  ligger tett.
 - Storbritannia har ingen åpen day-ahead-pris, så den er bare med i flyten.
 
 Mer om kablene: [Hva bruker vi kablene til?](kablene.qmd) (døgnrytmen og prisen når strømmen går ut og
